@@ -111,6 +111,9 @@ switch ($op) {
 		$criteria->add(new icms_db_criteria_Item('conf_catid', $confcat_id));
 		$config = $config_handler->getConfigs($criteria);
 		$confcount = count($config);
+		$core_dependencies = include ICMS_MODULES_PATH . '/system/include/config_dependencies.php';
+		$dependencies = (is_array($core_dependencies) && isset($core_dependencies[$confcat_id])) ? $core_dependencies[$confcat_id] : array();
+		unset($core_dependencies);
 		for ($i = 0; $i < $confcount; $i++) {
 			$title =(! defined($config[$i]->getVar('conf_desc')) || constant($config[$i]->getVar('conf_desc')) == '') ? constant($config[$i]->getVar('conf_title')) : constant($config[$i]->getVar('conf_title')) . '<img class="helptip" src="'. ICMS_IMAGES_SET_URL . '/actions/acp_help.png" alt="' . _MD_AM_HELP_TIP . '" title="' . _MD_AM_HELP_TIP . '" /><span class="helptext">' . constant($config[$i]->getVar('conf_desc')) . '</span>';
 			switch ($config[$i]->getVar('conf_formtype')) {
@@ -398,6 +401,9 @@ switch ($op) {
 					$ele = new icms_form_elements_Text($title, $config[$i]->getVar('conf_name'), 50, 255, icms_core_DataFilter::htmlSpecialChars($config[$i]->getConfValueForOutput()));
 					break;
 			}
+			if (isset($ele) && is_object($ele) && isset($dependencies[$config[$i]->getVar('conf_name')])) {
+				$ele->setDependencies($dependencies[$config[$i]->getVar('conf_name')]);
+			}
 			$hidden = new icms_form_elements_Hidden('conf_ids[]', $config[$i]->getVar('conf_id'));
 			$form->addElement($ele);
 			$form->addElement($hidden);
@@ -437,6 +443,17 @@ switch ($op) {
 		}
 
 		$modname = $module->getVar('name');
+		// optional 'depends' key in $modversion['config'][], see system/include/config_dependencies.php
+		$dependencies = array();
+		$modconfigs = $module->getInfo('config');
+		if (is_array($modconfigs)) {
+			foreach ($modconfigs as $modconfig) {
+				if (isset($modconfig['name'], $modconfig['depends']) && is_array($modconfig['depends'])) {
+					$dependencies[$modconfig['name']] = $modconfig['depends'];
+				}
+			}
+		}
+		unset($modconfigs, $modconfig);
 		if ($module->getInfo('adminindex')) {
 			$form->addElement(new icms_form_elements_Hidden('redirect', ICMS_MODULES_URL . '/' . $module->getVar('dirname') . '/' . $module->getInfo('adminindex')));
 		}
@@ -526,6 +543,9 @@ switch ($op) {
 				default :
 					$ele = new icms_form_elements_Text($title, $config[$i]->getVar('conf_name'), 50, 255, icms_core_DataFilter::htmlSpecialChars($config[$i]->getConfValueForOutput()));
 					break;
+			}
+			if (isset($ele) && is_object($ele) && isset($dependencies[$config[$i]->getVar('conf_name')])) {
+				$ele->setDependencies($dependencies[$config[$i]->getVar('conf_name')]);
 			}
 			$hidden = new icms_form_elements_Hidden('conf_ids[]', $config[$i]->getVar('conf_id'));
 			$form->addElement($ele);

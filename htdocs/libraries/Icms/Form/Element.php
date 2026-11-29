@@ -137,6 +137,13 @@ abstract class Element
 	 */
 	private string $_description = '';
 
+	/**
+	 * conditions on other fields that decide whether this element is relevant
+	 *
+	 * @var array<int, array{field: string, values: array<int, string>}>
+	 */
+	private array $_dependencies = [];
+
 	/**#@-*/
 
 	/**
@@ -293,6 +300,43 @@ abstract class Element
 		return $encode
 			? htmlspecialchars((string) $this->_description, ENT_QUOTES)
 			: $this->_description;
+	}
+
+	/**
+	 * Set the conditions under which this element is relevant.
+	 *
+	 * Each condition names another field of the same form and the values that
+	 * field must have. All conditions must hold (AND). If a controlling field is
+	 * itself not relevant, this element is not relevant either, so conditions
+	 * can be chained into a hierarchy. Forms that support it (see Theme) hide
+	 * irrelevant elements client-side; their values are still submitted.
+	 *
+	 * Example: [['field' => 'mailmethod', 'values' => ['smtp', 'smtpauth']]]
+	 *
+	 * @param array<int, array{field: string, values: array<int, scalar>}> $dependencies
+	 */
+	public function setDependencies(array $dependencies): void
+	{
+		$this->_dependencies = [];
+		foreach ($dependencies as $condition) {
+			if (!is_array($condition) || !isset($condition['field']) || !isset($condition['values'])) {
+				continue;
+			}
+			$this->_dependencies[] = [
+				'field' => (string) $condition['field'],
+				'values' => array_values(array_map('strval', (array) $condition['values'])),
+			];
+		}
+	}
+
+	/**
+	 * Get the conditions under which this element is relevant.
+	 *
+	 * @return array<int, array{field: string, values: array<int, string>}>
+	 */
+	public function getDependencies(): array
+	{
+		return $this->_dependencies;
 	}
 
 	/**
