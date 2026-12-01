@@ -325,6 +325,7 @@ define("_FILTERS_MSG4","Filtre de sortie (HTMLPurifier): ");
 
 // rajouté en 1.4.0
 define("_OUTDATED_PHP", "Votre version actuelle de PHP (%s) n'est plus maintenu. Veuillez vous mettre à jour pour des raisons de sécurité!");
+define("_WARNING_NOFILEINFO", "L'extension PHP fileinfo n'est pas disponible : le contenu des fichiers t&eacute;l&eacute;vers&eacute;s ne peut pas &ecirc;tre v&eacute;rifi&eacute;. Voir la pr&eacute;f&eacute;rence syst&egrave;me \"T&eacute;l&eacute;versements sans d&eacute;tection du contenu\".");
 
 // rajouté en 2.0.0
 define('_FCK_DEFAULT_WARNING', 'FCKeditor est l'éditeur par défaut pour au moins un de vos modules. Changez votre éditeur et effacez FCKEditor de votre serveur manuellement');

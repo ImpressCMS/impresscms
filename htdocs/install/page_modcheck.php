@@ -161,6 +161,12 @@ if (empty($ext)) {
 }
 ?> <img src="img/yes.png" alt="Success" class="rootimg" /></h4>
 <div class="clear">&nbsp;</div>
+<h4><?php printf( PHP_EXTENSION, defined('FILE_CONTENT_DETECTION') ? FILE_CONTENT_DETECTION : 'fileinfo' ); ?>:&nbsp; <?php
+// recommended, not required: without it, the "uploads without content detection" preference applies
+$fileinfo = extension_loaded( 'fileinfo' );
+echo $fileinfo ? xoDiag( 1, 'Fileinfo' ) : xoDiag( 0, NONE );
+?> <img src="img/<?php echo $fileinfo ? 'yes' : 'no'; ?>.png" alt="<?php echo $fileinfo ? SUCCESS : WARNING; ?>" class="rootimg" /></h4>
+<div class="clear">&nbsp;</div>
 </fieldset>
 <!--
 	<table class="diags">

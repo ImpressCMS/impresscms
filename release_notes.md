@@ -15,3 +15,13 @@ Depending on the version you are upgrading from, you can safely remove the /kern
 ## Known issues
 
 None so far. If you encounter any problems, please log a ticket at https://github.com/ImpressCMS/impresscms/issues/new/choose
+
+## Coming in 2.1: upload permissions per module
+
+ImpressCMS 2.1 replaces the global mime type permission with permissions per module, per upload context and per group, managed in System » Mime types. Uploaded files are also checked on content (PHP extension fileinfo).
+
+- **Run the system module update right after updating the files.** It moves the old settings to the new model and lists every upload context that ends up without permissions. Until it has run, uploads are refused.
+- **Webmasters no longer bypass upload permissions**: they need permissions like any other group.
+- **Modules that pass their own list of mime types** to the uploader are now also subject to the permissions of their upload context.
+
+See `docs/upload-permissions.md` (webmasters) and `docs/upload-permissions-developers.md` (module developers).

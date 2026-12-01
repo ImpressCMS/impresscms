@@ -24,4 +24,9 @@ define("_ER_UP_FAILEDSAVEFILE", "保存文件%s失败");
 define("_ER_UP_PARTIALLY", "只能分块上传文件");
 define("_ER_UP_NO_TMP_DIR", "丢失了一个临时文件夹，请联系管理员。");
 define("_ER_UP_CANT_WRITE", "文件写入磁盘时出错，请联系管理员。");
+define("_ER_UP_CONTENTMISMATCH", "此文件的内容与其扩展名 %s 不符（检测到的类型：%s）。");
+define("_ER_UP_CONTENTCHECKUNAVAILABLE", "上传已停用：服务器无法检查文件内容（缺少 PHP 扩展 fileinfo）。");
+define("_ER_UP_DENIEDTYPE", "出于安全原因，从不接受扩展名为 %s 的文件。");
+define("_ER_UP_NOTPERMITTED", "您无权在此上传扩展名为 %s 的文件。");
+define("_ER_UP_NOTSUPPORTED", "此处无法上传扩展名为 %s 的文件。");
 ?>

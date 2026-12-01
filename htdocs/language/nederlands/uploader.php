@@ -19,4 +19,9 @@ define("_ER_UP_INVALIDIMAGEFILE", "Ongeldig afbeeldingen bestand");
 define("_ER_UP_SUSPICIOUSREFUSED", "Uploaden verdachte afbeelding geweigerd");
 define("_ER_UP_INVALIDFILENAME", "Ongeldige bestandsnaam");
 define("_ER_UP_FAILEDSAVEFILE", "Mislukt om bestand op te slaan in %s");
+define("_ER_UP_CONTENTMISMATCH", "De inhoud van dit bestand komt niet overeen met de extensie %s (gedetecteerd type: %s).");
+define("_ER_UP_CONTENTCHECKUNAVAILABLE", "Uploaden is uitgeschakeld: de server kan de inhoud van bestanden niet controleren (de PHP-extensie fileinfo ontbreekt).");
+define("_ER_UP_DENIEDTYPE", "Bestanden met extensie %s worden om veiligheidsredenen nooit aanvaard.");
+define("_ER_UP_NOTPERMITTED", "Je mag hier geen bestanden met extensie %s uploaden.");
+define("_ER_UP_NOTSUPPORTED", "Bestanden met extensie %s kunnen hier niet ge&uuml;pload worden.");
 ?>

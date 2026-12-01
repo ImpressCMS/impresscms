@@ -107,6 +107,7 @@ switch ($op) {
 		}
 		$db = &icms_db_Factory::instance();
 		$uploader = new icms_file_MediaUploadHandler(ICMS_UPLOAD_PATH, array('image/gif', 'image/jpeg', 'image/pjpeg', 'image/x-png'), 100000, 120, 120);
+		$uploader->setUploadContext('system', 'smilies');
 		$uploader->setPrefix('smil');
 		if ($uploader->fetchMedia($xoops_upload_file[0])) {
 			if (!$uploader->upload()) {
@@ -145,6 +146,7 @@ switch ($op) {
 		$db = &icms_db_Factory::instance();
 		if ($_FILES['smile_url']['name'] != "") {
 			$uploader = new icms_file_MediaUploadHandler(ICMS_UPLOAD_PATH, array('image/gif', 'image/jpeg', 'image/pjpeg', 'image/x-png'), 100000, 120, 120);
+			$uploader->setUploadContext('system', 'smilies');
 			$uploader->setPrefix('smil');
 			if ($uploader->fetchMedia($xoops_upload_file[0])) {
 				if (!$uploader->upload()) {

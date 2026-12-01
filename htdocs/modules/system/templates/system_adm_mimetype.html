@@ -1,16 +1,36 @@
 <div class="CPbigTitle" style="background-image: url(<{$xoops_url}>/modules/system/admin/mimetype/images/mimetype_big.png)"><{$smarty.const._CO_ICMS_MIMETYPES}></div><br />
 
-<{if $icms_mimetype_explain}>
+<style type="text/css">
+	.icms_mimetype_tabs { list-style: none; margin: 0 0 1em 0; padding: 0; border-bottom: 1px solid #ccc; }
+	.icms_mimetype_tabs li { display: inline-block; margin: 0 0.25em -1px 0; }
+	.icms_mimetype_tabs li a { display: block; padding: 0.4em 0.9em; border: 1px solid #ccc; border-bottom: none; text-decoration: none; }
+	.icms_mimetype_tabs li.active a { background: #fff; font-weight: bold; border-bottom: 1px solid #fff; }
+	.icms_mimetype_help { margin: 0 0 1em 0; padding: 0.6em 0.9em; border-left: 3px solid #9cf; background: #f5f9ff; }
+	.icms_mimetype_orphaned { padding: 0 0.4em; border-radius: 3px; background: #f0ad4e; color: #fff; font-size: 0.9em; }
+	.icms_mimetype_select { margin: 0 0 1em 0; }
+	#icms_mimetype_matrix td { text-align: center; }
+	#icms_mimetype_matrix td:first-child { text-align: <{$smarty.const._GLOBAL_LEFT}>; }
+</style>
+
+<{if isset($icms_mimetype_nav)}>
+	<{$icms_mimetype_nav}>
+<{/if}>
+
+<{if isset($icms_mimetype_explain) && $icms_mimetype_explain}>
 	<h1><{$smarty.const._CO_ICMS_MIMETYPES_EXPLAIN_TITLE}></h1>
 	<p><{$smarty.const._CO_ICMS_MIMETYPES_EXPLAIN}></p>
 <{/if}>
 
 <p><{$icms_mimetype_title}></p>
 
-<{if $icms_mimetype_table}>
-	<{$icms_mimetype_table}>
+<{if isset($icms_mimetype_content) && $icms_mimetype_content}>
+	<{$icms_mimetype_content}>
 <{/if}>
 
-<{if $addmimetype}>
+<{if isset($addmimetype)}>
 	<{includeq file='db:system_common_form.html' form=$addmimetype}>
+<{/if}>
+
+<{if isset($addcontext)}>
+	<{includeq file='db:system_common_form.html' form=$addcontext}>
 <{/if}>

@@ -47,8 +47,12 @@ icms_loadLanguageFile("core", "databaseupdater");
 if (is_object(icms::$module)) {
 	define("SYSTEM_DB_VERSION", icms::$module->getDBVersion());
 } else {
-	define("SYSTEM_DB_VERSION", 50);
+	define("SYSTEM_DB_VERSION", 52);
 }
+
+// 2.1 (dbversion 52): saves the old mimetype settings now, before the automatic IPF upgrade
+// of the system tables drops system_mimetype.dirname, and defines the migration functions
+include_once __DIR__ . "/update-mimetypes.php";
 
 /**
  * Logs a warning when a file or folder that an update step removed still exists
@@ -158,6 +162,13 @@ function xoops_module_update_system(
 	/* check for previous release's upgrades - dbversion < this major release's initial version */
 	if ($dbVersion < 46) {
 		include "update-14.php";
+	}
+
+	/* The old mimetype module lists and use_extension grants were saved when this file was
+	 * loaded, before the automatic IPF upgrade dropped system_mimetype.dirname (see update-mimetypes.php)
+	 */
+	foreach (isset($GLOBALS["icms_mimetype_upgrade_messages"]) ? $GLOBALS["icms_mimetype_upgrade_messages"] : [] as $message) {
+		echo $message . "<br />";
 	}
 
 	/* Begin automatic upgrades available with IPF-compliant objects
@@ -488,9 +499,11 @@ function xoops_module_update_system(
 		echo $e->getMessage();
 	}
 
-	/* Begin upgrade to version 2.1.0 beta 2 - keepalive preference for 2.1 beta 1 sites */
-	// 2.1 beta 1 used dbversion 49 for its own changes, so those sites never ran
-	// the 2.0.4 step 49 that adds keepalive_enable.
+	/* Begin upgrade to version 2.1.0 beta 2 (dbversion 52, one step for the whole release) */
+	// Every database change of 2.1.0 beta 2 goes into this step.
+	// - keepalive preference: 2.1 beta 1 used dbversion 49 for its own changes, so those
+	//   sites never ran the 2.0.4 step 49 that adds keepalive_enable.
+	// - upload permissions per module, context and group.
 	if (!$abortUpdate) {
 		$newDbVersion = 52;
 	}
@@ -519,6 +532,35 @@ function xoops_module_update_system(
 					"int",
 					$keepaliveOrder,
 				);
+			}
+
+			// upload permissions per module, context and group
+			include_once __DIR__ . "/update-mimetypes.php";
+			foreach (icms_mimetype_upgrade_migrate($module) as $message) {
+				echo $message . "<br />";
+			}
+
+			// what to do with uploads when the server cannot detect file contents
+			$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item("conf_modid", 0));
+			$criteria->add(new icms_db_criteria_Item("conf_name", "upload_contentcheck_missing"));
+			if (count(icms::$config->getConfigs($criteria)) === 0) {
+				$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item("conf_modid", 0));
+				$criteria->add(new icms_db_criteria_Item("conf_name", "module_cache"));
+				$moduleCacheConfig = icms::$config->getConfigs($criteria);
+				$order = count($moduleCacheConfig) > 0 ? (int) $moduleCacheConfig[0]->getVar("conf_order") + 1 : 0;
+				$icmsDatabaseUpdater->insertConfig(ICMS_CONF, "upload_contentcheck_missing", "_MD_AM_UPLOAD_CONTENTCHECK", "fallback",
+					"_MD_AM_UPLOAD_CONTENTCHECKDSC", "select", "text", $order);
+
+				$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item("conf_modid", 0));
+				$criteria->add(new icms_db_criteria_Item("conf_name", "upload_contentcheck_missing"));
+				$config = icms::$config->getConfigs($criteria);
+				if (count($config) > 0) {
+					$confId = (int) $config[0]->getVar("conf_id");
+					icms::$xoopsDB->queryF("INSERT INTO " . icms::$xoopsDB->prefix("configoption")
+						. " (confop_id, confop_name, confop_value, conf_id) VALUES"
+						. " (NULL, '_MD_AM_UPLOAD_CONTENTCHECK_FALLBACK', 'fallback', " . $confId . "),"
+						. " (NULL, '_MD_AM_UPLOAD_CONTENTCHECK_REJECT', 'reject', " . $confId . ")");
+				}
 			}
 
 			/* Finish up this portion of the db update */

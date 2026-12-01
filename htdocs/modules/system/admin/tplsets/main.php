@@ -831,6 +831,7 @@ switch ($op) {
 			'application/octet-stream'
 			),
 			1000000);
+		$uploader->setUploadContext('system', 'tplsets');
 		$uploader->setPrefix('tmp');
 		icms_cp_header();
 		echo '<code>';
@@ -1030,6 +1031,7 @@ switch ($op) {
 			redirect_header('admin.php?fct=tplsets', 3, implode('<br />', icms::$security->getErrors()));
 		}
 		$uploader = new icms_file_MediaUploadHandler(ICMS_UPLOAD_PATH, array('text/html', 'application/x-cdf'), 200000);
+		$uploader->setUploadContext('system', 'tplsets');
 		$uploader->setPrefix('tmp');
 		$msg = array();
 		foreach ($xoops_upload_file as $upload_file) {

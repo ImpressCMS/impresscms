@@ -73,6 +73,9 @@ function b_system_admin_warnings_show() {
 	if (!is_writable(ICMS_UPLOAD_PATH)) array_push($block['msg'], icms_core_Message::warning(sprintf(_WARNINNOTWRITEABLE, ICMS_UPLOAD_PATH)), '', FALSE);
 	if (!is_writable(ICMS_COMPILE_PATH)) array_push($block['msg'], icms_core_Message::warning(sprintf(_WARNINNOTWRITEABLE, ICMS_COMPILE_PATH)), '', FALSE);
 	if (version_compare(phpversion(), '7.2', '<')) array_push($block['msg'], icms_core_Message::warning(sprintf(_OUTDATED_PHP, phpversion())), '', FALSE);
+	if (!\Icms\File\Mimetype\Service::getInstance()->isContentDetectionAvailable()) {
+		array_push($block['msg'], icms_core_Message::warning(_WARNING_NOFILEINFO, '', FALSE));
+	}
 
 	// ## Test for FCKeditor - it's old, unmaintained, and a security hazard
 	$editorhandler = new icms_plugins_EditorHandler();

@@ -314,6 +314,7 @@ define("_LOCAL_FOOTER",'基于ImpressCMS &copy; 2007-' . date('Y', time()) . ' <
 
 // added in 1.4.0
 define("_OUTDATED_PHP", "Your current PHP version (%s) is no longer maintained. Please upgrade for security reasons!");
+define("_WARNING_NOFILEINFO", "PHP 扩展 fileinfo 不可用：无法检查上传文件的内容。请参阅系统偏好设置“无内容检测时的上传”。");
 
 // added in 1.5.0
 define('_TinyMCE_DEFAULT_WARNING', 'TinyMCE is selected as the default editor for at least 1 module - change it and then remove it from your server');

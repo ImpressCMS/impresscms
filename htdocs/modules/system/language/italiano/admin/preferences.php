@@ -709,3 +709,7 @@ define("_MD_AM_ENC_GOST","Gost");
 
 define("_MD_AM_KEEPALIVE", "Mantieni attive le sessioni");
 define("_MD_AM_KEEPALIVEDSC", "Seleziona s&igrave; per mantenere attiva la sessione degli utenti connessi finch&eacute; hanno una pagina del sito aperta, in modo che non vengano disconnessi mentre scrivono un messaggio lungo. Seleziona no per far scadere le sessioni dopo il tempo di scadenza della sessione, anche se una pagina &egrave; ancora aperta.");
+define("_MD_AM_UPLOAD_CONTENTCHECK", "Caricamenti senza rilevamento del contenuto");
+define("_MD_AM_UPLOAD_CONTENTCHECKDSC", "Il contenuto dei file caricati viene verificato (estensione PHP fileinfo). Scegli cosa succede se il server non dispone di questa estensione: <em>Ripiego</em> verifica solo l'estensione del file e l'integrit&agrave; delle immagini, <em>Rifiuta</em> rifiuta tutti i caricamenti finch&eacute; fileinfo non &egrave; disponibile.");
+define("_MD_AM_UPLOAD_CONTENTCHECK_FALLBACK", "Ripiega sul controllo della sola estensione");
+define("_MD_AM_UPLOAD_CONTENTCHECK_REJECT", "Rifiuta tutti i caricamenti");
