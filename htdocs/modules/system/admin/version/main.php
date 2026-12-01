@@ -66,6 +66,8 @@ $sysinfo['php']['output_buffering'] = icms_conv_nr2local(ini_get('output_bufferi
 $sysinfo['php']['max_execution_time'] = icms_conv_nr2local(ini_get('max_execution_time'));
 $sysinfo['php']['memory_limit'] = icms_conv_nr2local(ini_get('memory_limit'));
 $sysinfo['php']['upload_max_filesize'] = icms_conv_nr2local(ini_get('upload_max_filesize'));
+$sysinfo['php']['fileinfo'] = \Icms\File\Mimetype\Service::getInstance()->isContentDetectionAvailable() ? _CO_ICMS_ON : _CO_ICMS_OFF;
+$sysinfo['php']['fileinfo_warning'] = \Icms\File\Mimetype\Service::getInstance()->isContentDetectionAvailable() ? '' : _WARNING_NOFILEINFO;
 $icmsAdminTpl->assign('sysinfo', $sysinfo);
 $icmsAdminTpl->display('db:system_adm_version.html');
 icms_cp_footer();

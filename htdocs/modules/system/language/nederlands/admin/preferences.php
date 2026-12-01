@@ -36,6 +36,10 @@ define("_MD_AM_SESSEXPIRE","Sessie duur");
 define("_MD_AM_SESSEXPIREDSC","Maximale duur van inactiviteit tijdens een sessie.<br />(alleen mogelijk indien <i>Gebruik PHP native sessie</i> is uitgeschakeld)");
 define("_MD_AM_KEEPALIVE","Sessies actief houden");
 define("_MD_AM_KEEPALIVEDSC","Selecteer ja om de sessie van ingelogde gebruikers actief te houden zolang ze een pagina van de site open hebben, zodat ze niet worden uitgelogd terwijl ze een lang bericht schrijven. Selecteer nee om sessies te laten verlopen na de ingestelde <i>Sessie duur</i>, ook als er nog een pagina open is.");
+define("_MD_AM_UPLOAD_CONTENTCHECK", "Uploads zonder inhoudsdetectie");
+define("_MD_AM_UPLOAD_CONTENTCHECKDSC", "Ge&uuml;ploade bestanden worden gecontroleerd op hun inhoud (PHP-extensie fileinfo). Kies wat er gebeurt als de server deze extensie niet heeft: <em>Terugvallen</em> controleert enkel de bestandsextensie en de integriteit van afbeeldingen, <em>Weigeren</em> weigert alle uploads tot fileinfo beschikbaar is.");
+define("_MD_AM_UPLOAD_CONTENTCHECK_FALLBACK", "Terugvallen op enkel de extensie");
+define("_MD_AM_UPLOAD_CONTENTCHECK_REJECT", "Alle uploads weigeren");
 
 // missing in this translation, which stopped the preferences pages
 define("_MD_AM_SMTPSECURE", "SMTP beveiligingsmethode");

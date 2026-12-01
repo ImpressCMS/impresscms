@@ -57,7 +57,7 @@ The `default` row is created for every module on install, and for all installed 
 ```
 $modversion['upload_contexts'] = [
     'attachments' => [
-        'title'     => _MI_NEWS_UPLOAD_ATTACHMENTS,
+        'title'     => '_MI_NEWS_UPLOAD_ATTACHMENTS',     // constant name, translated when shown
         'mimetypes' => ['pdf', 'zip', 'docx'],   // registry extensions, or 'category:images'
         'groups'    => [ICMS_GROUP_ADMIN, ICMS_GROUP_USERS],
     ],
@@ -100,7 +100,9 @@ The system module's `default` context acts as a template: a newly installed modu
 In `system/admin/mimetype`:
 - **Registry** tab: the existing table, plus a category column and a filter.
 - **Contexts** tab: a list per module showing source, orphaned badge and title, with create, edit and delete for admin-created and orphaned contexts.
-- **Permissions**: pick a module, then a context, to get a matrix built on `icms_form_Groupperm` (categories as parent nodes, entries as children, groups as columns). Saving replaces all `mime:<context>` rows for that `mid`.
+- **Permissions**: pick a module, then a context, to get a matrix: entries grouped by category as rows, groups as columns, and a per-category "all" checkbox per group. Saving replaces all `mime:<context>` rows for that `mid`.
+
+  *Changed during implementation:* the matrix is a dedicated table instead of `icms_form_Groupperm`. That form lays out one row per group with a tree of items, posts to `system/admin/groupperm.php` (which refuses the system module, mid 1), and would need the categories as permission items of their own. The dedicated table posts to the mimetype page with a security token and validates the module, context, groups and registry ids before saving.
 
 ## Risks / Trade-offs
 
@@ -112,6 +114,12 @@ In `system/admin/mimetype`:
 - **[Performance]** → One registry query and one permission query per request per (module, context), cached in memory.
 
 ## Migration Plan
+
+*Implementation note:* the automatic IPF upgrade drops columns that the object no longer declares, so `dirname` would be gone before step 51 runs. The module administration runs that upgrade right after including `update.php` and **before** calling `xoops_module_update_system()` (found while testing on a real install). The backup into `system_mimetype_legacy` (`icms_mimetype_upgrade_backup()`) therefore runs when `update.php` is loaded, and only while the `dirname` column exists. Step 51 (`icms_mimetype_upgrade_migrate()`, in `modules/system/include/update-mimetypes.php`) reads from the backup.
+
+*Implementation note:* the upload context handler must live in `modules/system/admin/uploadcontext/class/`, because `icms_getModuleHandler()` looks there for system handlers. Every folder under `modules/system/admin/` is read by the system menu, the control panel blocks and the group form, so the folder has a `xoops_version.php` with `hasAdmin => 0` and `category => 0`; it has no admin page of its own.
+
+*Changed during implementation (step 4):* in a 2.0.x seed every granted entry has `dirname = 'system'`, so copying grants "only to the modules listed" would leave every other module without permissions, while those modules could upload today through their code lists. Rule applied instead: a module that a webmaster named in at least one old module list keeps exactly the entries that list it; a module that no list names gets all old grants, like the template rule of D9.
 
 System module update step: dbversion 51 in `modules/system/include/update.php`, with `ICMS_SYSTEM_DBVERSION` raised to 51:
 1. Add the `category` column and fill it for the seeded rows. Extend `types` with the detection aliases, only adding to existing values.

@@ -23,4 +23,9 @@ define("_ER_UP_FAILEDSAVEFILE", "Failed to save file to %s");
 define("_ER_UP_PARTIALLY", "The uploaded file was only partially uploaded.");
 define("_ER_UP_NO_TMP_DIR", "Missing a temporary folder. Please contact the administrator.");
 define("_ER_UP_CANT_WRITE", "Failed to write file to disk. Please contact the administrator.");
+define("_ER_UP_CONTENTMISMATCH", "The content of this file does not match its extension %s (detected type: %s).");
+define("_ER_UP_CONTENTCHECKUNAVAILABLE", "Uploads are disabled: the server cannot check the content of files (the PHP extension fileinfo is missing).");
+define("_ER_UP_DENIEDTYPE", "Files with extension %s are never accepted, for security reasons.");
+define("_ER_UP_NOTPERMITTED", "You are not allowed to upload files with extension %s here.");
+define("_ER_UP_NOTSUPPORTED", "Files with extension %s cannot be uploaded here.");
 ?>
