@@ -8,6 +8,8 @@ on:
 jobs:
   zip-and-attach:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       # Checkout the repository
@@ -32,6 +34,8 @@ jobs:
       # Upload asset to the release
       - name: Upload asset to release
         uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
           asset_path: var/dist/${{ env.ZIP_NAME }}
