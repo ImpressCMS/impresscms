@@ -94,7 +94,7 @@ class Entity {
 	 * @var array
 	 * @access public
 	 */
-	public array $vars = [];
+	public $vars = [];
 
 	/**
 	 * variables cleaned for store in DB
@@ -102,7 +102,7 @@ class Entity {
 	 * @var array
 	 * @access public
 	 */
-	public array $cleanVars = [];
+	public $cleanVars = [];
 
 	/**
 	 * is it a newly created object?
@@ -118,7 +118,7 @@ class Entity {
 	 * @var bool
 	 * @access protected
 	 */
-	protected bool $_isNewConfig = false;
+	protected $_isNewConfig = false;
 
 	/**
 	 * has any of the values been modified?
@@ -134,14 +134,14 @@ class Entity {
 	 * @var array
 	 * @access private
 	 */
-	protected array $_errors = [];
+	protected $_errors = [];
 
 	/**
 	 * additional filters registered dynamically by a child class object
 	 *
 	 * @access private
 	 */
-	protected array $_filters = [];
+	protected $_filters = [];
 
 	/**
 	 * constructor

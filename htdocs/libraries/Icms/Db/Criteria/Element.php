@@ -70,29 +70,29 @@ abstract class Element
 	 * Sort order
 	 * @var string
 	 */
-	public string $order = 'ASC';
+	public $order = 'ASC';
 
 	/**
 	 * @var string
 	 */
-	public string $sort = '';
+	public $sort = '';
 
 	/**
 	 * Number of records to retrieve
 	 * @var int
 	 */
-	public int $limit = 0;
+	public $limit = 0;
 
 	/**
 	 * Offset of first record
 	 * @var int
 	 */
-	public int $start = 0;
+	public $start = 0;
 
 	/**
 	 * @var string
 	 */
-	public string $groupby = '';
+	public $groupby = '';
 
 
 	/**

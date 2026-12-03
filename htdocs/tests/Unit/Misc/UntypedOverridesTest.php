@@ -25,6 +25,40 @@ final class UntypedOverridesTest extends TestCase
         'Core/Versionchecker_RSS.php' => ['hasUpdate'],
     ];
 
+    /**
+     * Typed in 2.0 as well, except for Ipf/Handler.php: modules written for PHP 8 redeclare those
+     * three with a type, and PHP accepts only one of the two forms.
+     */
+    private const ALLOWED_PROPERTIES = [
+        'Form/Element.php' => ['customTemplate', 'tpl'],
+        'Ipf/Handler.php' => ['identifierName', '_moduleName', '_uploadPath'],
+        'View/Tpl.php' => ['currentTheme'],
+    ];
+
+    public function testInheritablePropertiesHaveNoType(): void
+    {
+        $root = ICMS_LIBRARIES_PATH . '/Icms';
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)
+        );
+        $typed = [];
+        foreach ($files as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+            $path = strtr(substr($file->getPathname(), strlen($root) + 1), '\\', '/');
+            $pattern = '/^\s*(?:(?:public|protected|static)\s+)+(?!(?:static|public|protected|private|var)\b)\??[\w\\\\|]+\s+\$(\w+)/m';
+            preg_match_all($pattern, (string) file_get_contents($file->getPathname()), $matches);
+            foreach ($matches[1] as $property) {
+                if (!in_array($property, self::ALLOWED_PROPERTIES[$path] ?? [], true)) {
+                    $typed[] = $path . '::$' . $property;
+                }
+            }
+        }
+
+        self::assertSame([], $typed);
+    }
+
     public function testOverridableMethodsHaveNoReturnType(): void
     {
         $root = ICMS_LIBRARIES_PATH . '/Icms';
@@ -121,6 +155,9 @@ final class UntypedOverridesTest extends TestCase
     public function testLegacyCriteriaElementLoadsAndRenders(): void
     {
         $criteria = new class extends \icms_db_criteria_Element {
+            public $order = 'DESC';
+            public $limit = 5;
+
             public function render()
             {
                 return 'a = 1';
@@ -134,5 +171,24 @@ final class UntypedOverridesTest extends TestCase
 
         self::assertSame('a = 1', $criteria->render());
         self::assertSame('a', $criteria->getSort());
+        self::assertSame('DESC', $criteria->getOrder());
+        self::assertSame(5, $criteria->getLimit());
+    }
+
+    public function testLegacyEntityLoads(): void
+    {
+        $entity = new class extends \icms_core_Object {
+            public $vars = [];
+            public $cleanVars = [];
+            protected $_errors = [];
+
+            public function isNew()
+            {
+                return true;
+            }
+        };
+
+        self::assertTrue($entity->isNew());
+        self::assertSame([], $entity->getErrors());
     }
 }

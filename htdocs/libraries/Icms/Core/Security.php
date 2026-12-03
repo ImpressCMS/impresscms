@@ -53,7 +53,7 @@ namespace Icms\Core;
 
 class Security {
 
-	public array $errors = [];
+	public $errors = [];
 
 	/**
 	 * Initialize the icms::$security service

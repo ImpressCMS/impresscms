@@ -52,7 +52,7 @@ class PdoDatabase extends Database
 	 *
 	 * @var int
 	 */
-	protected int $rowCount = 0;
+	protected $rowCount = 0;
 
 	public function __construct($connection, bool $allowWebChanges = false)
 	{

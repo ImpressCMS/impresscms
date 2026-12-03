@@ -111,7 +111,7 @@ class Session {
 	 * @var int
 	 * @access public
 	 */
-	public int $securityLevel = 3;
+	public $securityLevel = 3;
 
 	/**
 	 * Security checking level for IPv6 Address types
@@ -129,7 +129,7 @@ class Session {
 	 * @var int
 	 * @access public
 	 */
-	public int $ipv6securityLevel = 7;
+	public $ipv6securityLevel = 7;
 
 	/**
 	 * Enable regenerate_id
@@ -137,7 +137,7 @@ class Session {
 	 * @var bool
 	 * @access public
 	 */
-	public bool $enableRegenerateId = false;
+	public $enableRegenerateId = false;
 
 	/**
 	 * Constructor
