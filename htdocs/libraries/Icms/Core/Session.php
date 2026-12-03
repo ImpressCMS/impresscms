@@ -60,7 +60,7 @@ class Session {
 	 *
 	 * @return self
 	 */
-	public static function service(): self {
+	public static function service() {
 		global $icmsConfig;
 		$instance = new self(\icms::$xoopsDB);
 		session_set_save_handler(array($instance, 'open'), array($instance, 'close'), array($instance, 'read'),
@@ -157,7 +157,7 @@ class Session {
 	 * @param string $session_name
 	 * @return bool
 	 */
-	public function open($save_path, $session_name): bool {
+	public function open($save_path, $session_name) {
 		return true;
 	}
 
@@ -166,7 +166,7 @@ class Session {
 	 *
 	 * @return bool
 	 */
-	public function close(): bool {
+	public function close() {
 		self::gc_force();
 		return true;
 	}
@@ -177,7 +177,7 @@ class Session {
 	 * @param string &sess_id ID of the session
 	 * @return string Session data
 	 */
-	public function read($sess_id): string {
+	public function read($sess_id) {
 		return self::readSession($sess_id);
 	}
 
@@ -188,7 +188,7 @@ class Session {
 	 * @param string $sess_data
 	 * @return bool
 	 */
-	public function write($sess_id, $sess_data): bool {
+	public function write($sess_id, $sess_data) {
 		return (bool) self::writeSession($sess_id, $sess_data);
 	}
 
@@ -198,7 +198,7 @@ class Session {
 	 * @param string $sess_id
 	 * @return bool
 	 */
-	public function destroy($sess_id): bool {
+	public function destroy($sess_id) {
 		return (bool) self::destroySession($sess_id);
 	}
 
@@ -208,14 +208,14 @@ class Session {
 	 * @param int $expire Time in seconds until a session expires
 	 * @return bool
 	 */
-	public function gc($expire): bool {
+	public function gc($expire) {
 		return (bool) self::gcSession($expire);
 	}
 
 	/**
 	 * Force gc for situations where gc is registered but not executed
 	 */
-	public function gc_force(): void {
+	public function gc_force() {
 		if (rand(1, 100) < 11) {
 			$expiration = empty($GLOBALS['icmsConfig']['session_expire'])
 				? @ini_get('session.gc_maxlifetime')
@@ -231,7 +231,7 @@ class Session {
 	 * @param bool $delete_old_session
 	 * @return bool
 	 */
-	public function icms_sessionRegenerateId(bool $regenerate = false): bool {
+	public function icms_sessionRegenerateId(bool $regenerate = false) {
 		$old_session_id = session_id();
 		if ($regenerate) {
 			$success = session_regenerate_id(true);
@@ -255,7 +255,7 @@ class Session {
 	 * @param int $expire Time in seconds until a session expires
 	 * @return bool
 	 */
-	public function update_cookie(?string $sess_id = null, ?int $expire = null): void {
+	public function update_cookie(?string $sess_id = null, ?int $expire = null) {
 		global $icmsConfig;
 		$secure = substr(ICMS_URL, 0, 5) == 'https' ? 1 : 0; // we need to secure cookie when using SSL
 		$session_name = ($icmsConfig['use_mysession'] && $icmsConfig['session_name'] != '')
@@ -276,7 +276,7 @@ class Session {
 	 *
 	 * @return string
 	 */
-	public function createFingerprint(): string {
+	public function createFingerprint() {
 		$userAgent = isset($_SERVER['HTTP_USER_AGENT'])
 			? (string) $_SERVER['HTTP_USER_AGENT']
 			: '';
@@ -294,7 +294,7 @@ class Session {
 	 *
 	 * @return bool
 	 */
-	public function checkFingerprint(): bool {
+	public function checkFingerprint() {
 		$userAgent = isset($_SERVER['HTTP_USER_AGENT'])
 			? (string) $_SERVER['HTTP_USER_AGENT']
 			: '';
@@ -311,14 +311,14 @@ class Session {
 	}
 
 	// Call this when init session.
-	public function sessionOpen(bool $regenerate = false): void {
+	public function sessionOpen(bool $regenerate = false) {
 		$_SESSION['icms_fprint'] = self::createFingerprint();
 		if ($regenerate) {
 			self::icms_sessionRegenerateId(true);
 		}
 	}
 
-	public function removeExpiredCustomSession(string $sess): void {
+	public function removeExpiredCustomSession(string $sess) {
 		global $icmsConfig;
 		if ($icmsConfig['use_mysession'] && $icmsConfig['session_name'] != '' && !isset($_COOKIE[$icmsConfig['session_name']]) && !empty($_SESSION[$sess])) {
 			unset($_SESSION[$sess]);
@@ -332,7 +332,7 @@ class Session {
 	 * @param string $uid User ID of user to close
 	 * @return
 	 */
-	public function sessionClose($uid): void {
+	public function sessionClose($uid) {
 		global $icmsConfig;
 
 		$uid = (int) $uid;
@@ -357,7 +357,7 @@ class Session {
 	 * @param string $sslpost_name sets the session_id as ssl Name defined in preferences (if SSL enabled)
 	 * @return
 	 */
-	public function sessionStart(string $sslpost_name = ''): void {
+	public function sessionStart(string $sslpost_name = '') {
 		global $icmsConfig;
 
 		if ($icmsConfig['use_ssl'] && isset($sslpost_name) && $sslpost_name != '') {

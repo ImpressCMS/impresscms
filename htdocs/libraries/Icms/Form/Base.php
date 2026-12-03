@@ -89,7 +89,7 @@ abstract class Base
 	 * array of {@link Element} objects
 	 * @var  array
 	 */
-	protected array $_elements = [];
+	protected $_elements = [];
 
 	/**
 	 * extra information for the <form> tag

@@ -61,21 +61,21 @@ abstract class Element
 	 *
 	 * @var array<string>
 	 */
-	public array $customValidationCode = [];
+	public $customValidationCode = [];
 
 	/**
 	 * Template used to render this element, overriding the default one
 	 *
-	 * @var ?string
+	 * @var string
 	 */
-	public ?string $customTemplate = null;
+	protected string $customTemplate = '';
 
 	/**
 	 * Template engine instance used while rendering this element
 	 *
-	 * @var ?\Icms\View\Tpl
+	 * @var \Icms\View\Tpl
 	 */
-	protected ?\Icms\View\Tpl $tpl = null;
+	protected \Icms\View\Tpl $tpl;
 
 	/**#@+
 	 * @access private
@@ -86,14 +86,14 @@ abstract class Element
 	 *
 	 * @var string
 	 */
-	protected string $_name = '';
+	protected $_name = '';
 
 	/**
 	 * caption of the element
 	 *
 	 * @var string
 	 */
-	protected string $_caption = '';
+	protected $_caption = '';
 
 	/**
 	 * Accesskey for this element
@@ -180,7 +180,7 @@ abstract class Element
 		if (false !== $encode) {
 			return str_replace('&amp;', '&', htmlspecialchars((string) $this->_name, ENT_QUOTES));
 		}
-		return $this->_name;
+		return (string) $this->_name;
 	}
 
 	/**
@@ -269,7 +269,7 @@ abstract class Element
 	 */
 	public function getCaption(bool $encode = false)
 	{
-		return $encode ? htmlspecialchars((string) $this->_caption, ENT_QUOTES) : $this->_caption;
+		return $encode ? htmlspecialchars((string) $this->_caption, ENT_QUOTES) : (string) $this->_caption;
 	}
 
 	/**

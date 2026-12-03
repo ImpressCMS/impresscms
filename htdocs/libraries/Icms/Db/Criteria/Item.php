@@ -108,7 +108,7 @@ class Item extends Element
 	 *
 	 * @return string
 	 */
-	public function render(): string
+	public function render()
 	{
 		$clause = (!empty($this->_prefix) ? "{$this->_prefix}." : '') . $this->_column;
 		if (!empty($this->_function)) {
@@ -138,7 +138,7 @@ class Item extends Element
 	 * @return string
 	 * @author Nathan Dial ndial@trillion21.com, improved by Pierre-Eric MENUET pemen@sourceforge.net
 	 */
-	public function renderLdap(): string
+	public function renderLdap()
 	{
 		$operator = $this->_operator;
 		if ($operator === '>') {
@@ -171,7 +171,7 @@ class Item extends Element
 	 *
 	 * @return string
 	 */
-	public function renderWhere(): string
+	public function renderWhere()
 	{
 		$cond = $this->render();
 		return $cond === '' ? '' : 'WHERE ' . $cond;

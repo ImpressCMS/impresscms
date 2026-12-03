@@ -93,7 +93,7 @@ abstract class Database implements IDatabase {
 	 * @see \Icms\Db\Legacy\IDatabase::setLogger()
 	 * @return	void
 	 */
-	public function setLogger($logger): void
+	public function setLogger($logger)
 	{
 		$this->logger = $logger;
 	}
@@ -104,7 +104,7 @@ abstract class Database implements IDatabase {
 	 * @see \Icms\Db\Legacy\IDatabase::setPrefix()
 	 * @return	void
 	 */
-	public function setPrefix($value): void
+	public function setPrefix($value)
 	{
 		$this->prefix = $value;
 	}
@@ -115,7 +115,7 @@ abstract class Database implements IDatabase {
 	 * @see \Icms\Db\Legacy\IDatabase::prefix()
 	 * @return	string
 	 */
-	public function prefix(string $tablename=''): string {
+	public function prefix(string $tablename='') {
 		if ( $tablename != '' ) {
 			return $this->prefix .'_'. $tablename;
 		} else {

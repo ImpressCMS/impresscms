@@ -60,7 +60,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Insert a message in the database.
      */
-    public function insert($pm, $force = false): bool
+    public function insert($pm, $force = false)
     {
         if (!is_a($pm, Entity::class)) {
             return false;
@@ -116,7 +116,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Delete from the database.
      */
-    public function delete($pm): bool
+    public function delete($pm)
     {
         if (!is_a($pm, Entity::class)) {
             return false;
@@ -130,7 +130,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Load messages from the database.
      */
-    public function getObjects($criteria = null, $id_as_key = false): array
+    public function getObjects($criteria = null, $id_as_key = false)
     {
         $ret = [];
         $limit = $start = 0;
@@ -162,7 +162,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Count messages.
      */
-    public function getCount($criteria = null): int
+    public function getCount($criteria = null)
     {
         $sql = 'SELECT COUNT(*) FROM ' . $this->db->prefix('priv_msgs');
         if (isset($criteria) && ($criteria instanceof \Icms\Db\Criteria\Element)) {
@@ -178,7 +178,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Mark a message as read.
      */
-    public function setRead($pm): bool
+    public function setRead($pm)
     {
         if (!is_a($pm, Entity::class)) {
             return false;

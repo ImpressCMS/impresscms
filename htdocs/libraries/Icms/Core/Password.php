@@ -41,7 +41,7 @@ final class Password {
 	 * @static       $instance
 	 * @staticvar    object
 	 */
-	public static function getInstance(): self {
+	public static function getInstance() {
 		static $instance;
 
 		if (!isset($instance)) {
@@ -61,7 +61,7 @@ final class Password {
 	 * @param    string  $slength    The length of the key to produce
 	 * @return   string  returns the generated random key.
 	 */
-	public static function createSalt(int $slength = 64): string {
+	public static function createSalt(int $slength = 64) {
 		$salt = '';
 		$base = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 		// PHP 8+ requires an int seed; microtime(true) keeps legacy variability.
@@ -81,7 +81,7 @@ final class Password {
 	 * @param    string  $slength    The length of the key to produce
 	 * @return   string  returns the generated random key.
 	 */
-	public function createCryptoKey(int $slength = 64): string {
+	public function createCryptoKey(int $slength = 64) {
 		if (function_exists('openssl_random_pseudo_bytes')) {
 			$key = openssl_random_pseudo_bytes($slength, $strong);
 			if ($strong === TRUE) {
@@ -101,12 +101,12 @@ final class Password {
 	 * @param    string  $uname      The username of the account to be checked
 	 * @return   bool     returns true if password is expired, false if password is not expired.
 	 */
-	public function passExpired(string $uname = ''): bool {
+	public function passExpired(string $uname = '') {
 		if (empty($uname)) {
 			\redirect_header('user.php', 2, _US_SORRYNOTFOUND);
 		}
 
-		return self::_passExpired($uname);
+		return (bool) self::_passExpired($uname);
 	}
 
 	/**
@@ -118,12 +118,12 @@ final class Password {
 	 *
 	 * To be removed in future versions
 	 */
-	public function getUserSalt(string $uname = ''): string {
+	public function getUserSalt(string $uname = '') {
 		if (empty($uname)) {
 			\redirect_header('user.php', 2, _US_SORRYNOTFOUND);
 		}
 
-		return self::_getUserSalt($uname);
+		return (string) self::_getUserSalt($uname);
 	}
 
 	/**
@@ -135,12 +135,12 @@ final class Password {
 	 *
 	 * to be removed in future versions
 	 */
-	public function getUserEncType(string $uname = ''): int {
+	public function getUserEncType(string $uname = '') {
 		if (empty($uname)) {
 			\redirect_header('user.php', 2, _US_SORRYNOTFOUND);
 		}
 
-		return self::_getUserEncType($uname);
+		return (int) self::_getUserEncType($uname);
 	}
 
 	/**
@@ -150,7 +150,7 @@ final class Password {
 	 * @param    string  $pass       plaintext password to be encrypted
 	 * @return   Hash of users password.
 	 */
-	public function encryptPass(string $pass): string {
+	public function encryptPass(string $pass) {
 		global $icmsConfigUser;
 
 		$salt = self::createSalt();

@@ -98,7 +98,7 @@ abstract class Element
 	/**
 	 * Render the criteria element
 	 */
-	abstract public function render(): string;
+	abstract public function render();
 
 	/**#@+
 	 * Accessor
@@ -106,7 +106,7 @@ abstract class Element
 	/**
 	 * @param string $sort
 	 */
-	public function setSort(string $sort): void
+	public function setSort(string $sort)
 	{
 		$this->sort = $sort;
 	}
@@ -114,7 +114,7 @@ abstract class Element
 	/**
 	 * @return string
 	 */
-	public function getSort(): string
+	public function getSort()
 	{
 		return $this->sort;
 	}
@@ -122,7 +122,7 @@ abstract class Element
 	/**
 	 * @param string $order
 	 */
-	public function setOrder(string $order): void
+	public function setOrder(string $order)
 	{
 		if ('DESC' === strtoupper($order)) {
 			$this->order = 'DESC';
@@ -132,7 +132,7 @@ abstract class Element
 	/**
 	 * @return string
 	 */
-	public function getOrder(): string
+	public function getOrder()
 	{
 		return $this->order;
 	}
@@ -140,7 +140,7 @@ abstract class Element
 	/**
 	 * @param int $limit
 	 */
-	public function setLimit(int $limit = 0): void
+	public function setLimit(int $limit = 0)
 	{
 		$this->limit = (int) ($limit);
 	}
@@ -148,7 +148,7 @@ abstract class Element
 	/**
 	 * @return int
 	 */
-	public function getLimit(): int
+	public function getLimit()
 	{
 		return $this->limit;
 	}
@@ -156,7 +156,7 @@ abstract class Element
 	/**
 	 * @param int $start
 	 */
-	public function setStart(int $start = 0): void
+	public function setStart(int $start = 0)
 	{
 		$this->start = (int) ($start);
 	}
@@ -164,7 +164,7 @@ abstract class Element
 	/**
 	 * @return int
 	 */
-	public function getStart(): int
+	public function getStart()
 	{
 		return $this->start;
 	}
@@ -172,7 +172,7 @@ abstract class Element
 	/**
 	 * @param string $group
 	 */
-	public function setGroupby(string $group): void
+	public function setGroupby(string $group)
 	{
 		$this->groupby = $group;
 	}
@@ -180,7 +180,7 @@ abstract class Element
 	/**
 	 * @return string
 	 */
-	public function getGroupby(): string
+	public function getGroupby()
 	{
 		return ' GROUP BY ' . $this->groupby;
 	}

@@ -264,7 +264,7 @@ class Handler extends \Icms\Core\EntityHandler {
 	 * @param   object  $criteria   {@link \Icms\Db\Criteria\Element}
 	 * @return  int
 	 **/
-	public function getCount($criteria = null): int
+	public function getCount($criteria = null)
 	{
 		$sql = 'SELECT COUNT(*) FROM '.$this->db->prefix('image');
 		if (isset($criteria) && $criteria instanceof \Icms\Db\Criteria\Element) {
@@ -274,7 +274,7 @@ class Handler extends \Icms\Core\EntityHandler {
 			return 0;
 		}
 		[$count] = $this->db->fetchRow($result);
-		return $count;
+		return (int) $count;
 	}
 
 	/**

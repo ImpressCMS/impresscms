@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Icms\Tests\Unit\Misc;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Editors and modules written for 2.0 extend the library classes and override methods without
+ * return types. A return type on the parent method makes PHP stop with a fatal error as soon
+ * as such a class is loaded, so overridable methods that exist in 2.0 must not declare one.
+ */
+final class UntypedOverridesTest extends TestCase
+{
+    /** Methods that already had a return type in 2.0, or that are new in 2.1 */
+    private const ALLOWED = [
+        'Core/Filesystem.php' => ['getFileCount', 'moveVendorToTrust', 'finalizeTrustVendor'],
+        'Core/MarkdownFilter.php' => ['filterMarkdown', 'getConverter'],
+        'Core/Versioncheckergithub.php' => [
+            'check', 'getLatestVersionNumber', 'getInstalledVersionNumber', 'getLatestVersionName',
+            'getInstalledVersionName', 'hasUpdate', 'hasLatest',
+        ],
+        'Core/VersioncheckerInterface.php' => ['getInstalledVersionNumber', 'getLatestVersionNumber'],
+        'Core/Versionchecker_RSS.php' => ['hasUpdate'],
+    ];
+
+    public function testOverridableMethodsHaveNoReturnType(): void
+    {
+        $root = ICMS_LIBRARIES_PATH . '/Icms';
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)
+        );
+        $scanned = 0;
+        $typed = [];
+        foreach ($files as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+            $scanned++;
+            $path = strtr(substr($file->getPathname(), strlen($root) + 1), '\\', '/');
+            foreach ($this->typedMethods((string) file_get_contents($file->getPathname())) as $method) {
+                if (!in_array($method, self::ALLOWED[$path] ?? [], true)) {
+                    $typed[] = $path . '::' . $method;
+                }
+            }
+        }
+
+        self::assertGreaterThan(100, $scanned);
+        self::assertSame([], $typed);
+    }
+
+    /**
+     * @return array<int, string> names of the non-private methods that declare a return type
+     */
+    private function typedMethods(string $source): array
+    {
+        $tokens = array_values(array_filter(token_get_all($source), static function ($token) {
+            return !is_array($token) || !in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true);
+        }));
+        $text = static function ($token): string {
+            return is_array($token) ? $token[1] : $token;
+        };
+
+        $found = [];
+        $private = false;
+        foreach ($tokens as $i => $token) {
+            if (is_array($token) && $token[0] === T_PRIVATE) {
+                $private = true;
+                continue;
+            }
+            if (is_array($token) && in_array($token[0], [T_STATIC, T_FINAL, T_ABSTRACT], true)) {
+                continue;
+            }
+            if (is_array($token) && $token[0] === T_FUNCTION && !$private) {
+                $j = $i + 1;
+                if ($text($tokens[$j]) === '&') {
+                    $j++;
+                }
+                $name = $text($tokens[$j]);
+                if ($name !== '(') {
+                    $depth = 0;
+                    do {
+                        $j++;
+                        $depth += $text($tokens[$j]) === '(' ? 1 : ($text($tokens[$j]) === ')' ? -1 : 0);
+                    } while ($depth > 0);
+                    if ($text($tokens[$j + 1]) === ':') {
+                        $found[] = $name;
+                    }
+                }
+            }
+            $private = false;
+        }
+
+        return $found;
+    }
+
+    public function testLegacyFormElementLoadsAndRenders(): void
+    {
+        // extends the legacy name and redeclares properties untyped, like 2.0 code does
+        $element = new class ('caption', 'body', 'text') extends \icms_form_elements_Textarea {
+            public $customValidationCode = [];
+            protected $_name;
+            protected $_caption;
+
+            public function render()
+            {
+                return '<div>' . parent::render() . '</div>';
+            }
+
+            public function renderValidationJS()
+            {
+                return '';
+            }
+        };
+
+        self::assertStringStartsWith('<div><textarea', $element->render());
+        self::assertSame('caption', $element->getCaption());
+    }
+
+    public function testLegacyCriteriaElementLoadsAndRenders(): void
+    {
+        $criteria = new class extends \icms_db_criteria_Element {
+            public function render()
+            {
+                return 'a = 1';
+            }
+
+            public function getSort()
+            {
+                return 'a';
+            }
+        };
+
+        self::assertSame('a = 1', $criteria->render());
+        self::assertSame('a', $criteria->getSort());
+    }
+}

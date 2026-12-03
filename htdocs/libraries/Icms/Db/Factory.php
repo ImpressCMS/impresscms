@@ -147,7 +147,7 @@ abstract class Factory
 	 * @static
 	 * @return object Reference to the only instance of database class
 	 */
-	public static function instance(): PdoDatabase
+	public static function instance()
 	{
 		if (self::$xoopsInstance !== false) return self::$xoopsInstance;
 		$allowWebChanges = \defined('XOOPS_DB_PROXY') ? false : true;
