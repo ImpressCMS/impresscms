@@ -77,7 +77,7 @@ class Checkbox extends \Icms\Form\Elements\Checkbox {
 	 *
 	 * @return	string  the constructed input form element string
 	 */
-	public function render(): string {
+	public function render() {
 		// Use the parent class render method which uses the unified template
 		// This ensures both standard and IPF checkboxes use the same template
 		return parent::render();
@@ -89,7 +89,7 @@ class Checkbox extends \Icms\Form\Elements\Checkbox {
 	 * @copyright	copyright (c) 2000-2003 XOOPS.org
 	 * @return	string    $js   the constructed javascript
 	 */
-	public function renderValidationJS(): string {
+	public function renderValidationJS() {
 		$js = "";
 		$js .= "var hasSelections = false;";
 		$eltname = $this->getName();

@@ -69,7 +69,7 @@ class Date extends \Icms\Form\Elements\Text {
     /**
      * Render the Date field
      */
-    public function render(): string
+    public function render()
     {
         global $icmsConfigPersona;
         $ele_name = $this->getName();

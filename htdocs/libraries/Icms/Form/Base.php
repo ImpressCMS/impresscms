@@ -136,7 +136,7 @@ abstract class Base
 	 * @param bool $encode Would you like to sanitize the text?
 	 * @return string
 	 */
-	public function getTitle(bool $encode = false): string
+	public function getTitle(bool $encode = false)
 	{
 		return $encode ? htmlspecialchars($this->_title, ENT_QUOTES, \_CHARSET) : $this->_title;
 	}
@@ -148,7 +148,7 @@ abstract class Base
 	 * @return string
 	 * @deprecated The "name" attribute is not strict HTML
 	 */
-	public function getName(bool $encode = true): string
+	public function getName(bool $encode = true)
 	{
 		return $encode ? htmlspecialchars($this->_name, ENT_QUOTES, \_CHARSET) : $this->_name;
 	}
@@ -159,7 +159,7 @@ abstract class Base
 	 * @param bool $encode Would you like to sanitize the text?
 	 * @return string
 	 */
-	public function getAction(bool $encode = true): string
+	public function getAction(bool $encode = true)
 	{
 		return $encode ? htmlspecialchars($this->_action, ENT_QUOTES, \_CHARSET) : $this->_action;
 	}
@@ -169,7 +169,7 @@ abstract class Base
 	 *
 	 * @return string
 	 */
-	public function getMethod(): string
+	public function getMethod()
 	{
 		return ( strtolower($this->_method) == "get" ) ? "get" : "post";
 	}
@@ -183,7 +183,7 @@ abstract class Base
 	public function addElement(
 		$formElement,
 		bool $required = false
-	): void {
+	) {
 		if (is_string($formElement)) {
 			$this->_elements[] = $formElement;
 		} elseif ($formElement instanceof Element) {
@@ -209,7 +209,7 @@ abstract class Base
 	 * @param bool $recurse get elements recursively?
 	 * @return array   array of {@link Element} objects
 	 */
-	public function getElements(bool $recurse = false): array
+	public function getElements(bool $recurse = false)
 	{
 		if (!$recurse) {
 			return $this->_elements;
@@ -238,7 +238,7 @@ abstract class Base
 	 *
 	 * @return array   array of form element names
 	 */
-	public function getElementNames(): array
+	public function getElementNames()
 	{
 		$ret = [];
 		$elements = $this->getElements(true);
@@ -255,7 +255,7 @@ abstract class Base
 	 * @param string  $name	"name" attribute assigned to a {@link Element}
 	 * @return Element|null  reference to a {@link Element}, null if not found
 	 */
-	public function getElementByName(string $name): ?Element
+	public function getElementByName(string $name)
 	{
 		$elements = $this->getElements(true);
 		$count = count($elements);
@@ -273,7 +273,7 @@ abstract class Base
 	 * @param string $name   the "name" attribute of a form element
 	 * @param string $value  the "value" attribute of a form element
 	 */
-	public function setElementValue(string $name, $value): void
+	public function setElementValue(string $name, $value)
 	{
 		$ele = $this->getElementByName($name);
 		if ($ele instanceof Element && method_exists($ele, 'setValue')) {
@@ -286,7 +286,7 @@ abstract class Base
 	 *
 	 * @param array $values	array of name/value pairs to be assigned to form elements
 	 */
-	public function setElementValues(array $values): void
+	public function setElementValues(array $values)
 	{
 		if (count($values) > 0) {
 			$elements = $this->getElements(true);
@@ -322,7 +322,7 @@ abstract class Base
 	 * @param bool $encode To sanitizer the text?
 	 * @return array   array of name/value pairs assigned to form elements
 	 */
-	public function getElementValues(bool $encode = false): array
+	public function getElementValues(bool $encode = false)
 	{
 		$elements = $this->getElements(true);
 		$values = [];
@@ -341,7 +341,7 @@ abstract class Base
 	 *
 	 * @param string $extra extra attributes for the <form> tag
 	 */
-	public function setExtra(string $extra): void
+	public function setExtra(string $extra)
 	{
 		if ($extra !== '') {
 			$this->_extra[] = $extra;
@@ -353,7 +353,7 @@ abstract class Base
 	 *
 	 * @return string $extra
 	 */
-	public function getExtra(): string
+	public function getExtra()
 	{
 		return $this->_extra === [] ? '' : ' ' . implode(' ', $this->_extra);
 	}
@@ -363,7 +363,7 @@ abstract class Base
 	 *
 	 * @param Element  $formElement   reference to a {@link Element}
 	 */
-	public function setRequired(Element $formElement): void
+	public function setRequired(Element $formElement)
 	{
 		$this->_required[] = $formElement;
 	}
@@ -373,7 +373,7 @@ abstract class Base
 	 *
 	 * @return array   array of {@link Element} objects
 	 */
-	public function getRequired(): array
+	public function getRequired()
 	{
 		return $this->_required;
 	}
@@ -392,12 +392,12 @@ abstract class Base
 	 *
 	 * This method is abstract. It must be overwritten in the child classes.
 	 */
-	abstract public function render(): string;
+	abstract public function render();
 
 	/**
 	 * displays rendered form
 	 */
-	public function display(): void
+	public function display()
 	{
 		echo $this->render();
 	}
@@ -424,7 +424,7 @@ abstract class Base
 	 *
 	 * @param bool  $withtags  Include the <javascript> tags in the returned string
 	 */
-	public function renderValidationJS(bool $withtags = true): string
+	public function renderValidationJS(bool $withtags = true)
 	{
 		$js = "";
 		if ($withtags) {
@@ -451,7 +451,7 @@ abstract class Base
 	 * @param Object $tpl    reference to a {@link Smarty} object
 	 * @see     Smarty
 	 */
-	public function assign($tpl): void
+	public function assign($tpl)
 	{
 		$i = -1;
 		$elements = [];

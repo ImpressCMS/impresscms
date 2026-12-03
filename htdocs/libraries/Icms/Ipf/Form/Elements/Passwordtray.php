@@ -37,7 +37,7 @@ class Passwordtray extends \Icms\Form\Elements\Tray {
 		$this->_key = $key;
 	}
 
-	public function render(): string {
+	public function render() {
 		// Use template-based rendering instead of direct HTML generation
 		$this->tpl = new \Icms\View\Tpl();
 
