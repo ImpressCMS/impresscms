@@ -134,7 +134,42 @@ $modversion["object_items"] = [
 	"customtag",
 	"mimetype",
 	"rating",
+	"uploadcontext",
 ];
+
+/*
+ * Upload contexts of this module, with the mime types (registry extensions) and the groups
+ * that get permission when the context is created. See \Icms\File\Mimetype\ContextSynchronizer.
+ */
+$uploadGroups = [defined("ICMS_GROUP_ADMIN") ? ICMS_GROUP_ADMIN : 1, defined("ICMS_GROUP_USERS") ? ICMS_GROUP_USERS : 2];
+$modversion["upload_contexts"] = [
+	"default" => [
+		"title" => "_CO_ICMS_UPLOADCONTEXT_DEFAULT",
+		"mimetypes" => ["pdf", "doc", "rtf", "txt", "bmp", "gif", "jpeg", "jpg", "jpe", "png", "tiff", "tif"],
+		"groups" => $uploadGroups,
+	],
+	"avatars" => [
+		"title" => "_CO_ICMS_UPLOADCONTEXT_AVATARS",
+		"mimetypes" => ["gif", "jpeg", "jpg", "jpe", "png"],
+		"groups" => $uploadGroups,
+	],
+	"images" => [
+		"title" => "_CO_ICMS_UPLOADCONTEXT_IMAGES",
+		"mimetypes" => ["gif", "jpeg", "jpg", "jpe", "png", "bmp"],
+		"groups" => $uploadGroups,
+	],
+	"smilies" => [
+		"title" => "_CO_ICMS_UPLOADCONTEXT_SMILIES",
+		"mimetypes" => ["gif", "jpeg", "jpg", "jpe", "png"],
+		"groups" => $uploadGroups,
+	],
+	"tplsets" => [
+		"title" => "_CO_ICMS_UPLOADCONTEXT_TPLSETS",
+		"mimetypes" => ["html", "htm", "tar", "gz", "tgz"],
+		"groups" => $uploadGroups,
+	],
+];
+unset($uploadGroups);
 
 /**
  * Install and update informations

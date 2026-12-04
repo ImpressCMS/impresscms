@@ -547,6 +547,10 @@ function xoops_module_install($dirname) {
 					}
 				}
 			}
+			// create the upload contexts declared by the module
+			$contextSynchronizer = new \Icms\File\Mimetype\ContextSynchronizer();
+			$msgs = array_merge($msgs, $contextSynchronizer->install($module));
+
 			$ret = '<p><code>' . implode("<br />", $msgs);
 			unset($msgs, $errs);
 			$ret .= '</code><br />' . sprintf(_MD_AM_OKINS, "<strong>" . $module->getVar('name') . "</strong>") . '</p>';
@@ -770,6 +774,10 @@ function xoops_module_uninstall($dirname) {
 			} else {
 				$msgs[] = '&nbsp;&nbsp;' . _MD_AM_GROUPPERM_DELETED;
 			}
+
+			// delete the upload contexts of the module
+			$contextSynchronizer = new \Icms\File\Mimetype\ContextSynchronizer();
+			$msgs = array_merge($msgs, $contextSynchronizer->uninstall($module));
 
 			// delete module config options if any
 			if ($module->getVar('hasconfig') != 0 || $module->getVar('hascomments') != 0) {
@@ -1389,6 +1397,10 @@ function icms_module_update($dirname) {
 				}
 			}
 		}
+
+		// synchronise the upload contexts with the module declaration
+		$contextSynchronizer = new \Icms\File\Mimetype\ContextSynchronizer();
+		$msgs = array_merge($msgs, $contextSynchronizer->update($module));
 
 		$msgs[] = '</code><p>' . sprintf(_MD_AM_OKUPD, '<strong>' . $module->getVar('name') . '</strong>') . '</p>';
 	}

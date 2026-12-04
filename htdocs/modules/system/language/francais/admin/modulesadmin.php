@@ -56,5 +56,13 @@ define('_MD_AM_MODULESADMIN_SUPPORT', 'Site de support du module');
 define('_MD_AM_MODULESADMIN_STATUS', 'Status');
 define('_MD_AM_MODULESADMIN_MODULENAME', 'Nom du module');
 define('_MD_AM_MODULESADMIN_MODULETITLE', 'Titre du module');
+define('_MD_AM_UPLOADCONTEXT_CREATED', 'Contexte de t&eacute;l&eacute;versement %s cr&eacute;&eacute;.');
+define('_MD_AM_UPLOADCONTEXT_RESTORED', 'Le contexte de t&eacute;l&eacute;versement %s est de nouveau d&eacute;clar&eacute;.');
+define('_MD_AM_UPLOADCONTEXT_ORPHANED', 'Le contexte de t&eacute;l&eacute;versement %s n\'est plus d&eacute;clar&eacute; par le module et est maintenant orphelin. Ses permissions sont conserv&eacute;es.');
+define('_MD_AM_UPLOADCONTEXT_INVALID', 'Contexte de t&eacute;l&eacute;versement %s ignor&eacute; : nom invalide.');
+define('_MD_AM_UPLOADCONTEXT_UNKNOWNTYPE', 'Contexte de t&eacute;l&eacute;versement %1$s : le type %2$s n\'est pas dans la liste des types MIME et a &eacute;t&eacute; ignor&eacute;.');
+define('_MD_AM_UPLOADCONTEXT_FAILED', 'Le contexte de t&eacute;l&eacute;versement %s n\'a pas pu &ecirc;tre cr&eacute;&eacute;.');
+define('_MD_AM_UPLOADCONTEXT_ERROR', 'Les contextes de t&eacute;l&eacute;versement n\'ont pas pu &ecirc;tre synchronis&eacute;s :');
+define('_MD_AM_UPLOADCONTEXTS_DELETED', 'Contextes de t&eacute;l&eacute;versement supprim&eacute;s.');
 
 ?>

@@ -25,4 +25,9 @@ define("_ER_UP_INVALIDIMAGEFILE", "File immagine non valido");
 define("_ER_UP_SUSPICIOUSREFUSED", "Immagine non affidabile: caricamento non accettato");
 define("_ER_UP_INVALIDFILENAME", "Nome file non valido");
 define("_ER_UP_FAILEDSAVEFILE", "Impossibile salvare il file in %s");
+define("_ER_UP_CONTENTMISMATCH", "Il contenuto di questo file non corrisponde alla sua estensione %s (tipo rilevato: %s).");
+define("_ER_UP_CONTENTCHECKUNAVAILABLE", "I caricamenti sono disattivati: il server non pu&ograve; verificare il contenuto dei file (manca l'estensione PHP fileinfo).");
+define("_ER_UP_DENIEDTYPE", "I file con estensione %s non sono mai accettati, per motivi di sicurezza.");
+define("_ER_UP_NOTPERMITTED", "Non sei autorizzato a caricare qui file con estensione %s.");
+define("_ER_UP_NOTSUPPORTED", "I file con estensione %s non possono essere caricati qui.");
 

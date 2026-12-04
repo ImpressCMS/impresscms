@@ -121,6 +121,13 @@ class Handler extends \Icms\Core\EntityHandler {
 
 	public $_allowedMimeTypes = 0;
 
+	/**
+	 * Upload context whose permissions apply to uploads of this handler's objects.
+	 * Null: the item name of the handler (falls back to 'default' when the module has no such context).
+	 * @var string|null
+	 */
+	public $_uploadContext = null;
+
 	public $_maxFileSize = 1000000;
 
 	public $_maxWidth = 500;
@@ -1019,14 +1026,16 @@ class Handler extends \Icms\Core\EntityHandler {
 	}
 
 	/**
+	 * Enable file uploads for the objects of this handler
 	 *
-	 * @param unknown_type $allowedMimeTypes
-	 * @param unknown_type $maxFileSize
-	 * @param unknown_type $maxWidth
-	 * @param unknown_type $maxHeight
+	 * @param array|false $allowedMimeTypes	mime types the code supports (intersected with the upload permissions)
+	 * @param int|false $maxFileSize
+	 * @param int|false $maxWidth
+	 * @param int|false $maxHeight
+	 * @param string|false $context			upload context; defaults to the item name of the handler
 	 */
-	public function enableUpload($allowedMimeTypes = false, $maxFileSize = false, $maxWidth = false, $maxHeight = false) {
-		$this->uploadEnabled = true;
+	public function enableUpload($allowedMimeTypes = false, $maxFileSize = false, $maxWidth = false, $maxHeight = false, $context = false) {		$this->uploadEnabled = true;
+		$this->_uploadContext = $context ? (string) $context : $this->_uploadContext;
 		$this->_allowedMimeTypes = $allowedMimeTypes ? $allowedMimeTypes : $this->_allowedMimeTypes;
 		$this->_maxFileSize = $maxFileSize ? $maxFileSize : $this->_maxFileSize;
 		$this->_maxWidth = $maxWidth ? $maxWidth : $this->_maxWidth;
@@ -1042,15 +1051,26 @@ class Handler extends \Icms\Core\EntityHandler {
 	 * @param int $_maxFileSize
 	 * @param int $_maxFileWidth
 	 * @param int $_maxFileHeight
+	 * @param string|false $_context	upload context; defaults to the item name of the handler
 	 * @return VOID
 	 */
-	public function setUploaderConfig($_uploadPath = false, $_allowedMimeTypes = false, $_maxFileSize = false, $_maxWidth = false, $_maxHeight = false) {
+	public function setUploaderConfig($_uploadPath = false, $_allowedMimeTypes = false, $_maxFileSize = false, $_maxWidth = false, $_maxHeight = false, $_context = false) {
 		$this->uploadEnabled = true;
+		$this->_uploadContext = $_context ? (string) $_context : $this->_uploadContext;
 		$this->_uploadPath = $_uploadPath ? $_uploadPath : $this->_uploadPath;
 		$this->_allowedMimeTypes = $_allowedMimeTypes ? $_allowedMimeTypes : $this->_allowedMimeTypes;
 		$this->_maxFileSize = $_maxFileSize ? $_maxFileSize : $this->_maxFileSize;
 		$this->_maxWidth = $_maxWidth ? $_maxWidth : $this->_maxWidth;
 		$this->_maxHeight = $_maxHeight ? $_maxHeight : $this->_maxHeight;
+	}
+
+	/**
+	 * Upload context of this handler: the one set with enableUpload(), or the item name
+	 *
+	 * @return string
+	 */
+	public function getUploadContext() {
+		return $this->_uploadContext ? $this->_uploadContext : (string) $this->_itemname;
 	}
 }
 

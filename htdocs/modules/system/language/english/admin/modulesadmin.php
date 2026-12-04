@@ -159,4 +159,12 @@ define('_MD_AM_GROUPPERM_DELETED', 'Group permissions deleted');
 define('_MD_AM_CONFIGOPTIONS_DELETE', 'Deleting module config options...');
 define('_MD_AM_CONFIGOPTION_DELETE_FAIL', 'ERROR: Could not delete config data from the database. Config ID: %s');
 define('_MD_AM_CONFIGOPTION_DELETED', 'Config data deleted from the database. Config ID: %s');
+define('_MD_AM_UPLOADCONTEXT_CREATED', 'Upload context %s created.');
+define('_MD_AM_UPLOADCONTEXT_RESTORED', 'Upload context %s is declared again.');
+define('_MD_AM_UPLOADCONTEXT_ORPHANED', 'Upload context %s is no longer declared by the module and is now orphaned. Its permissions are kept.');
+define('_MD_AM_UPLOADCONTEXT_INVALID', 'Upload context %s skipped: invalid name.');
+define('_MD_AM_UPLOADCONTEXT_UNKNOWNTYPE', 'Upload context %1$s: type %2$s is not in the mimetype registry and was skipped.');
+define('_MD_AM_UPLOADCONTEXT_FAILED', 'Upload context %s could not be created.');
+define('_MD_AM_UPLOADCONTEXT_ERROR', 'Upload contexts could not be synchronised:');
+define('_MD_AM_UPLOADCONTEXTS_DELETED', 'Upload contexts deleted.');
 

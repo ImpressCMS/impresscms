@@ -47,8 +47,12 @@ icms_loadLanguageFile("core", "databaseupdater");
 if (is_object(icms::$module)) {
 	define("SYSTEM_DB_VERSION", icms::$module->getDBVersion());
 } else {
-	define("SYSTEM_DB_VERSION", 50);
+	define("SYSTEM_DB_VERSION", 51);
 }
+
+// 2.1 (dbversion 51): saves the old mimetype settings now, before the automatic IPF upgrade
+// of the system tables drops system_mimetype.dirname, and defines the migration functions
+include_once __DIR__ . "/update-mimetypes.php";
 
 /**
  * Automatic update of the system module
@@ -135,6 +139,13 @@ function xoops_module_update_system(
 	/* check for previous release's upgrades - dbversion < this major release's initial version */
 	if ($dbVersion < 46) {
 		include "update-14.php";
+	}
+
+	/* The old mimetype module lists and use_extension grants were saved when this file was
+	 * loaded, before the automatic IPF upgrade dropped system_mimetype.dirname (see update-mimetypes.php)
+	 */
+	foreach (isset($GLOBALS["icms_mimetype_upgrade_messages"]) ? $GLOBALS["icms_mimetype_upgrade_messages"] : [] as $message) {
+		echo $message . "<br />";
 	}
 
 	/* Begin automatic upgrades available with IPF-compliant objects
@@ -369,6 +380,51 @@ function xoops_module_update_system(
 					_DATABASEUPDATER_UPDATE_OK,
 					icms_conv_nr2local($newDbVersion),
 				) . "<br />";
+			}
+		}
+	} catch (Throwable $e) {
+		$abortUpdate = true;
+		echo $e->getMessage();
+	}
+
+	/* Begin upgrade to version 2.1.0 (upload permissions per module, context and group) */
+	if (!$abortUpdate) {
+		$newDbVersion = 51;
+	}
+	try {
+		if ($dbVersion < $newDbVersion) {
+			include_once __DIR__ . "/update-mimetypes.php";
+			foreach (icms_mimetype_upgrade_migrate($module) as $message) {
+				echo $message . "<br />";
+			}
+
+			// what to do with uploads when the server cannot detect file contents
+			$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item("conf_modid", 0));
+			$criteria->add(new icms_db_criteria_Item("conf_name", "upload_contentcheck_missing"));
+			if (count(icms::$config->getConfigs($criteria)) === 0) {
+				$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item("conf_modid", 0));
+				$criteria->add(new icms_db_criteria_Item("conf_name", "module_cache"));
+				$moduleCacheConfig = icms::$config->getConfigs($criteria);
+				$order = count($moduleCacheConfig) > 0 ? (int) $moduleCacheConfig[0]->getVar("conf_order") + 1 : 0;
+				$icmsDatabaseUpdater->insertConfig(ICMS_CONF, "upload_contentcheck_missing", "_MD_AM_UPLOAD_CONTENTCHECK", "fallback",
+					"_MD_AM_UPLOAD_CONTENTCHECKDSC", "select", "text", $order);
+
+				$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item("conf_modid", 0));
+				$criteria->add(new icms_db_criteria_Item("conf_name", "upload_contentcheck_missing"));
+				$config = icms::$config->getConfigs($criteria);
+				if (count($config) > 0) {
+					$confId = (int) $config[0]->getVar("conf_id");
+					icms::$xoopsDB->queryF("INSERT INTO " . icms::$xoopsDB->prefix("configoption")
+						. " (confop_id, confop_name, confop_value, conf_id) VALUES"
+						. " (NULL, '_MD_AM_UPLOAD_CONTENTCHECK_FALLBACK', 'fallback', " . $confId . "),"
+						. " (NULL, '_MD_AM_UPLOAD_CONTENTCHECK_REJECT', 'reject', " . $confId . ")");
+				}
+			}
+
+			/* Finish up this portion of the db update */
+			if (!$abortUpdate) {
+				$icmsDatabaseUpdater->updateModuleDBVersion($newDbVersion, "system");
+				echo sprintf(_DATABASEUPDATER_UPDATE_OK, icms_conv_nr2local($newDbVersion)) . "<br />";
 			}
 		}
 	} catch (Throwable $e) {
