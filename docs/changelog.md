@@ -1,9 +1,10 @@
 # ImpressCMS ChangeLog
 
-## ImpressCMS 2.0.5 Alpha
-* Date : 12 November 2026
-* DB Version : 49
-* Build Version : 121
+## ImpressCMS 2.0.5
+
+* Date : 4 December 2026
+* DB Version : 50
+* Build Version : 122
 ### What's Changed
 * deprecate: XML-RPC library (removal in 3.0) by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1749
 * Fix/dutch language constants by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1753
@@ -14,10 +15,24 @@
 * feat: build-package can package only changed files between two revisions by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1765
 * fix: replace jGrowl (broken with jQuery 3) with the dependency-free, accessible `icms.notify` (`libraries/notify/`), based on #1761
 * deprecate: `$.jGrowl()` is kept as a compatibility shim, but is deprecated and will be removed in 3.0; it filters the HTML of the message (unlike jGrowl); use `icms.notify()` instead
-
-**Full Changelog**: https://github.com/ImpressCMS/impresscms/compare/v2.0.4...v2.0.5-alpha
+* Change element rendering to properly show required fields by @skenow in https://github.com/ImpressCMS/impresscms/pull/1767
+* Pass write credentials to release asset upload by @Copilot in https://github.com/ImpressCMS/impresscms/pull/1778
+* fix: load editor version info from icms_version.php by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1783
+* Fix version checker reporting an update when running the latest release by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1785
+* security: restrict suggest.php to system admins and escape its output by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1782
+* security: build image editor preview URL from validated temp path by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1780
+* security: use bound parameters for protector request-derived queries by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1781
+* fix: avoid `str_starts_with()` in the image editor, which broke it on PHP 7.4 by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1789
+* security: replace the remember-me (auto login) cookie with revocable tokens (DB version 50); existing remember-me cookies are no longer accepted by @fiammybe
+* chore: Finalizing 2.0.5 release by @fiammybe
 
 ### Previous Versions
+#### 2.0.5 Alpha (Build 121)
+* Date : 12 November 2026
+* Changes from all alpha fixes
+
+**Full Changelog**: https://github.com/ImpressCMS/impresscms/compare/v2.0.4...v2.0.5
+
 ## ImpressCMS 2.0.4
 
 * Date : 24 October 2026
