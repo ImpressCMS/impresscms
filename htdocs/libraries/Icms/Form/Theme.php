@@ -100,9 +100,9 @@ class Theme extends Base
 				$ret .= "<tr valign='top' align='" . _GLOBAL_LEFT . "'><td class='head'>";
 				if (($caption = $ele->getCaption()) !== '') {
 					$ret .=
-				      "<div class='xoops-form-element-caption" . ($ele->isRequired() ? "-required" : "" ) . "'>"
+				      "<div class='form-element-caption'>"
 					. "<span class='caption-text'>{$caption}</span>"
-					. "<span class='caption-marker'>*</span>"
+					. ($ele->isRequired() ? "<span style='color:#f00'>*</span>" : "" )
 					. "</div>";
 				}
 				if (($desc = $ele->getDescription()) !== '') {
