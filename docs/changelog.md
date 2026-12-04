@@ -7,24 +7,32 @@
 * Build Version : 122
 
 ### What's Changed since 2.0.4
-* deprecate: XML-RPC library (removal in 3.0) by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1749
-* Fix/dutch language constants by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1753
-* fix: load customtag admin language file in handler constructor by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1751
-* feat:create automatic distro package zip on release by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1750
+
+#### Security
+* security: replace the remember-me (auto login) cookie with revocable tokens (DB version 50); existing remember-me cookies are no longer accepted by @fiammybe
+* security: use bound parameters for protector request-derived queries by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1781
+* security: build image editor preview URL from validated temp path by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1780
+* security: restrict suggest.php to system admins and escape its output by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1782
+
+#### Fixes
 * fix: allow registration under strict SQL mode by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1757
 * fix: icms_adminMenu() fatal on PHP 8 and missing _MD_AM_HELP_TIP translations by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1752
-* feat: build-package can package only changed files between two revisions by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1765
-* fix: replace jGrowl (broken with jQuery 3) with the dependency-free, accessible `icms.notify` (`libraries/notify/`), based on #1761, by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1777
-* deprecate: `$.jGrowl()` is kept as a compatibility shim, but is deprecated and will be removed in 3.0; it filters the HTML of the message (unlike jGrowl); use `icms.notify()` instead
+* fix: load customtag admin language file in handler constructor by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1751
+* Fix/dutch language constants by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1753
 * Change element rendering to properly show required fields by @skenow in https://github.com/ImpressCMS/impresscms/pull/1767
-* Pass write credentials to release asset upload by @Copilot in https://github.com/ImpressCMS/impresscms/pull/1778
+* fix: replace jGrowl (broken with jQuery 3) with the dependency-free, accessible `icms.notify` (`libraries/notify/`), based on #1761, by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1777
 * fix: load editor version info from icms_version.php by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1783
 * Fix version checker reporting an update when running the latest release by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1785
-* security: restrict suggest.php to system admins and escape its output by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1782
-* security: build image editor preview URL from validated temp path by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1780
-* security: use bound parameters for protector request-derived queries by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1781
 * fix: avoid `str_starts_with()` in the image editor, which broke it on PHP 7.4 by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1789
-* security: replace the remember-me (auto login) cookie with revocable tokens (DB version 50); existing remember-me cookies are no longer accepted by @fiammybe
+
+#### Deprecations
+* deprecate: XML-RPC library (removal in 3.0) by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1749
+* deprecate: `$.jGrowl()` is kept as a compatibility shim, but is deprecated and will be removed in 3.0; it filters the HTML of the message (unlike jGrowl); use `icms.notify()` instead
+
+#### Build, release and documentation
+* feat:create automatic distro package zip on release by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1750
+* feat: build-package can package only changed files between two revisions by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1765
+* Pass write credentials to release asset upload by @Copilot in https://github.com/ImpressCMS/impresscms/pull/1778
 * docs: update the vulnerability reporting link in SECURITY.md by @fiammybe
 * chore: Finalizing 2.0.5 release by @fiammybe
 
