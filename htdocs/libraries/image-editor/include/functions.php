@@ -10,22 +10,41 @@
  */
 defined('ICMS_ROOT_PATH') or die('ImpressCMS root path not defined');
 
-function icms_imageeditor_checkAccess(): void
+/**
+ * Whether the current user may administer images.
+ *
+ * Same rule as modules/system/admin.php?fct=images: being an admin of the system module is not
+ * enough, the user's groups also need the system admin right for the Images section.
+ */
+function icms_imageeditor_isImageAdmin(): bool
 {
 	if (!is_object(icms::$user)) {
-		exit(_NOPERM);
+		return false;
 	}
 
-	if (in_array(ICMS_GROUP_ANONYMOUS, icms::$user->getGroups())) {
-		exit(_NOPERM);
+	$groups = icms::$user->getGroups();
+	if (in_array(ICMS_GROUP_ANONYMOUS, $groups)) {
+		return false;
 	}
 
 	$systemModule = icms::handler('icms_module')->getByDirname('system');
 	if (!is_object($systemModule)) {
-		exit(_NOPERM);
+		return false;
 	}
 
-	if (!icms::$user->isAdmin($systemModule->getVar('mid'))) {
+	$mid = $systemModule->getVar('mid');
+	if (!icms::$user->isAdmin($mid)) {
+		return false;
+	}
+
+	include_once ICMS_ROOT_PATH . '/modules/system/constants.php';
+
+	return (bool) icms::handler('icms_member_groupperm')->checkRight('system_admin', XOOPS_SYSTEM_IMAGE, $groups, $mid);
+}
+
+function icms_imageeditor_checkAccess(): void
+{
+	if (!icms_imageeditor_isImageAdmin()) {
 		exit(_NOPERM);
 	}
 }
