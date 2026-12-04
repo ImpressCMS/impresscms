@@ -162,7 +162,7 @@ class Image extends SelectElement {
 	 * Renders the HTML for the select form attribute
 	 * @return   string    $ret    the constructed select form attribute HTML
 	 */
-	public function render(): string
+	public function render()
 	{
 		if (!is_object(\icms::$user)) {
 			$group = array(XOOPS_GROUP_ANONYMOUS);

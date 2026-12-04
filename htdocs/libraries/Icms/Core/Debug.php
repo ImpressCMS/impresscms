@@ -27,7 +27,7 @@ class Debug
      * Output a line of debug
      * This takes the place of icms_debug()
      */
-    public static function message(string $msg, bool $exit = false): void
+    public static function message(string $msg, bool $exit = false)
     {
         echo "<div style='padding: 5px; color: red; font-weight: bold'>"
             . _CORE_DEBUG . " :: " . $msg . "</div>";
@@ -42,7 +42,7 @@ class Debug
      *
      * @param mixed $var
      */
-    public static function vardump($var): void
+    public static function vardump($var)
     {
         if (class_exists('icms_core_Textsanitizer')) {
             self::message(\Icms\Core\DataFilter::checkVar(var_export($var, true), 'text', 'output'));
@@ -60,7 +60,7 @@ class Debug
      * @param string $replacement Method or function to be used instead of the deprecated method or function
      * @param string $extra Additional information to provide about the change
      */
-    public static function setDeprecated(string $replacement = '', string $extra = ''): void
+    public static function setDeprecated(string $replacement = '', string $extra = '')
     {
         trigger_error($replacement, E_USER_DEPRECATED);
         if (\icms::$logger->activated) {

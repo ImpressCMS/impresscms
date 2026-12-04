@@ -176,7 +176,7 @@ class Utility implements \Icms\Db\IUtility {
 	 * @param   string   the sql commands
 	 * @return  boolean  always true
 	 */
-	static public function splitSqlFile(&$ret, $sql): bool
+	static public function splitSqlFile(&$ret, $sql)
 	{
 		$sql               = trim($sql);
 		$sql_len           = strlen($sql);
@@ -302,7 +302,7 @@ class Utility implements \Icms\Db\IUtility {
 	 *@see	ProtectorMySQLDatabase::checkSql()
 	 *
 	 */
-	public static function checkSQL($sql): bool
+	public static function checkSQL($sql)
 	{
 		/* use Protector's db layer to prevent SQLi
 		 * Make sure Protector is loaded

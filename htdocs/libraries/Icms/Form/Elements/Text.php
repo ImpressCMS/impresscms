@@ -136,7 +136,7 @@ class Text extends \Icms\Form\Element {
 	 *
 	 * @return	string  HTML
 	 */
-	public function render(): string
+	public function render()
 	{
 		$this->tpl = new \Icms\View\Tpl();
 		$this->tpl->assign('ele_name', $this->getName());

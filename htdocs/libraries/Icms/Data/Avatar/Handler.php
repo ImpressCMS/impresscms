@@ -67,7 +67,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Inserts an avatar or updates an existing avatar.
      */
-    public function insert($avatar): bool
+    public function insert($avatar)
     {
         if (!is_a($avatar, Entity::class)) {
             return false;
@@ -131,7 +131,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Deletes an avatar.
      */
-    public function delete($avatar): bool
+    public function delete($avatar)
     {
         if (!is_a($avatar, Entity::class)) {
             return false;
@@ -193,7 +193,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Get a count of avatars meeting criteria.
      */
-    public function getCount($criteria = null): int
+    public function getCount($criteria = null)
     {
         $sql = 'SELECT COUNT(*) FROM ' . $this->db->prefix('avatar');
         if (isset($criteria) && ($criteria instanceof \Icms\Db\Criteria\Element)) {
@@ -209,7 +209,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Links a user with an avatar.
      */
-    public function addUser(int $avatar_id, int $user_id): bool
+    public function addUser(int $avatar_id, int $user_id)
     {
         if ($avatar_id < 1 || $user_id < 1) {
             return false;
@@ -259,7 +259,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Get a list of avatars.
      */
-    public function getList($avatar_type = null, $avatar_display = null): array
+    public function getList($avatar_type = null, $avatar_display = null)
     {
         $criteria = new \Icms\Db\Criteria\Compo();
         if (isset($avatar_type)) {
@@ -280,7 +280,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Gets list of avatar file names in a certain directory.
      */
-    public static function getListFromDir(string $avatar_dir = ''): array
+    public static function getListFromDir(string $avatar_dir = '')
     {
         if ($avatar_dir !== '') {
             return \Icms\Core\Filesystem::getFileList(

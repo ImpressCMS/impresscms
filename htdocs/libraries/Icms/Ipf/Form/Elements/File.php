@@ -37,7 +37,7 @@ class File extends \Icms\Form\Elements\File {
 	 *
 	 * @return	string	$ret  the constructed HTML
 	 */
-	public function render(): string {
+	public function render() {
 		$ret = '';
 		if ($this->_object->getVar($this->_key) != '') {
 			$ret .=	"<div>" . _CO_ICMS_CURRENT_FILE

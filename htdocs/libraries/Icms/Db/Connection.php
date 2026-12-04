@@ -29,7 +29,7 @@ class Connection extends \PDO implements IConnection
 	 * @param  string $string
 	 * @return string
 	 */
-	public function escape(string $string): string
+	public function escape(string $string)
 	{
 		return substr($this->quote($string), 1, -1);
 	}

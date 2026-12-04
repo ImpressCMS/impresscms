@@ -86,7 +86,7 @@ class Label extends \Icms\Form\Element {
 	 *
 	 * @return	string
 	 */
-		public function render(): string {
+		public function render() {
 		return $this->getValue();
 	}
 }
