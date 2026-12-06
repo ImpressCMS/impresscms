@@ -555,6 +555,13 @@ class Smarty
     var $_cache_include = null;
 
     /**
+     * metadata for the optional compiled cache include
+     *
+     * @var array|null
+     */
+    var $_cache_include_info = null;
+
+    /**
      * indicate if the current code is used in a compiled
      * include
      *

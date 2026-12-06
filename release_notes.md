@@ -14,6 +14,12 @@ ImpressCMS 2.0 only has overlapping PHP version support (PHP 7.4)  with ImpressC
 
 Depending on the version you are upgrading from, you can safely remove the /kernel and /class folders after a successful upgrade, those are no longer needed.
 
+### Breaking change for module developers
+
+`addElement()` now takes its first argument by value in `icms_form_Base`, `icms_form_elements_Tray`, and `icms_ipf_form_Base`. This lets callers pass elements created inline, such as `$form->addElement(new icms_form_elements_Hidden('op', 'save'))`.
+
+If your module overrides any of these methods, remove the `&` from the first parameter in the override before upgrading. PHP raises a fatal signature compatibility error when it loads a subclass that still declares the first parameter by reference. Keep the remaining parameters compatible with the parent method.
+
 ## Known issues
 
 None so far. If you encounter any problems, please log a ticket at https://github.com/ImpressCMS/impresscms/issues/new/choose

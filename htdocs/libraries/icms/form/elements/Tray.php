@@ -106,9 +106,9 @@ class icms_form_elements_Tray extends icms_form_Element {
 	/**
 	 * Add an element to the group
 	 *
-	 * @param	object  &$element    {@link icms_form_Element} to add
+	 * @param	object  $formElement {@link icms_form_Element} to add
 	 */
-	public function addElement(&$formElement, $required = false) {
+	public function addElement($formElement, $required = false) {
 		$this->_elements[] =& $formElement;
 		if (!$formElement->isContainer()) {
 			if ($required) {
