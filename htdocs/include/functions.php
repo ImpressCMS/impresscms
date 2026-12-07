@@ -851,7 +851,7 @@ function icms_cleanTags($sSource, $aAllowedTags = array('<h1>','<b>','<u>','<a>'
 function icms_setCookieVar($name, $value, $time = 0)
 {
 	if($time === 0) {$time = time() + 3600 * 24 * 365;}
-	setcookie($name, $value, ['expires' => $time, 'path' => '/' ,'secure' => strpos(ICMS_URL, 'https') === 0, 'httponly' => true]);
+	setcookie($name, $value, ['expires' => $time, 'path' => '/' ,'secure' => strpos(ICMS_URL, 'https') === 0, 'httponly' => true, 'samesite' => 'Lax']);
 
 }
 
@@ -2160,4 +2160,17 @@ function icms_need_do_br($moduleName=false) {
 	} else {
 		return true;
 	}
+}
+
+/**
+ * Show a redirect message with icms.notify (libraries/notify)
+ *
+ * Kept for code written against 2.0.5, which added this function.
+ *
+ * @deprecated use \Icms\View\RedirectMessage::addToTheme() instead, will be removed in 3.0
+ * @param icms_view_theme_Factory|object $xoTheme the theme the assets are added to
+ * @param string $message the message (may contain simple markup)
+ */
+function icms_addRedirectMessage($xoTheme, $message) {
+	\Icms\View\RedirectMessage::addToTheme($xoTheme, $message);
 }

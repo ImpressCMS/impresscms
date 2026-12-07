@@ -154,6 +154,7 @@ class Handler {
 	public function deleteUser(&$user) {
 		$this->_uHandler->delete($user);
 		$this->_mHandler->deleteAll(new \Icms\Db\Criteria\Item('uid', $user->getVar('uid')));
+		\Icms\Auth\Autologin::revokeAll($user->getVar('uid'));
 		return true;
 	}
 

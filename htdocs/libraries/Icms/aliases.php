@@ -10,6 +10,7 @@
 
 return [
     'icms_auth_Ads' => 'Icms\\Auth\\Ads',
+    'icms_auth_Autologin' => 'Icms\\Auth\\Autologin',
     'icms_auth_Factory' => 'Icms\\Auth\\Factory',
     'icms_auth_Ldap' => 'Icms\\Auth\\Ldap',
     'icms_auth_Object' => 'Icms\\Auth\\Entity',

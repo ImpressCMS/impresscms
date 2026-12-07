@@ -324,9 +324,45 @@ function xoops_module_update_system(
 		echo $e->getMessage();
 	}
 
+	// Remember-me token table (2.0.5). Shared by step 50, which 2.0.5 sites have already run,
+	// and step 51, for 2.1 betas that used dbversion 50 for the vendor move.
+	$createAutologinTable = static function () {
+		$table = new icms_db_legacy_updater_Table('autologin_tokens');
+		if ($table->exists()) {
+			return true;
+		}
+		$table->setStructure("`selector` char(24) NOT NULL default '',
+			`validator_hash` char(64) NOT NULL default '',
+			`uid` mediumint(8) unsigned NOT NULL default '0',
+			`expires` int(10) unsigned NOT NULL default '0',
+			`created` int(10) unsigned NOT NULL default '0',
+			PRIMARY KEY (`selector`),
+			KEY `uid` (`uid`),
+			KEY `expires` (`expires`)");
+		return (bool) $table->createTable();
+	};
+
+	/* Begin upgrade to version 2.0.5 - secure remember-me tokens */
+	if (!$abortUpdate) $newDbVersion = 50;
+	try {
+		if ($dbVersion < $newDbVersion) {
+			if (!$createAutologinTable()) {
+				$abortUpdate = TRUE;
+			}
+			/* Finish up this portion of the db update */
+			if (!$abortUpdate) {
+				$icmsDatabaseUpdater->updateModuleDBVersion($newDbVersion, 'system');
+				echo sprintf(_DATABASEUPDATER_UPDATE_OK, icms_conv_nr2local($newDbVersion)) . '<br />';
+			}
+		}
+	}
+	catch (Exception $e) {
+		echo $e->getMessage();
+	}
+
 	/* Begin upgrade to version 2.1.0 (vendor move to trust path) */
 	if (!$abortUpdate) {
-		$newDbVersion = 50;
+		$newDbVersion = 51;
 	}
 	try {
 		if ($dbVersion < $newDbVersion) {
@@ -357,6 +393,11 @@ function xoops_module_update_system(
 					"ERROR: Could not move the vendor directory to the trust path. " .
 					nl2br(htmlspecialchars($moveResult["message"], ENT_QUOTES)) .
 					"</span><br />";
+			}
+
+			// 2.1 betas reached dbversion 50 without the remember-me token table
+			if (!$abortUpdate && !$createAutologinTable()) {
+				$abortUpdate = true;
 			}
 
 			/* Finish up this portion of the db update */

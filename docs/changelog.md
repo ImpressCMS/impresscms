@@ -1,4 +1,48 @@
 # ImpressCMS ChangeLog
+
+## ImpressCMS 2.0.5
+
+* Date : 4 December 2026
+* DB Version : 50
+* Build Version : 122
+
+### What's Changed since 2.0.4
+
+#### Security
+* security: replace the remember-me (auto login) cookie with revocable tokens (DB version 50); existing remember-me cookies are no longer accepted by @fiammybe
+* security: use bound parameters for protector request-derived queries by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1781
+* security: build image editor preview URL from validated temp path by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1780
+* security: restrict suggest.php to system admins and escape its output by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1782
+
+#### Fixes
+* fix: allow registration under strict SQL mode by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1757
+* fix: icms_adminMenu() fatal on PHP 8 and missing _MD_AM_HELP_TIP translations by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1752
+* fix: load customtag admin language file in handler constructor by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1751
+* Fix/dutch language constants by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1753
+* Change element rendering to properly show required fields by @skenow in https://github.com/ImpressCMS/impresscms/pull/1767
+* fix: replace jGrowl (broken with jQuery 3) with the dependency-free, accessible `icms.notify` (`libraries/notify/`), based on #1761, by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1777
+* fix: load editor version info from icms_version.php by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1783
+* Fix version checker reporting an update when running the latest release by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1785
+* fix: avoid `str_starts_with()` in the image editor, which broke it on PHP 7.4 by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1789
+
+#### Deprecations
+* deprecate: XML-RPC library (removal in 3.0) by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1749
+* deprecate: `$.jGrowl()` is kept as a compatibility shim, but is deprecated and will be removed in 3.0; it filters the HTML of the message (unlike jGrowl); use `icms.notify()` instead
+
+#### Build, release and documentation
+* feat:create automatic distro package zip on release by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1750
+* feat: build-package can package only changed files between two revisions by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1765
+* Pass write credentials to release asset upload by @Copilot in https://github.com/ImpressCMS/impresscms/pull/1778
+* docs: update the vulnerability reporting link in SECURITY.md by @fiammybe
+* chore: Finalizing 2.0.5 release by @fiammybe
+
+**Full Changelog**: https://github.com/ImpressCMS/impresscms/compare/v2.0.4...v2.0.5
+
+### Previous Versions
+#### 2.0.5 Alpha (Build 121)
+* Date : 12 November 2026
+* Changes from all alpha fixes
+
 ## ImpressCMS 2.0.4
 
 * Date : 24 October 2026
@@ -6,7 +50,6 @@
 * Build Version : 120
 
 ### What's Changed
-* deprecate:The XML-RPC library (`xmlrpc.php` and `libraries/xml/rpc`) is deprecated and will be removed in version 3.0
 * fix:Fix system module update resetting db version to 47 by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1723
 * fix:Array values no longer read as empty (2.0.2/2.0.3) and repair the HTML filter's allowed lists by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1731
 * fix:Use lowercase table names for IPF objects by @skenow in https://github.com/ImpressCMS/impresscms/pull/1730
@@ -17,7 +60,6 @@
 * feat:Internal link endpoint and CKEditor 4 implementation by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1736
 * chore:Finalizing 2.0.4 release by @fiammybe
 
-### Previous Versions
 #### 2.0.4 Beta (Build 119)
 * Date : 17 October 2026
 * Changes from all beta fixes
