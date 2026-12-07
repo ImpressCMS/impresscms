@@ -40,6 +40,6 @@ For each topic: status `proposed`, a `summary` with the proposed rule, `applies_
 ## 5. Verification and follow-up
 
 - [x] 5.1 Build a full package and an upgrade package (`--from` across the commits that add the guidelines) with `bin/build-package`, and confirm that neither zip nor `DELETED-FILES.txt` mentions `docs/guidelines/`
-- [ ] 5.2 Open one core-team issue per topic (or one tracking issue), linking to its draft, so that decisions can start
+- [x] 5.2 Open one core-team issue per topic (or one tracking issue), linking to its draft, so that decisions can start (tracking issue: https://github.com/ImpressCMS/impresscms/issues/1803)
 - [x] 5.3 In `.github/copilot-instructions.md`, add a pointer to `docs/guidelines/` for coding conventions, without removing anything yet
 - [x] 5.4 Remove the outdated `docs/impresscms-boost-plan.md`, or move it out of the repository (it is superseded by this change and the Slingshot change)
