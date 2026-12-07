@@ -8,15 +8,19 @@
  * @subpackage	Mimetypes
  * @since		1.2
  * @author		Sina Asghari (aka stranger) <pesian_stranger@users.sourceforge.net>
- * @version		SVN: $Id: mimetype.php 11143 2011-03-30 13:46:23Z m0nty_ $
  */
 
 defined("ICMS_ROOT_PATH") or die("ImpressCMS root path not defined");
 
 icms_loadLanguageFile('system', 'mimetype', TRUE);
 
+use Icms\File\Mimetype\Service;
+
 /**
- * Mimetype management for file handling
+ * A registry entry: a file extension, the mime types accepted for it and its category.
+ *
+ * The first accepted mime type is the canonical type of the entry; the others are
+ * aliases that content detection may report for a valid file with this extension.
  *
  * @package		System
  * @subpackage	Mimetypes
@@ -36,33 +40,11 @@ class SystemMimetype extends icms_ipf_Object {
 		$this->quickInitVar('extension', XOBJ_DTYPE_TXTBOX, TRUE, _CO_ICMS_MIMETYPE_EXTENSION, _CO_ICMS_MIMETYPE_EXTENSION_DSC);
 		$this->quickInitVar('types', XOBJ_DTYPE_TXTAREA, TRUE, _CO_ICMS_MIMETYPE_TYPES, _CO_ICMS_MIMETYPE_TYPES_DSC);
 		$this->quickInitVar('name', XOBJ_DTYPE_TXTBOX, TRUE, _CO_ICMS_MIMETYPE_NAME, _CO_ICMS_MIMETYPE_NAME_DSC);
-		$this->quickInitVar('dirname', XOBJ_DTYPE_SIMPLE_ARRAY, TRUE, _CO_ICMS_MIMETYPE_DIRNAME);
+		$this->quickInitVar('category', XOBJ_DTYPE_TXTBOX, TRUE, _CO_ICMS_MIMETYPE_CATEGORY, _CO_ICMS_MIMETYPE_CATEGORY_DSC, 'other');
 
-		$this->setControl('dirname', array(
-			'name' => 'selectmulti',
-			'itemHandler' => 'icms_module',
-			'method' => 'getActive'));
-	}
-
-	/**
-	 * (non-PHPdoc)
-	 * @see icms_ipf_Object::getVar()
-	 * @return	mixed	Value of the selected property
-	 */
-	public function getVar($key, $format = 's') {
-		if ($format == 's' && in_array($key, array())) {
-			return call_user_func(array($this, $key));
-		}
-		return parent::getVar($key, $format);
-	}
-
-	/**
-	 * Determines if a variable is a zero length string
-	 * @param string $var
-	 * @return	boolean
-	 */
-	public function emptyString($var) {
-		return strlen($var) > 0;
+		$this->setControl('category', array(
+			'name' => 'select',
+			'options' => $handler->getCategoryList()));
 	}
 
 	/**
@@ -70,17 +52,15 @@ class SystemMimetype extends icms_ipf_Object {
 	 * @return	string
 	 */
 	public function getMimetypeName() {
-		$ret = $this->getVar('name');
-		return $ret;
+		return $this->getVar('name');
 	}
 
 	/**
-	 * Get the type of the selected mimetype
+	 * Get the accepted types of the selected mimetype
 	 * @return	string
 	 */
 	public function getMimetypeType() {
-		$ret = $this->getVar('types');
-		return $ret;
+		return $this->getVar('types');
 	}
 
 	/**
@@ -88,13 +68,22 @@ class SystemMimetype extends icms_ipf_Object {
 	 * @return	int
 	 */
 	public function getMimetypeId() {
-		$ret = (int) $this->getVar('mimetypeid');
-		return $ret;
+		return (int) $this->getVar('mimetypeid');
+	}
+
+	/**
+	 * Translated category, for the admin table
+	 * @return	string
+	 */
+	public function getCategoryLabel() {
+		$categories = $this->handler->getCategoryList();
+		$category = $this->getVar('category', 'e');
+		return isset($categories[$category]) ? $categories[$category] : $category;
 	}
 }
 
 /**
- * Handler for the mimetype object class
+ * Handler for the mimetype registry
  *
  * @package		System
  * @subpackage	Mimetypes
@@ -110,92 +99,133 @@ class SystemMimetypeHandler extends icms_ipf_Handler {
 	 */
 	public function __construct($db) {
 		parent::__construct($db, 'mimetype', 'mimetypeid', 'mimetypeid', 'name', 'system');
-		$this->addPermission('use_extension', _CO_ICMS_MIMETYPE_PERMISSION_VIEW, _CO_ICMS_MIMETYPE_PERMISSION_VIEW_DSC);
 	}
 
 	/**
+	 * Categories of the registry, with their translated labels
 	 *
-	 * @return	array
+	 * @return	array	category => label
 	 */
-	public function UserCanUpload() {
-		$handler = new icms_ipf_permission_Handler($this);
-		return $handler->getGrantedItems('use_extension');
+	public function getCategoryList() {
+		$ret = array();
+		foreach (Service::CATEGORIES as $category) {
+			$constant = '_CO_ICMS_MIMETYPE_CAT_' . strtoupper($category);
+			$ret[$category] = defined($constant) ? constant($constant) : $category;
+		}
+		return $ret;
 	}
 
 	/**
-	 * Returns a list of mimetypes allowed for the user
+	 * Normalise and validate an entry before it is saved
+	 *
+	 * @param	SystemMimetype	$obj
+	 * @return	bool
+	 */
+	public function beforeSave(&$obj) {
+		$extension = strtolower(ltrim(trim($obj->getVar('extension', 'n')), '.'));
+		$obj->setVar('extension', $extension);
+		$types = Service::splitTypes((string) $obj->getVar('types', 'n'));
+		$obj->setVar('types', implode(' ', $types));
+		if (!in_array($obj->getVar('category', 'n'), Service::CATEGORIES, TRUE)) {
+			$obj->setVar('category', 'other');
+		}
+
+		if ($extension === '') {
+			$obj->setErrors(_CO_ICMS_MIMETYPE_ERR_NOEXTENSION);
+			return FALSE;
+		}
+		if (empty($types)) {
+			$obj->setErrors(_CO_ICMS_MIMETYPE_ERR_NOTYPES);
+			return FALSE;
+		}
+
+		$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item('extension', $extension));
+		if (!$obj->isNew()) {
+			$criteria->add(new icms_db_criteria_Item('mimetypeid', (int) $obj->getVar('mimetypeid'), '!='));
+		}
+		if ($this->getCount($criteria) > 0) {
+			$obj->setErrors(sprintf(_CO_ICMS_MIMETYPE_ERR_DUPLICATE, $extension));
+			return FALSE;
+		}
+		return TRUE;
+	}
+
+	/**
+	 * Forget cached registry data once an entry changed
+	 *
+	 * @param	SystemMimetype	$obj
+	 * @return	bool
+	 */
+	public function afterSave(&$obj) {
+		Service::getInstance()->clearCache();
+		return TRUE;
+	}
+
+	/**
+	 * Remove every upload permission that refers to a deleted entry, in every module and context
+	 *
+	 * @param	SystemMimetype	$obj
+	 * @return	bool
+	 */
+	public function afterDelete(&$obj) {
+		$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item('gperm_itemid', (int) $obj->getVar('mimetypeid')));
+		$criteria->add(new icms_db_criteria_Item('gperm_name', Service::PERMISSION_PREFIX . '%', 'LIKE'));
+		icms::handler('icms_member_groupperm')->deleteAll($criteria);
+		Service::getInstance()->clearCache();
+		return TRUE;
+	}
+
+	/**
+	 * Returns the mime types the current user may upload in the default context of the current module
+	 *
+	 * @deprecated	Use \Icms\File\Mimetype\Service::getAllowed()
 	 * @return	array
 	 */
 	public function AllowedMimeTypes() {
-		$GrantedItems =  $this->UserCanUpload();
-		$array = array();
-		$grantedItemValues = array_values($GrantedItems);
-		if (!empty($grantedItemValues)) {
-			$sql = "SELECT types " . "FROM " . $this->table . " WHERE (mimetypeid='";
-			if (count($grantedItemValues)>1) {
-				foreach ($grantedItemValues as $grantedItemValue) {
-					$sql .= ($grantedItemValue != $grantedItemValues[0]) ? $grantedItemValue . "' OR mimetypeid='" : "";
-				}
-			}
-			$sql .= $grantedItemValues[0] . "')";
-			$Qvalues = $this->query($sql, FALSE);
-			for ($i = 0; $i < count($Qvalues); $i++) {
-				$values[]= explode(' ', $Qvalues[$i]['types']);
-			}
-			foreach ($values as $item=>$value) {
-				$array = array_merge($array, $value);
-			}
+		icms_core_Debug::setDeprecated('\Icms\File\Mimetype\Service::getAllowed()', 'Will be removed in 2.2');
+		$ret = array();
+		foreach (Service::getInstance()->getAllowed(self::currentDirname()) as $entry) {
+			$ret = array_merge($ret, $entry['types']);
 		}
-		return $array;
+		return array_values(array_unique($ret));
 	}
 
-
 	/**
+	 * Whether the current user may upload a mime type in the default context of a module
 	 *
-	 *
-	 * @param string $mimetype
-	 * @param string $module
+	 * @deprecated	Use \Icms\File\Mimetype\Service::isAllowed()
+	 * @param	string	$mimetype
+	 * @param	string	$module	module directory name
 	 * @return	boolean
 	 */
 	public function AllowedModules($mimetype, $module) {
-		$mimetypeid_allowed = $dirname_allowed = FALSE;
-		$GrantedItems = $this->UserCanUpload();
-		$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item('types', '%' . $mimetype . '%', 'LIKE'));
-
-		$sql = 'SELECT mimetypeid, dirname, types FROM ' . $this->table;
-		$rows = $this->query($sql, $criteria);
-		if (count($rows) > 1) {
-			for ($i = 0; $i < count($rows); $i++) {
-				$mimetypeids[]= $rows[$i]['mimetypeid'];
-				$dirname[]= explode('|', $rows[$i]['dirname']);
-				$types[]= $rows[$i]['types'];
-			}
-
-			foreach ($mimetypeids as $mimetypeid) {
-				if (in_array($mimetypeid, $GrantedItems)) {
-					$mimetypeid_allowed = TRUE;
-				}
-			}
-			foreach ($dirname as $dir) {
-				if (!empty($module) && in_array($module, $dir)) {
-					$dirname_allowed = TRUE;
-				}
-			}
-		} elseif (count($rows) == 1) {
-			$mimetypeid= $rows[0]['mimetypeid'];
-			$dirname= explode('|', $rows[0]['dirname']);
-			$types= $rows[0]['types'];
-			if (in_array($mimetypeid, $GrantedItems)) {
-				$mimetypeid_allowed = TRUE;
-			}
-			if (!empty($module) && in_array($module, $dirname)) {
-				$dirname_allowed = TRUE;
-			}
-		}
-		if ($mimetypeid_allowed && $dirname_allowed) {
-			return TRUE;
-		} else {
+		icms_core_Debug::setDeprecated('\Icms\File\Mimetype\Service::isAllowed()', 'Will be removed in 2.2');
+		if (empty($module)) {
 			return FALSE;
 		}
+		return Service::getInstance()->isAllowed((string) $mimetype, (string) $module);
+	}
+
+	/**
+	 * The ids of the mimetypes the current user may upload in the default context of the current module
+	 *
+	 * @deprecated	Use \Icms\File\Mimetype\Service::getAllowed()
+	 * @return	array
+	 */
+	public function UserCanUpload() {
+		icms_core_Debug::setDeprecated('\Icms\File\Mimetype\Service::getAllowed()', 'Will be removed in 2.2');
+		$ret = array();
+		foreach (Service::getInstance()->getAllowed(self::currentDirname()) as $entry) {
+			$ret[] = $entry['id'];
+		}
+		return $ret;
+	}
+
+	/**
+	 * Directory name of the current module, or 'system'
+	 * @return	string
+	 */
+	private static function currentDirname() {
+		return (isset(icms::$module) && is_object(icms::$module)) ? icms::$module->getVar('dirname') : 'system';
 	}
 }

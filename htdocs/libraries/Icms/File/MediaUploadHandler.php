@@ -28,6 +28,9 @@
 // Project: The XOOPS Project                                                //
 // ------------------------------------------------------------------------- //
 namespace Icms\File;
+
+use Icms\File\Mimetype\Service;
+
 /**
  * The uploader class of media files
  *
@@ -67,6 +70,7 @@ namespace Icms\File;
  * $maxfilewidth = 120;
  * $maxfileheight = 120;
  * $uploader = new icms_file_MediaUploadHandler('/home/httpdocs/uploads', $allowed_mimetypes, $maxfilesize, $maxfilewidth, $maxfileheight);
+ * $uploader->setUploadContext('mymodule', 'attachments');
  * if($uploader->fetchMedia($_POST['uploade_file_name'])) {
  *     if(!$uploader->upload()) {
  *         echo $uploader->getErrors();
@@ -79,6 +83,18 @@ namespace Icms\File;
  *   echo $uploader->getErrors();
  * }
  * </code>
+ *
+ * A file is accepted only when:
+ *  1. its extension has an entry in the mimetype registry,
+ *  2. its content matches that entry (when the server can detect file contents),
+ *  3. none of its types is in the denied list,
+ *  4. the user's groups hold the permission for the entry in the module and context of the upload,
+ *  5. at least one accepted type of the entry is in $allowed_mimetypes, when the code supplies that list,
+ *  6. the size, dimension and image checks pass.
+ *
+ * Without setUploadContext(), the upload belongs to the 'default' context of the current module
+ * (or of the system module when there is no current module).
+ *
  * @category	ICMS
  * @package		File
  *
@@ -87,11 +103,6 @@ namespace Icms\File;
  * @copyright	copyright (c) 2000-2007 XOOPS.org
  */
 class MediaUploadHandler {
-
-	/**
-	 * @var bool Flag indicating if unrecognized mimetypes should be allowed (use with precaution ! may lead to security issues )
-	 **/
-	private $allowUnknownTypes = false;
 
 	/** @var string Name of the file to upload */
 	private $mediaName;
@@ -146,8 +157,17 @@ class MediaUploadHandler {
 	/** @var string Saved Filename after upload */
 	private $savedFileName;
 
-	/** @var array */
-	private $extensionToMime = array();
+	/** @var array|null registry entry of the file being uploaded */
+	private $mediaEntry;
+
+	/** @var string|null module (directory name) the upload belongs to; null = current module */
+	private $uploadModule;
+
+	/** @var string upload context within the module */
+	private $uploadContext = Service::DEFAULT_CONTEXT;
+
+	/** @var Service|null */
+	private $mimetypeService;
 
 	/** @var bool Would you like to check the image type? */
 	private $checkImageType = true;
@@ -190,17 +210,13 @@ class MediaUploadHandler {
 	 * Constructor
 	 *
 	 * @param   string  $uploadDir
-	 * @param   array   $allowedMimeTypes
+	 * @param   array   $allowedMimeTypes	mime types the calling code supports; intersected with the
+	 * 										upload permissions. Empty: the permissions alone decide.
 	 * @param   int     $maxFileSize
 	 * @param   int     $maxWidth
 	 * @param   int     $maxHeight
 	 */
 	public function __construct($uploadDir, $allowedMimeTypes, $maxFileSize = 0, $maxWidth = null, $maxHeight = null) {
-		$this->extensionToMime = \Icms\Utils::mimetypes() ;
-		if (!is_array($this->extensionToMime)) {
-			$this->extensionToMime = array();
-			return false;
-		}
 		if (is_array($allowedMimeTypes)) {
 			$this->allowedMimeTypes = & $allowedMimeTypes;
 		}
@@ -217,6 +233,59 @@ class MediaUploadHandler {
 	}
 
 	/**
+	 * Set the module and upload context whose permissions apply to this upload
+	 *
+	 * @param	string	$dirname	directory name of the module
+	 * @param	string	$context	context name; an unknown context falls back to 'default'
+	 * @return	void
+	 */
+	public function setUploadContext($dirname, $context = Service::DEFAULT_CONTEXT) {
+		$this->uploadModule = trim((string) $dirname);
+		$this->uploadContext = trim((string) $context) === '' ? Service::DEFAULT_CONTEXT : trim((string) $context);
+	}
+
+	/**
+	 * Module (directory name) the upload belongs to
+	 * @return	string
+	 */
+	public function getUploadModule() {
+		if ($this->uploadModule !== null && $this->uploadModule !== '') {
+			return $this->uploadModule;
+		}
+		if (isset(\icms::$module) && is_object(\icms::$module)) {
+			return \icms::$module->getVar('dirname');
+		}
+		return 'system';
+	}
+
+	/**
+	 * Upload context within the module
+	 * @return	string
+	 */
+	public function getUploadContext() {
+		return $this->uploadContext;
+	}
+
+	/**
+	 * Use another mimetype service (for tests)
+	 * @param	Service	$service
+	 * @return	void
+	 */
+	public function setMimetypeService(Service $service) {
+		$this->mimetypeService = $service;
+	}
+
+	/**
+	 * @return	Service
+	 */
+	private function getMimetypeService() {
+		if ($this->mimetypeService === null) {
+			$this->mimetypeService = Service::getInstance();
+		}
+		return $this->mimetypeService;
+	}
+
+	/**
 	 * Fetch the uploaded file
 	 * @todo	Remote get_magic_quotes_gpd - is is deprecated and will always return FALSE in PHP 5.4
 	 * @param   string  $media_name Name of the file field
@@ -224,7 +293,7 @@ class MediaUploadHandler {
 	 * @return  bool
 	 */
 	public function fetchMedia($media_name, $index = null) {
-		if (empty($this->extensionToMime)) {
+		if (empty($this->getMimetypeService()->getRegistry())) {
 			$this->setErrors(_ER_UP_MIMETYPELOAD);
 			return false;
 		}
@@ -246,12 +315,7 @@ class MediaUploadHandler {
 			$this->mediaTmpName = $media_name['tmp_name'];
 			$this->mediaError = !empty($media_name['error']) ? $media_name['error'] : 0;
 		}
-		if (($ext = strrpos($this->mediaName, '.')) !== false) {
-			$ext = strtolower(substr($this->mediaName, $ext +1));
-			if (isset($this->extensionToMime[$ext])) {
-				$this->mediaRealType = $this->extensionToMime[$ext];
-			}
-		}
+		$this->resolveMediaEntry();
 		$this->errors = array();
 		if ( (int) ($this->mediaSize) < 0) {
 			$this->setErrors(_ER_UP_INVALIDFILESIZE);
@@ -515,21 +579,72 @@ class MediaUploadHandler {
 	 * @return  bool
 	 */
 	public function checkMimeType() {
-		$mimetypeHandler = icms_getModulehandler('mimetype', 'system');
-		$modulename = (isset(\icms::$module) && is_object(\icms::$module)) ? \icms::$module->getVar('dirname') : 'system';
-		if (empty($this->mediaRealType) && empty($this->allowUnknownTypes)) {
-			self::setErrors(_ER_UP_UNKNOWNFILETYPEREJECTED);
+		$service = $this->getMimetypeService();
+		// the name may have changed since fetchMedia() (sanitizeMultipleExtensions)
+		$this->resolveMediaEntry();
+		$entry = $this->mediaEntry;
+		$extension = Service::extensionOf((string) $this->mediaName);
+
+		// 1. the extension must be in the registry
+		if ($entry === null) {
+			$this->setErrors(_ER_UP_UNKNOWNFILETYPEREJECTED);
 			return false;
 		}
-		$AllowedMimeTypes = $mimetypeHandler->AllowedModules($this->mediaRealType, $modulename);
-		if ((!empty($this->allowedMimeTypes) && !in_array($this->mediaRealType, $this->allowedMimeTypes))
-				|| (!empty($this->deniedMimeTypes) && in_array($this->mediaRealType, $this->deniedMimeTypes))
-				|| (empty($this->allowedMimeTypes) && !$AllowedMimeTypes))
-			{
-			self::setErrors(sprintf(_ER_UP_MIMETYPENOTALLOWED, $this->mediaType));
+
+		// 2. the content must match the extension
+		$detected = null;
+		if ($service->isContentDetectionAvailable()) {
+			$detected = $service->detectContentType((string) $this->mediaTmpName);
+			if ($detected === null || !Service::acceptsType($entry, $detected)) {
+				$this->setErrors(sprintf(_ER_UP_CONTENTMISMATCH, '.' . $extension, $detected === null ? '?' : $detected));
+				return false;
+			}
+			$this->mediaRealType = $detected;
+		} elseif (self::contentCheckMissingPolicy() === 'reject') {
+			$this->setErrors(_ER_UP_CONTENTCHECKUNAVAILABLE);
+			return false;
+		}
+
+		// 3. denied types are never accepted, whatever the permissions
+		foreach (array_merge($entry['types'], $detected === null ? array() : array($detected)) as $type) {
+			if (in_array(strtolower($type), array_map('strtolower', $this->deniedMimeTypes), true)) {
+				$this->setErrors(sprintf(_ER_UP_DENIEDTYPE, '.' . $extension));
+				return false;
+			}
+		}
+
+		// 4. the groups of the user must hold the permission in this module and context
+		if (!$service->isEntryPermitted($entry, $this->getUploadModule(), $this->uploadContext)) {
+			$this->setErrors(sprintf(_ER_UP_NOTPERMITTED, '.' . $extension));
+			return false;
+		}
+
+		// 5. intersection with the types the calling code supports
+		if (!empty($this->allowedMimeTypes) && !Service::matchesCodeList($entry, $this->allowedMimeTypes)) {
+			$this->setErrors(sprintf(_ER_UP_NOTSUPPORTED, '.' . $extension));
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * Find the registry entry of the file being uploaded, by its extension
+	 * @return	void
+	 */
+	private function resolveMediaEntry() {
+		$this->mediaEntry = $this->getMimetypeService()->getEntryForFilename((string) $this->mediaName);
+		$this->mediaRealType = $this->mediaEntry === null ? '' : Service::canonicalType($this->mediaEntry);
+	}
+
+	/**
+	 * What to do when the content of files cannot be detected: 'fallback' or 'reject'
+	 * @return	string
+	 */
+	private static function contentCheckMissingPolicy() {
+		global $icmsConfig;
+		return (isset($icmsConfig['upload_contentcheck_missing']) && $icmsConfig['upload_contentcheck_missing'] === 'reject')
+			? 'reject'
+			: 'fallback';
 	}
 
 	/**

@@ -1,4 +1,16 @@
 # ImpressCMS ChangeLog
+## ImpressCMS 2.1.0 (in development)
+
+* DB Version : 51
+
+### What's Changed
+* feat:Upload permissions per module, upload context and group. Modules declare upload contexts in `icms_version.php` (`upload_contexts`), webmasters can create their own, and contexts a module no longer declares are kept as orphaned. The permissions are intersected with the types the uploading code supports, and webmasters have no bypass. See `docs/upload-permissions.md` and `docs/upload-permissions-developers.md`
+* feat:Uploaded files are checked on content (PHP fileinfo); new preference `upload_contentcheck_missing` decides what happens on servers without fileinfo
+* feat:The mimetype registry is the single source of truth for upload types, with categories and content-detection aliases; new module API `\Icms\File\Mimetype\Service` (`getAllowed`, `isAllowed`, `getAcceptAttribute`, `getContexts`)
+* break:The `use_extension` permission and the `dirname` column of `system_mimetype` are removed; the system module update migrates them (backup in `system_mimetype_legacy`)
+* break:An upload that passes a list of mime types to `icms_file_MediaUploadHandler` is now also subject to the upload permissions
+* deprecate:`icms_Utils::mimetypes()`, `SystemMimetypeHandler::AllowedMimeTypes()`, `AllowedModules()` and `UserCanUpload()`, to be removed in 2.2
+
 ## ImpressCMS 2.0.4
 
 * Date : 24 October 2026

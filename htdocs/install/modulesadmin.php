@@ -428,6 +428,10 @@ function xoops_module_install($dirname) {
 				}
 			}
 
+			// create the upload contexts declared by the module
+			$contextSynchronizer = new \Icms\File\Mimetype\ContextSynchronizer();
+			$msgs = array_merge($msgs, $contextSynchronizer->install($module));
+
 			$ret = '<p><code>';
 			foreach ($msgs as $m) {
 				$ret .= $m.'<br />';
@@ -897,6 +901,10 @@ function icms_module_update($dirname) {
 				}
 			}
 		}
+
+		// synchronise the upload contexts with the module declaration
+		$contextSynchronizer = new \Icms\File\Mimetype\ContextSynchronizer();
+		$msgs = array_merge($msgs, $contextSynchronizer->update($module));
 
 		$msgs[] = '</code><p>'.sprintf(_MD_AM_OKUPD, '<b>'.$module->getVar('name').'</b>').'</p>';
 	}

@@ -394,6 +394,10 @@ define("_MD_AM_USE_GOOGLE_ANA_DESC","");
 
 define("_MD_AM_KEEPALIVE", "Garder les sessions actives");
 define("_MD_AM_KEEPALIVEDSC", "S&eacute;lectionnez oui pour maintenir active la session des utilisateurs connect&eacute;s tant qu'ils ont une page du site ouverte, afin qu'ils ne soient pas d&eacute;connect&eacute;s pendant la r&eacute;daction d'un long message. S&eacute;lectionnez non pour laisser les sessions expirer apr&egrave;s la dur&eacute;e d'expiration de session, m&ecirc;me si une page est encore ouverte.");
+define("_MD_AM_UPLOAD_CONTENTCHECK", "T&eacute;l&eacute;versements sans d&eacute;tection du contenu");
+define("_MD_AM_UPLOAD_CONTENTCHECKDSC", "Le contenu des fichiers t&eacute;l&eacute;vers&eacute;s est v&eacute;rifi&eacute; (extension PHP fileinfo). Choisissez ce qui se passe si le serveur ne dispose pas de cette extension : <em>Repli</em> v&eacute;rifie uniquement l'extension du fichier et l'int&eacute;grit&eacute; des images, <em>Refuser</em> refuse tous les t&eacute;l&eacute;versements jusqu'&agrave; ce que fileinfo soit disponible.");
+define("_MD_AM_UPLOAD_CONTENTCHECK_FALLBACK", "Repli sur la v&eacute;rification de l'extension uniquement");
+define("_MD_AM_UPLOAD_CONTENTCHECK_REJECT", "Refuser tous les t&eacute;l&eacute;versements");
 
 define("_MD_AM_AUTHENTICATION_DSC", "G&eacute;rez les param&egrave;tres de s&eacute;curit&eacute; li&eacute;s &agrave; l'accessibilit&eacute;. Ces param&egrave;tres d&eacute;terminent la fa&ccedil;on dont les comptes utilisateurs sont g&eacute;r&eacute;s.");
 define("_MD_AM_AUTOTASKS_PREF_DSC", "Pr&eacute;f&eacute;rences du syst&egrave;me de t&acirc;ches automatiques.");

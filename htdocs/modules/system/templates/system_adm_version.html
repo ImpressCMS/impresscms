@@ -103,6 +103,10 @@
       <td>upload_max_filesize</td>
       <td><{$sysinfo.php.upload_max_filesize}></td>
     </tr>
+    <tr>
+      <td>fileinfo</td>
+      <td><{$sysinfo.php.fileinfo}><{if $sysinfo.php.fileinfo_warning}> - <{$sysinfo.php.fileinfo_warning}><{/if}></td>
+    </tr>
   </tbody>
 </table>
 </div>

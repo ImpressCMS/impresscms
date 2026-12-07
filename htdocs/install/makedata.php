@@ -306,7 +306,11 @@ function make_data(&$dbm, &$cm, $adminname, $adminlogin_name, $adminpass, $admin
 	$dbm->insert('config', " VALUES (" . ++$i . ", 0, $c, 'use_captchaf', '_MD_AM_USECAPTCHAFORM', 1, '_MD_AM_USECAPTCHAFORMDSC', 'yesno', 'int', " . $p++ . ")"
 		. ", (" . ++$i . ", 0, $c, 'enable_badips', '_MD_AM_DOBADIPS', '0', '_MD_AM_DOBADIPSDSC', 'yesno', 'int', " . $p++ . ")"
 		. ", (" . ++$i . ", 0, $c, 'bad_ips', '_MD_AM_BADIPS', '".addslashes(serialize(array('127.0.0.1')))."', '_MD_AM_BADIPSDSC', 'textsarea', 'array', " . $p++ . ")"
-		. ", (" . ++$i . ", 0, $c, 'module_cache', '_MD_AM_MODCACHE', '', '_MD_AM_MODCACHEDSC', 'module_cache', 'array', " . $p++ . ")");
+		. ", (" . ++$i . ", 0, $c, 'module_cache', '_MD_AM_MODCACHE', '', '_MD_AM_MODCACHEDSC', 'module_cache', 'array', " . $p++ . ")"
+		. ", (" . ++$i . ", 0, $c, 'upload_contentcheck_missing', '_MD_AM_UPLOAD_CONTENTCHECK', 'fallback', '_MD_AM_UPLOAD_CONTENTCHECKDSC', 'select', 'text', " . $p++ . ")");
+	// Insert data for Config Options in selection field. (must be placed before //$i++)
+		$dbm->insert('configoption', " VALUES (" . $ci++ . ", '_MD_AM_UPLOAD_CONTENTCHECK_FALLBACK', 'fallback', $i)"
+			. ", (" . $ci++ . ", '_MD_AM_UPLOAD_CONTENTCHECK_REJECT', 'reject', $i)");
 
 	// Data for Config Category 2 (User Preferences)
 	$c=2; // sets config category id

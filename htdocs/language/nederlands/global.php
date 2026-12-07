@@ -327,6 +327,7 @@ define("_FILTERS_MSG4","Uitvoer filter (HTMLPurifier): ");
 
 // added in 1.4.0
 define("_OUTDATED_PHP", "Uw huidige PHP versie (%s) wordt niet langer onderhouden. Gelieve up te graden voor veiligheidsredenen!");
+define("_WARNING_NOFILEINFO", "De PHP-extensie fileinfo is niet beschikbaar: de inhoud van ge&uuml;ploade bestanden kan niet gecontroleerd worden. Zie de systeemvoorkeur \"Uploads zonder inhoudsdetectie\".");
 
 // added in 1.5.0
 define('_FCK_DEFAULT_WARNING', 'FCKEditor is voor minstens één module gekozen als editor. Kies een andere editor en verwijder TinyMCE handmatig van uw server');
