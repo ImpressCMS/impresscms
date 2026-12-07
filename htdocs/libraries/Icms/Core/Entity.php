@@ -94,7 +94,7 @@ class Entity {
 	 * @var array
 	 * @access public
 	 */
-	public array $vars = [];
+	public $vars = [];
 
 	/**
 	 * variables cleaned for store in DB
@@ -102,7 +102,7 @@ class Entity {
 	 * @var array
 	 * @access public
 	 */
-	public array $cleanVars = [];
+	public $cleanVars = [];
 
 	/**
 	 * is it a newly created object?
@@ -118,7 +118,7 @@ class Entity {
 	 * @var bool
 	 * @access protected
 	 */
-	protected bool $_isNewConfig = false;
+	protected $_isNewConfig = false;
 
 	/**
 	 * has any of the values been modified?
@@ -134,14 +134,14 @@ class Entity {
 	 * @var array
 	 * @access private
 	 */
-	protected array $_errors = [];
+	protected $_errors = [];
 
 	/**
 	 * additional filters registered dynamically by a child class object
 	 *
 	 * @access private
 	 */
-	protected array $_filters = [];
+	protected $_filters = [];
 
 	/**
 	 * constructor
@@ -158,15 +158,15 @@ class Entity {
 	 *
 	 * @access public
 	 */
-	public function setNew(): void {
+	public function setNew() {
 		$this->_isNew = true;
 	}
 
-	public function unsetNew(): void {
+	public function unsetNew() {
 		$this->_isNew = false;
 	}
 
-	public function isNew(): bool {
+	public function isNew() {
 		return $this->_isNew;
 	}
 
@@ -180,15 +180,15 @@ class Entity {
 	 *
 	 * @access public
 	 */
-	public function setNewConfig(): void {
+	public function setNewConfig() {
 		$this->_isNewConfig = true;
 	}
 
-	public function unsetNewConfig(): void {
+	public function unsetNewConfig() {
 		$this->_isNewConfig = false;
 	}
 
-	public function isNewConfig(): bool {
+	public function isNewConfig() {
 		return $this->_isNewConfig;
 	}
 
@@ -204,15 +204,15 @@ class Entity {
 	 *
 	 * @access public
 	 */
-	public function setDirty(): void {
+	public function setDirty() {
 		$this->_isDirty = true;
 	}
 
-	public function unsetDirty(): void {
+	public function unsetDirty() {
 		$this->_isDirty = false;
 	}
 
-	public function isDirty(): bool {
+	public function isDirty() {
 		return $this->_isDirty;
 	}
 
@@ -231,7 +231,7 @@ class Entity {
 	 * @param int $maxlength for XOBJ_DTYPE_TXTBOX type only
 	 * @param string $option does this data have any select options?
 	 */
-	public function initVar($key, $data_type, $value = null, $required = false, $maxlength = null, $options = ''): void {
+	public function initVar($key, $data_type, $value = null, $required = false, $maxlength = null, $options = '') {
 		$this->vars[$key] = array('value' => $value, 'required' => $required, 'data_type' => $data_type, 'maxlength' => $maxlength, 'changed' => false, 'options' => $options);
 	}
 
@@ -242,7 +242,7 @@ class Entity {
 	 * @param string $key name of the variable to assign
 	 * @param mixed $value value to assign
 	 */
-	public function assignVar(string $key, $value): void {
+	public function assignVar(string $key, $value) {
 		if (isset($value) && isset($this->vars[$key])) {
 			$this->vars[$key]['value'] = $value;
 		}
@@ -254,7 +254,7 @@ class Entity {
 	 * @access public
 	 * @param array $var_array associative array of values to assign
 	 */
-	public function assignVars(array $var_arr): void {
+	public function assignVars(array $var_arr) {
 		foreach ($var_arr as $key => $value) {
 			$this->assignVar($key, $value);
 		}
@@ -268,7 +268,7 @@ class Entity {
 	 * @param mixed $value value to assign
 	 * @param bool $not_gpc
 	 */
-	public function setVar(string $key, $value, bool $not_gpc = false): void {
+	public function setVar(string $key, $value, bool $not_gpc = false) {
 		if (!empty($key) && isset($value) && isset($this->vars[$key])) {
 			$this->vars[$key]['value'] = $value;
 			$this->vars[$key]['not_gpc'] = $not_gpc;
@@ -284,7 +284,7 @@ class Entity {
 	 * @param array $var_arr associative array of values to assign
 	 * @param bool $not_gpc
 	 */
-	public function setVars(array $var_arr, bool $not_gpc = false): void {
+	public function setVars(array $var_arr, bool $not_gpc = false) {
 		foreach ($var_arr as $key => $value) {
 			$this->setVar($key, $value, $not_gpc);
 		}
@@ -301,7 +301,7 @@ class Entity {
 	 * @param array $var_arr associative array of values to assign
 	 * @param string $pref prefix (only keys starting with the prefix will be set)
 	 */
-	public function setFormVars(?array $var_arr = null, string $pref = 'xo_', bool $not_gpc = false): void {
+	public function setFormVars(?array $var_arr = null, string $pref = 'xo_', bool $not_gpc = false) {
 		$len = strlen($pref);
 		foreach ($var_arr as $key => $value) {
 			if ($pref == substr($key, 0, $len)) {
@@ -316,7 +316,7 @@ class Entity {
 	 * @access public
 	 * @return array associative array of key->value pairs
 	 */
-	public function &getVars(): array {
+	public function &getVars() {
 		return $this->vars;
 	}
 
@@ -328,7 +328,7 @@ class Entity {
 	 * @param int $maxDepth Maximum level of recursion to use if some vars are objects themselves
 	 * @return array associative array of key->value pairs
 	 */
-	public function getValues(?array $keys = null, string $format = 's', int $maxDepth = 1): array {
+	public function getValues(?array $keys = null, string $format = 's', int $maxDepth = 1) {
 		if (!isset($keys)) {
 			$keys = array_keys($this->vars);
 		}
@@ -525,7 +525,7 @@ class Entity {
 	 * @return bool true if successful
 	 * @access public
 	 */
-	public function cleanVars(): bool {
+	public function cleanVars() {
 		$existing_errors = $this->getErrors();
 		$this->_errors = array();
 
@@ -660,7 +660,7 @@ class Entity {
 	 * @param string $filtername name of the filter
 	 * @access public
 	 */
-	public function registerFilter(string $filtername): void {
+	public function registerFilter(string $filtername) {
 		$this->_filters[] = $filtername;
 	}
 
@@ -694,7 +694,7 @@ class Entity {
 	 * @param string $value error to add
 	 * @access public
 	 */
-	public function setErrors(string $err_str): void {
+	public function setErrors(string $err_str) {
 		$this->_errors[] = trim($err_str);
 	}
 
@@ -704,7 +704,7 @@ class Entity {
 	 * @return array an array of errors
 	 * @access public
 	 */
-	public function getErrors(): array {
+	public function getErrors() {
 		return $this->_errors;
 	}
 
@@ -714,7 +714,7 @@ class Entity {
 	 * @return string html listing the errors
 	 * @access public
 	 */
-	public function getHtmlErrors(): string {
+	public function getHtmlErrors() {
 		$ret = '<h4>' . _ERROR . '</h4>';
 		if (!empty($this->_errors)) {
 			foreach ($this->_errors as $error) {

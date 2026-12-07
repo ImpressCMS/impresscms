@@ -79,7 +79,7 @@ class Handler
      *
      * @todo implement an order parameter, to enable prioritizing responses to an event
      */
-    public function addPreloadEvents($filename, $module = false): void
+    public function addPreloadEvents($filename, $module = false)
     {
         if ($module) {
             $filepath = ICMS_ROOT_PATH . "/modules/$module/preload/$filename.php";
@@ -120,7 +120,7 @@ class Handler
     /**
      * Triggers a specific event on all the libraries.
      */
-    public function triggerEvent(string $event, $array = []): void
+    public function triggerEvent(string $event, $array = [])
     {
         $event = strtolower($event);
         \Icms\Event::trigger('icms', $event, null, $array);
@@ -133,7 +133,7 @@ class Handler
      * file name without the extension (uppercase the first letter) prefixed with 'IcmsPreload'
      * For example, file name = protectEmail.php -> class name = IcmsPreloadProtectEmail
      */
-    public function getClassName(string $filename): string
+    public function getClassName(string $filename)
     {
         return 'IcmsPreload' . ucfirst(str_replace('.php', '', $filename));
     }

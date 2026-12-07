@@ -84,7 +84,7 @@ class Captcha extends \Icms\Form\Element {
 	 *
 	 * @see htdocs/libraries/icms/form/icms_form_Element::render()
 	 */
-		public function render(): string {
+		public function render() {
 		if (!$this->isHidden()) {
 			return $this->_captchaHandler->render();
 		}

@@ -49,7 +49,7 @@ class Entity extends \Icms\Core\Entity
     /**
      * Send a notification message to the user.
      */
-    public function notifyUser($template_dir, $template, $subject, $tags): bool
+    public function notifyUser($template_dir, $template, $subject, $tags)
     {
         global $icmsConfigMailer;
 

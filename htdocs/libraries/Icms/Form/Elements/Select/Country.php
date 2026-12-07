@@ -77,7 +77,7 @@ class Country extends SelectElement
 	 *
 	 * @return array $country_list list of countries
 	 */
-	static public function getCountryList(): array {
+	static public function getCountryList() {
 		icms_loadLanguageFile('core', 'countries');
 		$country_list = array(
 			""   => "-",

@@ -53,12 +53,12 @@ namespace Icms\Core;
 
 class Security {
 
-	public array $errors = [];
+	public $errors = [];
 
 	/**
 	 * Initialize the icms::$security service
 	 */
-	public static function service(): self {
+	public static function service() {
 		$instance = new self();
 		$instance->checkSuperglobals();
 		if ($_SERVER['REQUEST_METHOD'] != 'POST' || !$instance->checkReferer(XOOPS_DB_CHKREF)) {
@@ -84,7 +84,7 @@ class Security {
 	 *
 	 * @return bool
 	 */
-	public function check(bool $clearIfValid = true, $token = false, string $name = _CORE_TOKEN): bool {
+	public function check(bool $clearIfValid = true, $token = false, string $name = _CORE_TOKEN) {
 		return $this->validateToken($token, $clearIfValid, $name);
 	}
 
@@ -96,7 +96,7 @@ class Security {
 	 *
 	 * @return string token value
 	 */
-	public function createToken(int $timeout = 0, string $name = _CORE_TOKEN): string {
+	public function createToken(int $timeout = 0, string $name = _CORE_TOKEN) {
 		$this->garbageCollection($name);
 		if ($timeout == 0) {
 			$sessionExpire = isset($GLOBALS['icmsConfig']['session_expire'])
@@ -124,7 +124,7 @@ class Security {
 	 *
 	 * @return bool
 	 **/
-	public function validateToken($token = false, bool $clearIfValid = true, string $name = _CORE_TOKEN): bool {
+	public function validateToken($token = false, bool $clearIfValid = true, string $name = _CORE_TOKEN) {
 		$token = ($token !== false) ? $token : ( isset($_REQUEST[$name . '_REQUEST']) ? $_REQUEST[$name . '_REQUEST'] : '' );
 		if (empty($token) || empty($_SESSION[$name . '_SESSION'])) {
 			\icms::$logger->addExtra(_CORE_TOKENVALID, _CORE_TOKENNOVALID);
@@ -160,7 +160,7 @@ class Security {
 	 *
 	 * @param string $name session name
 	 **/
-	public function clearTokens(string $name = _CORE_TOKEN): void {
+	public function clearTokens(string $name = _CORE_TOKEN) {
 		$_SESSION[$name . '_SESSION'] = array();
 	}
 
@@ -171,7 +171,7 @@ class Security {
 	 *
 	 * @return bool
 	 **/
-	public function filterToken($token): bool {
+	public function filterToken($token) {
 		return (!empty($token['expire']) && $token['expire'] >= time());
 	}
 
@@ -182,7 +182,7 @@ class Security {
 	 *
 	 * @return void
 	 **/
-	public function garbageCollection(string $name = _CORE_TOKEN): void {
+	public function garbageCollection(string $name = _CORE_TOKEN) {
 		if (isset($_SESSION[$name . '_SESSION']) && count($_SESSION[$name . '_SESSION']) > 0) {
 			$_SESSION[$name . '_SESSION'] = array_filter($_SESSION[$name . '_SESSION'], array($this, 'filterToken'));
 		}
@@ -194,7 +194,7 @@ class Security {
 	 *
 	 * @return bool
 	 **/
-	public function checkReferer(int $docheck = 1): bool {
+	public function checkReferer(int $docheck = 1) {
 		$ref = \xoops_getenv('HTTP_REFERER');
 		if ($docheck == 0) {
 			return true;
@@ -213,7 +213,7 @@ class Security {
 	 *
 	 * @return void
 	 **/
-	public function checkSuperglobals(): void {
+	public function checkSuperglobals() {
 		foreach (array('GLOBALS', '_SESSION', 'HTTP_SESSION_VARS', '_GET', 'HTTP_GET_VARS', '_POST', 'HTTP_POST_VARS',
 						'_COOKIE', 'HTTP_COOKIE_VARS', '_REQUEST', '_SERVER', 'HTTP_SERVER_VARS',
 						'_ENV', 'HTTP_ENV_VARS', '_FILES', 'HTTP_POST_FILES',
@@ -236,7 +236,7 @@ class Security {
 	 *
 	 * @return void
 	 **/
-	public function checkBadips(): void {
+	public function checkBadips() {
 		global $icmsConfig;
 		if ($icmsConfig['enable_badips'] == 1 && isset($_SERVER['REMOTE_ADDR']) && $_SERVER['REMOTE_ADDR'] != '') {
 			foreach ($icmsConfig['bad_ips'] as $bi) {
@@ -255,7 +255,7 @@ class Security {
 	 *
 	 * @return string
 	 **/
-	public function getTokenHTML(string $name = _CORE_TOKEN): string {
+	public function getTokenHTML(string $name = _CORE_TOKEN) {
 		$token = new \Icms\Form\Elements\Hiddentoken($name);
 		return $token->render();
 	}
@@ -265,7 +265,7 @@ class Security {
 	 *
 	 * @param   string  $error
 	 **/
-	public function setErrors(string $error): void {
+	public function setErrors(string $error) {
 		$this->errors[] = trim($error);
 	}
 

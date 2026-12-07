@@ -134,7 +134,7 @@ class Dhtmltextarea extends \Icms\Form\Elements\Textarea {
 	 *
 	 * @return	string  HTML
 	 */
-		public function render(): string {
+		public function render() {
 		global $icmsConfigPlugins, $icmsConfigMultilang;
 		$editor = false;
 		if ($this->htmlEditor && is_object($this->htmlEditor)) {
@@ -251,7 +251,7 @@ class Dhtmltextarea extends \Icms\Form\Elements\Textarea {
 	 *
 	 * @return	mixed  rendered validation javascript or empty string
 	 */
-	public function renderValidationJS(): string
+	public function renderValidationJS()
 	{
 		if ($this->htmlEditor && is_object($this->htmlEditor) && method_exists($this->htmlEditor, "renderValidationJS")) {
 			if (!isset($this->htmlEditor->isEnabled) || $this->htmlEditor->isEnabled) {

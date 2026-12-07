@@ -39,14 +39,14 @@ interface IDatabase {
 	 * @param string $tablename tablename
 	 * @return string prefixed tablename, just prefix if tablename is empty
 	 */
-	public function prefix(string $tablename=''): string;
+	public function prefix(string $tablename='');
 	/**
 	 * connect to the database
 	 *
 	 * @param bool $selectdb select the database now?
 	 * @return bool successful?
 	 */
-	public function connect(bool $selectdb = true): bool;
+	public function connect(bool $selectdb = true);
 	/**
 	 * generate an ID for a new row
 	 *
@@ -56,7 +56,7 @@ interface IDatabase {
 	 * @param string $sequence name of the sequence from which to get the next ID
 	 * @return int always 0, because mysql has support for autoincrement
 	 */
-	public function genId(string $sequence): int;
+	public function genId(string $sequence);
 	/**
 	 * Get a result row as an enumerated array
 	 *
@@ -96,7 +96,7 @@ interface IDatabase {
 	 *
 	 * @return int number of affected rows
 	 */
-	public function getAffectedRows(): int;
+	public function getAffectedRows();
 	/**
 	 * Closes MySQL connection
 	 *
@@ -108,33 +108,33 @@ interface IDatabase {
 	 * @param resource query result
 	 * @return bool TRUE on success or FALSE on failure.
 	 */
-	public function freeRecordSet($result): bool;
+	public function freeRecordSet($result);
 	/**
 	 * Returns the text of the error message from previous MySQL operation
 	 *
 	 * @return string Returns the error text from the last MySQL function, or '' (the empty string) if no error occurred.
 	 */
-	public function error(): string;
+	public function error();
 	/**
 	 * Returns the numerical value of the error message from previous MySQL operation
 	 *
 	 * @return int Returns the error number from the last MySQL function, or 0 (zero) if no error occurred.
 	 */
-	public function errno(): int;
+	public function errno();
 	/**
 	 * Returns escaped string text with single quotes around it to be safely stored in database
 	 *
 	 * @param string $str unescaped string text
 	 * @return string escaped string text with single quotes around
 	 */
-	public function quoteString($str): string;
+	public function quoteString($str);
 	/**
 	 * Quotes a string for use in a query using mysql_real_escape_string.
 	 *
 	 * @param string $str unescaped string text
 	 * @return string escaped string text using mysql_real_escape_string
 	 */
-	public function quote($string): string;
+	public function quote($string);
 	/**
 	 * perform a query on the database
 	 *
@@ -163,7 +163,7 @@ interface IDatabase {
 	 * @param int numerical field index
 	 * @return string the fieldname
 	 */
-	public function getFieldName($result, $offset): string;
+	public function getFieldName($result, $offset);
 	/**
 	 * Get field type
 	 *
@@ -171,13 +171,13 @@ interface IDatabase {
 	 * @param int $offset numerical field index
 	 * @return string the fieldtype
 	 */
-	public function getFieldType($result, int $offset): string;
+	public function getFieldType($result, int $offset);
 	/**
 	 * Get number of fields in result
 	 *
 	 * @param resource $result query result
 	 * @return int number of fields in the resultset
 	 */
-	public function getFieldsNum($result): int;
+	public function getFieldsNum($result);
 
 }

@@ -67,7 +67,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Insert a comment into the database.
      */
-    public function insert($comment): bool
+    public function insert($comment)
     {
         if (!is_a($comment, Entity::class)) {
             return false;
@@ -156,7 +156,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Delete a comment from the database.
      */
-    public function delete($comment): bool
+    public function delete($comment)
     {
         if (!is_a($comment, Entity::class)) {
             return false;
@@ -175,7 +175,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Get some comments.
      */
-    public function getObjects($criteria = null, $id_as_key = false): array
+    public function getObjects($criteria = null, $id_as_key = false)
     {
         $ret = [];
         $limit = $start = 0;
@@ -207,7 +207,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Count comments matching the criteria.
      */
-    public function getCount($criteria = null): int
+    public function getCount($criteria = null)
     {
         $sql = 'SELECT COUNT(*) FROM ' . $this->db->prefix('xoopscomments');
         if (isset($criteria) && ($criteria instanceof \Icms\Db\Criteria\Element)) {
@@ -223,7 +223,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Delete multiple comments.
      */
-    public function deleteAll($criteria = null): bool
+    public function deleteAll($criteria = null)
     {
         $sql = 'DELETE FROM ' . $this->db->prefix('xoopscomments');
         if (isset($criteria) && ($criteria instanceof \Icms\Db\Criteria\Element)) {
@@ -238,7 +238,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Get a list of comments.
      */
-    public function getList($criteria = null): array
+    public function getList($criteria = null)
     {
         $comments = $this->getObjects($criteria, true);
         $ret = [];
@@ -251,7 +251,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Retrieves comments for an item.
      */
-    public function getByItemId($module_id, $item_id, $order = null, $status = null, $limit = null, $start = 0): array
+    public function getByItemId($module_id, $item_id, $order = null, $status = null, $limit = null, $start = 0)
     {
         $criteria = new \Icms\Db\Criteria\Compo(new \Icms\Db\Criteria\Item('com_modid', (int) $module_id));
         $criteria->add(new \Icms\Db\Criteria\Item('com_itemid', (int) $item_id));
@@ -271,7 +271,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Gets total number of comments for an item.
      */
-    public function getCountByItemId($module_id, $item_id, $status = null): int
+    public function getCountByItemId($module_id, $item_id, $status = null)
     {
         $criteria = new \Icms\Db\Criteria\Compo(new \Icms\Db\Criteria\Item('com_modid', (int) $module_id));
         $criteria->add(new \Icms\Db\Criteria\Item('com_itemid', (int) $item_id));
@@ -284,7 +284,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Get the top-level comments.
      */
-    public function getTopComments($module_id, $item_id, $order, $status = null): array
+    public function getTopComments($module_id, $item_id, $order, $status = null)
     {
         $criteria = new \Icms\Db\Criteria\Compo(new \Icms\Db\Criteria\Item('com_modid', (int) $module_id));
         $criteria->add(new \Icms\Db\Criteria\Item('com_itemid', (int) $item_id));
@@ -299,7 +299,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Retrieve a whole thread.
      */
-    public function getThread($comment_rootid, $comment_id, $status = null): array
+    public function getThread($comment_rootid, $comment_id, $status = null)
     {
         $criteria = new \Icms\Db\Criteria\Compo(new \Icms\Db\Criteria\Item('com_rootid', (int) $comment_rootid));
         $criteria->add(new \Icms\Db\Criteria\Item('com_id', (int) $comment_id, '>='));
@@ -312,7 +312,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Update a single field on a comment.
      */
-    public function updateByField($comment, $field_name, $field_value): bool
+    public function updateByField($comment, $field_name, $field_value)
     {
         $comment->unsetNew();
         $comment->setVar($field_name, $field_value);
@@ -322,7 +322,7 @@ class Handler extends \Icms\Core\EntityHandler
     /**
      * Delete all comments for one whole module.
      */
-    public function deleteByModule($module_id): bool
+    public function deleteByModule($module_id)
     {
         return $this->deleteAll(new \Icms\Db\Criteria\Item('com_modid', (int) $module_id));
     }

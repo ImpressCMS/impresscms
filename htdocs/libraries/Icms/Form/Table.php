@@ -62,7 +62,7 @@ class Table extends Base
 	 * @param string $extra    HTML to be displayed in the empty row.
 	 * @param string $class    CSS class name for <td> tag.
 	 */
-	public function insertBreak(?string $extra = '', string $class = ''): void
+	public function insertBreak(?string $extra = '', string $class = '')
 	{
 		$class = ($class !== '') ? " class='$class'" : '';
 		// Fix for $extra tag not showing
@@ -79,7 +79,7 @@ class Table extends Base
 	 *
 	 * @return string $ret the constructed HTML
 	 */
-	public function render(): string
+	public function render()
 	{
 		$ret = $this->getTitle() . "\n<form name='" . $this->getName()
 			. "' id='" . $this->getName()

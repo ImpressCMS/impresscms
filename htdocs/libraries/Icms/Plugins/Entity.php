@@ -39,7 +39,7 @@ class Entity
         return false;
     }
 
-    public function getItemList(): array
+    public function getItemList()
     {
         $ret = [];
         $itemsArray = $this->_infoArray['items'];
