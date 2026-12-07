@@ -75,9 +75,9 @@ Also, help could be found on [our official forums](https://www.impresscms.org/mo
 ### Code contribution
 Open an [issue](https://github.com/ImpressCMS/impresscms/issues/new) or send us a [pull request](https://github.com/ImpressCMS/impresscms/pulls). If you plan on working on more than just a simple bugfix, discuss your plans first on the forums.
 
-All active development branches are named in format `MAJOR.MINOR.x`. So if you want to fix or add something new, you should branch from most similar looking branch.
+New development happens on `main`, which holds the next release (currently **2.1**). Branch from `main` for new features and for fixes that only concern 2.1.
 
-E.g.: if you want to do with latest **2.0** code, you need to branch from `2.0.x` branch.
+Released versions are maintained in branches named `MAJOR.MINOR.x`. For a fix to **2.0**, branch from `2.0.x`; once it is merged, the fix is ported to `main` as well.
 
 If you not sure how can be possible to work with Git or/and GitHub, try [interactive GitHub tutorial](https://skills.github.com).
 ### Translation
