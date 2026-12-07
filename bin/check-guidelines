@@ -1,0 +1,360 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Validate the coding guidelines in docs/guidelines/.
+ *
+ * Checks every file against the location, format and status rules described
+ * in docs/guidelines/README.md, reports each problem with the file and the
+ * rule it breaks, and exits non-zero when any file is invalid.
+ *
+ * Usage: bin/check-guidelines [--path=<dir>]
+ *   --path    the guidelines folder to check (default docs/guidelines)
+ *
+ * Exit codes: 0 all files valid, 1 problems found, 2 usage error.
+ */
+
+declare(strict_types=1);
+
+$root = str_replace('\\', '/', dirname(__DIR__));
+$pathArg = 'docs/guidelines';
+
+foreach (array_slice($argv, 1) as $arg) {
+    if (strpos($arg, '--path=') === 0) {
+        $pathArg = rtrim(str_replace('\\', '/', substr($arg, 7)), '/');
+    } elseif ($arg === '--help' || $arg === '-h') {
+        echo "Usage: bin/check-guidelines [--path=<dir>]\n";
+        exit(0);
+    } else {
+        fwrite(STDERR, "Unknown argument {$arg}\n");
+        exit(2);
+    }
+}
+
+$base = $pathArg;
+if (!is_dir($base) && is_dir($root . '/' . $pathArg)) {
+    $base = $root . '/' . $pathArg;
+}
+if (!is_dir($base)) {
+    fwrite(STDERR, "Guidelines folder not found: {$pathArg}\n");
+    exit(2);
+}
+
+const STATUSES = ['proposed', 'decided', 'legacy-allowed'];
+const FIELDS = ['topic', 'status', 'since', 'summary', 'applies_to', 'decision'];
+const SECTIONS = ['Rule', 'Do / Don\'t', 'Why'];
+const KEBAB = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
+
+/** @var array<string, string[]> $problems display path => messages */
+$problems = [];
+$report = static function (string $file, string $message) use (&$problems): void {
+    $problems[$file][] = $message;
+};
+
+/**
+ * Parse the small YAML subset the format uses: "key: scalar", "key: [a, b]"
+ * and "key:" followed by "  - item" lines. Returns [fields, errors].
+ *
+ * @return array{0: array<string, string|string[]>, 1: string[]}
+ */
+function parseFrontmatter(string $yaml): array
+{
+    $fields = [];
+    $errors = [];
+    $listKey = null;
+
+    foreach (explode("\n", $yaml) as $number => $line) {
+        $lineNo = $number + 2; // line 1 is the opening ---
+        if (trim($line) === '' || preg_match('/^\s*#/', $line)) {
+            continue;
+        }
+        if ($listKey !== null && preg_match('/^\s+-\s*(.*)$/', $line, $m)) {
+            $fields[$listKey][] = scalar($m[1]);
+            continue;
+        }
+        $listKey = null;
+        if (!preg_match('/^([A-Za-z_][A-Za-z0-9_-]*):(?:\s+(.*))?$/', $line, $m)) {
+            $errors[] = "frontmatter line {$lineNo} is not \"key: value\"";
+            continue;
+        }
+        $key = $m[1];
+        $value = isset($m[2]) ? trim($m[2]) : '';
+        if (array_key_exists($key, $fields)) {
+            $errors[] = "field \"{$key}\" appears more than once";
+        }
+        if ($value === '' || preg_match('/^#/', $value)) {
+            $fields[$key] = [];
+            $listKey = $key;
+        } elseif ($value[0] === '[') {
+            $fields[$key] = flowList($value);
+        } else {
+            $fields[$key] = scalar($value);
+        }
+    }
+
+    return [$fields, $errors];
+}
+
+/** Unquote a scalar and strip a trailing " # comment" from unquoted values. */
+function scalar(string $value): string
+{
+    $value = trim($value);
+    if (preg_match('/^"((?:[^"\\\\]|\\\\.)*)"\s*(#.*)?$/', $value, $m)) {
+        return stripcslashes($m[1]);
+    }
+    if (preg_match('/^\'((?:[^\']|\'\')*)\'\s*(#.*)?$/', $value, $m)) {
+        return str_replace("''", "'", $m[1]);
+    }
+
+    return trim((string) preg_replace('/\s+#.*$/', '', $value));
+}
+
+/** @return string[] */
+function flowList(string $value): array
+{
+    $inner = trim((string) preg_replace('/\]\s*(#.*)?$/', '', substr($value, 1)));
+    if ($inner === '') {
+        return [];
+    }
+    preg_match_all('/\s*("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\']|\'\')*\'|[^,]+)\s*(?:,|$)/', $inner, $m);
+
+    return array_map('scalar', $m[1]);
+}
+
+/** Number of characters, without depending on mbstring. */
+function length(string $text): int
+{
+    return (int) preg_match_all('/./us', $text);
+}
+
+/** Rough sentence count: sentence-ending punctuation followed by a space or the end. */
+function sentences(string $text): int
+{
+    $text = (string) preg_replace('/```.*?```/s', '', $text);
+    $text = (string) preg_replace('/`[^`]*`/', 'code', $text);
+    $text = (string) preg_replace('/\b(e\.g|i\.e|etc|vs)\./i', '$1', $text);
+
+    return (int) preg_match_all('/[.!?](?=\s|$)/', trim($text));
+}
+
+/**
+ * Split the body into level-2 sections, ignoring headings inside code fences.
+ *
+ * @return array<int, array{0: string, 1: string}> list of [heading, content]
+ */
+function sections(string $body): array
+{
+    $sections = [];
+    $current = null;
+    $content = [];
+    $fence = false;
+
+    foreach (explode("\n", $body) as $line) {
+        if (preg_match('/^\s*(```|~~~)/', $line)) {
+            $fence = !$fence;
+        }
+        if (!$fence && preg_match('/^##\s+(.*?)\s*#*\s*$/', $line, $m) && strpos($line, '###') !== 0) {
+            if ($current !== null) {
+                $sections[] = [$current, trim(implode("\n", $content))];
+            }
+            $current = $m[1];
+            $content = [];
+            continue;
+        }
+        if ($current !== null) {
+            $content[] = $line;
+        }
+    }
+    if ($current !== null) {
+        $sections[] = [$current, trim(implode("\n", $content))];
+    }
+
+    return $sections;
+}
+
+$checkTopic = static function (string $file, string $display, string $name) use ($report): void {
+    $text = (string) file_get_contents($file);
+    $text = str_replace(["\r\n", "\r"], "\n", $text);
+    if (strpos($text, "\xEF\xBB\xBF") === 0) {
+        $text = substr($text, 3);
+    }
+
+    if (!preg_match('/^---\n(.*?)\n---[ \t]*(?:\n|$)(.*)$/s', $text, $m)) {
+        $report($display, 'missing frontmatter: the file must start with a "---" block');
+        return;
+    }
+    [$fields, $errors] = parseFrontmatter($m[1]);
+    $body = $m[2];
+    foreach ($errors as $error) {
+        $report($display, $error);
+    }
+
+    foreach (array_keys($fields) as $key) {
+        if (!in_array($key, FIELDS, true)) {
+            $report($display, "unknown field \"{$key}\" (allowed: " . implode(', ', FIELDS) . ')');
+        }
+    }
+    foreach (['topic', 'status', 'since', 'summary'] as $required) {
+        if (!isset($fields[$required]) || $fields[$required] === '' || $fields[$required] === []) {
+            $report($display, "missing required field \"{$required}\"");
+        }
+    }
+    foreach (['topic', 'status', 'since', 'summary', 'decision'] as $scalarField) {
+        if (isset($fields[$scalarField]) && is_array($fields[$scalarField]) && $fields[$scalarField] !== []) {
+            $report($display, "field \"{$scalarField}\" must be a single value, not a list");
+        }
+    }
+
+    $topic = isset($fields['topic']) && is_string($fields['topic']) ? $fields['topic'] : '';
+    if ($topic !== '' && $topic !== $name) {
+        $report($display, "topic \"{$topic}\" does not match the file name \"{$name}.md\"");
+    }
+
+    $status = isset($fields['status']) && is_string($fields['status']) ? $fields['status'] : '';
+    if ($status !== '' && !in_array($status, STATUSES, true)) {
+        $report($display, "status \"{$status}\" is not one of: " . implode(', ', STATUSES));
+    }
+
+    $since = isset($fields['since']) && is_string($fields['since']) ? $fields['since'] : '';
+    if ($since !== '' && !preg_match('/^\d+\.\d+(\.\d+)?$/', $since)) {
+        $report($display, "since \"{$since}\" is not a version such as 2.0 or 2.0.5");
+    }
+
+    $summary = isset($fields['summary']) && is_string($fields['summary']) ? $fields['summary'] : '';
+    if ($summary !== '') {
+        if (length($summary) > 160) {
+            $report($display, 'summary is ' . length($summary) . ' characters long (at most 160)');
+        }
+        if (preg_match('/[.!?]\s+\S/', (string) preg_replace('/\b(e\.g|i\.e|etc|vs)\./i', '$1', $summary))) {
+            $report($display, 'summary must be one sentence');
+        }
+    }
+
+    if (array_key_exists('applies_to', $fields)) {
+        $patterns = $fields['applies_to'];
+        if (!is_array($patterns) || $patterns === []) {
+            $report($display, 'applies_to must be a non-empty list of glob patterns (leave it out to apply everywhere)');
+        } else {
+            foreach ($patterns as $pattern) {
+                if ($pattern === '') {
+                    $report($display, 'applies_to contains an empty pattern');
+                } elseif ($pattern[0] === '/' || strpos($pattern, 'htdocs/') === 0) {
+                    $report($display, "applies_to pattern \"{$pattern}\" must be relative to the web root (without a leading / or htdocs/)");
+                }
+            }
+        }
+    }
+
+    $decision = isset($fields['decision']) && is_string($fields['decision']) ? $fields['decision'] : '';
+    if (in_array($status, ['decided', 'legacy-allowed'], true) && $decision === '') {
+        $report($display, "status \"{$status}\" requires a \"decision\" field that links to the core-team decision");
+    }
+    if ($decision !== '' && !preg_match('#^https?://\S+$#', $decision)) {
+        $report($display, "decision \"{$decision}\" is not a link");
+    }
+
+    $found = sections($body);
+    $headings = array_map(static function (array $section): string {
+        return $section[0];
+    }, $found);
+    foreach ($headings as $heading) {
+        if (!in_array($heading, SECTIONS, true)) {
+            $report($display, "unexpected section \"## {$heading}\" (allowed: ## " . implode(', ## ', SECTIONS) . ')');
+        }
+    }
+    $known = array_values(array_filter($headings, static function (string $heading): bool {
+        return in_array($heading, SECTIONS, true);
+    }));
+    foreach (SECTIONS as $section) {
+        $count = count(array_keys($known, $section, true));
+        if ($count === 0) {
+            $report($display, "missing section \"## {$section}\"");
+        } elseif ($count > 1) {
+            $report($display, "section \"## {$section}\" appears more than once");
+        }
+    }
+    if (count($known) === count(SECTIONS) && $known !== SECTIONS) {
+        $report($display, 'sections must be in the order: ## ' . implode(', ## ', SECTIONS));
+    }
+
+    foreach ($found as [$heading, $content]) {
+        if ($heading === 'Rule') {
+            if ($content === '') {
+                $report($display, 'section "## Rule" is empty');
+            } elseif (sentences($content) > 3) {
+                $report($display, 'section "## Rule" has ' . sentences($content) . ' sentences (at most 3)');
+            }
+        } elseif ($heading === 'Do / Don\'t' && strpos($content, '✓') === false) {
+            $report($display, 'section "## Do / Don\'t" needs at least one preferred pattern marked ✓');
+        }
+    }
+};
+
+/** @var array<string, string[]> $topics topic name => display paths */
+$topics = [];
+$checked = 0;
+
+$entries = scandir($base) ?: [];
+foreach ($entries as $entry) {
+    if ($entry === '.' || $entry === '..') {
+        continue;
+    }
+    $path = $base . '/' . $entry;
+    $display = $pathArg . '/' . $entry;
+
+    if (is_file($path)) {
+        if ($entry !== 'README.md' && substr($entry, -3) === '.md') {
+            $report($display, 'topic files must be inside an area folder: ' . $pathArg . '/<area>/<topic>.md');
+        }
+        continue;
+    }
+
+    if (!preg_match(KEBAB, $entry)) {
+        $report($display . '/', "area name \"{$entry}\" is not kebab-case");
+    }
+
+    foreach (scandir($path) ?: [] as $item) {
+        if ($item === '.' || $item === '..') {
+            continue;
+        }
+        $itemPath = $path . '/' . $item;
+        $itemDisplay = $display . '/' . $item;
+        if (is_dir($itemPath)) {
+            $report($itemDisplay . '/', 'folders inside an area are not allowed (only one folder level)');
+            continue;
+        }
+        if (substr($item, -3) !== '.md') {
+            continue;
+        }
+        $name = substr($item, 0, -3);
+        if (!preg_match(KEBAB, $name)) {
+            $report($itemDisplay, "topic name \"{$name}\" is not kebab-case");
+        }
+        $topics[$name][] = $itemDisplay;
+        $checkTopic($itemPath, $itemDisplay, $name);
+        $checked++;
+    }
+}
+
+foreach ($topics as $name => $paths) {
+    if (count($paths) > 1) {
+        foreach ($paths as $display) {
+            $report($display, "topic name \"{$name}\" is used more than once: " . implode(', ', $paths));
+        }
+    }
+}
+
+ksort($problems);
+$count = 0;
+foreach ($problems as $file => $messages) {
+    foreach ($messages as $message) {
+        fwrite(STDERR, "{$file}: {$message}\n");
+        $count++;
+    }
+}
+
+if ($count > 0) {
+    printf("%d topic(s) checked: %d problem(s) in %d file(s).\n", $checked, $count, count($problems));
+    exit(1);
+}
+
+printf("%d topic(s) checked: all valid.\n", $checked);

@@ -1,0 +1,1 @@
+section "## Rule" has 4 sentences (at most 3)
