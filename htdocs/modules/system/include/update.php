@@ -462,6 +462,59 @@ function xoops_module_update_system(
 		unset($purifierDefaults, $configTable, $confName, $defaults, $result, $row, $current, $repaired);
 	}
 
+	/* Remove the parts of bundled libraries that now come from Composer */
+	// Uploading a new release leaves files of the old bundled copy behind. Runs on
+	// every update; only removes what still exists. The ImpressCMS files that stay
+	// (settings, shims that keep old includes working, a site's own fonts) are kept.
+	if (!$abortUpdate) {
+		$tcpdfDir = ICMS_LIBRARIES_PATH . "/tcpdf";
+		$replacedByComposer = [
+			// tecnickcom/tcpdf
+			"$tcpdfDir/include",
+			"$tcpdfDir/tools",
+			"$tcpdfDir/CHANGELOG.TXT",
+			"$tcpdfDir/LICENSE.TXT",
+			"$tcpdfDir/README.md",
+			"$tcpdfDir/composer.json",
+			"$tcpdfDir/tcpdf_autoconfig.php",
+			"$tcpdfDir/tcpdf_import.php",
+			"$tcpdfDir/tcpdf_parser.php",
+			"$tcpdfDir/fonts/ae_fonts_2.0",
+			"$tcpdfDir/fonts/dejavu-fonts-ttf-2.33",
+			"$tcpdfDir/fonts/dejavu-fonts-ttf-2.34",
+			"$tcpdfDir/fonts/freefont-20100919",
+			"$tcpdfDir/fonts/freefont-20120503",
+		];
+		// The fonts that came with the bundled copy are the fonts of the package
+		if (\Composer\InstalledVersions::isInstalled("tecnickcom/tcpdf")) {
+			$packageFonts = \Composer\InstalledVersions::getInstallPath("tecnickcom/tcpdf") . "/fonts";
+			foreach (glob("$packageFonts/*", GLOB_NOSORT) ?: [] as $packageFont) {
+				if (is_file($packageFont) && !in_array(basename($packageFont), ["index.html", "README.md"], true)) {
+					$replacedByComposer[] = "$tcpdfDir/fonts/" . basename($packageFont);
+				}
+			}
+		}
+		$removedCount = 0;
+		foreach ($replacedByComposer as $obsoletePath) {
+			if (is_dir($obsoletePath)) {
+				icms_core_Filesystem::deleteRecursive($obsoletePath, true);
+			} elseif (is_file($obsoletePath)) {
+				@unlink($obsoletePath);
+			} else {
+				continue;
+			}
+			if (file_exists($obsoletePath)) {
+				echo '<span style="color:orange;">Could not remove ' . htmlspecialchars($obsoletePath, ENT_QUOTES) . ", please delete it manually.</span><br />";
+			} else {
+				$removedCount++;
+			}
+		}
+		if ($removedCount > 0) {
+			echo sprintf("Removed %d files and folders of bundled libraries that are now installed with Composer.", $removedCount) . "<br />";
+		}
+		unset($tcpdfDir, $replacedByComposer, $packageFonts, $packageFont, $obsoletePath, $removedCount);
+	}
+
 	/**
 	 * This portion of the upgrade must remain as the last section of code to execute
 	 * Place all release upgrade steps above this point

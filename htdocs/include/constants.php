@@ -47,8 +47,9 @@ define('ICMS_MODULES_URL', ICMS_URL . '/modules');
 // ImpressCMS Third Party Libraries folder
 define('ICMS_LIBRARIES_PATH', ICMS_ROOT_PATH . '/libraries');
 define('ICMS_LIBRARIES_URL', ICMS_URL . '/libraries');
-// ImpressCMS Third Party Library for PDF generator
+// PDF generator: ImpressCMS settings and loader for TCPDF (tecnickcom/tcpdf, installed with Composer)
 define('ICMS_PDF_LIB_PATH', ICMS_LIBRARIES_PATH . '/tcpdf');
+// Deprecated, will be removed in 3.0: TCPDF itself is no longer in the web root
 define('ICMS_PDF_LIB_URL', ICMS_URL . '/libraries/tcpdf');
 /**#@+
  * Constants
