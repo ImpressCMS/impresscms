@@ -46,8 +46,20 @@ require_once ICMS_ROOT_PATH . "/include/constants.php";
 // Load Composer autoloader - prefer trust path location for security.
 // After installation, the vendor directory lives in ICMS_TRUST_PATH (outside
 // the web root).  Fall back to ICMS_ROOT_PATH for pre-install or legacy setups.
+//
+// A vendor directory in the web root that differs from the trust-path copy was
+// uploaded with a newer release: it belongs to the code that now runs, so it is
+// used until the system module update moves it into the trust path.
 $_icms_autoload_from_trustpath = false;
-if (file_exists(ICMS_TRUST_PATH . "/vendor/autoload.php")) {
+if (
+	is_file(ICMS_ROOT_PATH . "/vendor/autoload.php") &&
+	(
+		!is_file(ICMS_TRUST_PATH . "/vendor/autoload.php") ||
+		sha1_file(ICMS_ROOT_PATH . "/vendor/autoload.php") !== sha1_file(ICMS_TRUST_PATH . "/vendor/autoload.php")
+	)
+) {
+	$_icms_autoload = ICMS_ROOT_PATH . "/vendor/autoload.php";
+} elseif (file_exists(ICMS_TRUST_PATH . "/vendor/autoload.php")) {
 	$_icms_autoload = ICMS_TRUST_PATH . "/vendor/autoload.php";
 	$_icms_autoload_from_trustpath = true;
 } elseif (file_exists(ICMS_ROOT_PATH . "/vendor/autoload.php")) {

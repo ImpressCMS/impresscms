@@ -19,31 +19,24 @@ jobs:
         with:
           fetch-depth: 0  # Fetch full history
 
-      - name: Create diff files and removed.txt
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: zip
+          # bin/build-package installs vendor/ when htdocs/composer.lock changed
+          tools: composer:v2
+
+      # Changed and added files of htdocs/, vendor/ when the dependencies changed,
+      # and DELETED-FILES.txt with the files removed between both versions
+      - name: Build patch package
+        env:
+          OLD_VERSION: ${{ github.event.inputs.old_version }}
+          NEW_VERSION: ${{ github.event.inputs.new_version }}
         run: |
-          # Create a temporary directory for changed files and removed.txt
+          php bin/build-package --from="$OLD_VERSION" --to="$NEW_VERSION" --output="var/dist/diff_files.zip"
           mkdir -p diff_files
-
-          # Get commit hashes for the specified versions
-          OLD_COMMIT=$(git rev-parse "${{ github.event.inputs.old_version }}")
-          NEW_COMMIT=$(git rev-parse "${{ github.event.inputs.new_version }}")
-
-          # Generate a list of modified/added files (excluding deleted), filtered to htdocs/
-          git diff --name-only --diff-filter=AMR "$OLD_COMMIT" "$NEW_COMMIT" | grep ^htdocs/ | sed 's|^htdocs/||' > changed_files.txt
-
-          # Generate a list of deleted files, filtered to htdocs/
-          git diff --name-only --diff-filter=D "$OLD_COMMIT" "$NEW_COMMIT" | grep ^htdocs/ | sed 's|^htdocs/||' > removed.txt
-
-          # Copy modified/added files to the temporary directory, using htdocs/ as root
-          while IFS= read -r file; do
-            if [ -f "htdocs/$file" ]; then
-              mkdir -p "diff_files/$(dirname "$file")"
-              cp "htdocs/$file" "diff_files/$file"
-            fi
-          done < changed_files.txt
-
-          # Copy removed.txt to the root of the diff_files directory
-          cp removed.txt diff_files/removed.txt
+          unzip -q var/dist/diff_files.zip -d diff_files
 
       - name: Upload diff_files as artifact
         uses: actions/upload-artifact@v4

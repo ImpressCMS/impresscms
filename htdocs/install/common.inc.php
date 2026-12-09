@@ -106,11 +106,19 @@ if (!empty($_icms_trust_path)) {
 		rtrim(str_replace("\\", "/", $_icms_trust_path), "/") .
 		"/vendor/autoload.php";
 
-	if (file_exists($_icms_candidate)) {
+	// A different vendor in the web root came with the uploaded release and
+	// belongs to the code that runs now (same rule as include/common.php).
+	$_icms_webroot_candidate = __DIR__ . "/../vendor/autoload.php";
+	$_icms_webroot_is_newer =
+		is_file($_icms_webroot_candidate) &&
+		is_file($_icms_candidate) &&
+		sha1_file($_icms_webroot_candidate) !== sha1_file($_icms_candidate);
+
+	if (file_exists($_icms_candidate) && !$_icms_webroot_is_newer) {
 		$_icms_vendor_autoload = $_icms_candidate;
 		$_icms_vendor_from_trustpath = true;
 	}
-	unset($_icms_candidate);
+	unset($_icms_candidate, $_icms_webroot_candidate, $_icms_webroot_is_newer);
 }
 
 // ── Step 3: fall back to web-root vendor ─────────────────────────────────────

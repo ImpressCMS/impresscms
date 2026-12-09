@@ -11,12 +11,19 @@
  * between --from and --to; files deleted in that range are listed in
  * DELETED-FILES.txt in the root of the zip.
  *
- * Usage: bin/build-package [--from=<git ref>] [--to=<git ref>] [--output=<zip>]
+ * The Composer dependencies are installed from htdocs/composer.lock of that
+ * revision (without dev packages) and packaged as vendor/. The installer and the
+ * system module update move vendor/ from the web root into the trust path. A
+ * package built with --from holds the whole vendor/ when composer.json or
+ * composer.lock changed in the range, and no vendor/ otherwise.
+ *
+ * Usage: bin/build-package [--from=<git ref>] [--to=<git ref>] [--output=<zip>] [--composer=<command>]
  *   --from      base revision; only files changed since it are packaged (default: full package)
  *   --to        revision to package (default HEAD); uncommitted changes are never included
  *   --ref       alias of --to
  *   --output    the zip to write (default var/dist/<version>-<commit>.zip, or
  *               <version>-<from>-to-<commit>.zip with --from)
+ *   --composer  the command that runs Composer (default: composer)
  */
 
 declare(strict_types=1);
@@ -25,6 +32,7 @@ $root = str_replace('\\', '/', dirname(__DIR__));
 $ref = 'HEAD';
 $from = null;
 $output = null;
+$composer = 'composer';
 
 foreach (array_slice($argv, 1) as $arg) {
     if (str_starts_with($arg, '--ref=')) {
@@ -35,6 +43,8 @@ foreach (array_slice($argv, 1) as $arg) {
         $from = substr($arg, 7);
     } elseif (str_starts_with($arg, '--output=')) {
         $output = str_replace('\\', '/', substr($arg, 9));
+    } elseif (str_starts_with($arg, '--composer=')) {
+        $composer = substr($arg, 11);
     } else {
         fwrite(STDERR, "Unknown argument {$arg}\n");
         exit(2);
@@ -92,6 +102,11 @@ if ($from !== null) {
     }
 }
 
+// The vendor directory is not in git: it is installed from composer.lock below.
+// A patch package only carries it when the dependencies changed; the trust-path
+// copy is then replaced as a whole, so removed vendor files need no listing.
+$withVendor = $changed === null || isset($changed['composer.json']) || isset($changed['composer.lock']);
+
 $work = "{$root}/var/package";
 $remove($work);
 mkdir($work, 0777, true);
@@ -110,6 +125,25 @@ unlink($archive);
 
 $webRoot = "{$source}/htdocs";
 
+if ($withVendor) {
+    if (!is_file("{$webRoot}/composer.lock")) {
+        fwrite(STDERR, "htdocs/composer.lock is missing in {$commit}; cannot install the vendor directory.\n");
+        exit(1);
+    }
+
+    // Keep Composer's cache out of the package (composer.json sets cache-dir to var/cache/composer)
+    putenv("COMPOSER_CACHE_DIR={$work}/composer-cache");
+    putenv('COMPOSER_NO_INTERACTION=1');
+
+    $command = $composer . ' install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts'
+        . ' --working-dir=' . escapeshellarg($webRoot);
+    passthru($command, $status);
+    if ($status !== 0 || !is_file("{$webRoot}/vendor/autoload.php")) {
+        fwrite(STDERR, "Composer could not install the vendor directory ({$command}).\n");
+        exit(1);
+    }
+}
+
 $version = 'impresscms';
 $versionFile = (string) file_get_contents("{$webRoot}/include/version.php");
 if (preg_match("/define\\('ICMS_VERSION_NAME',\\s*'([^']+)'\\)/", $versionFile, $matches)) {
@@ -123,7 +157,7 @@ $output ??= $fromCommit === null ?
 @unlink($output);
 
 // Development only; relative to htdocs
-$excluded = ['tests'];
+$excluded = ['tests', 'var'];
 
 $zip = new ZipArchive();
 if ($zip->open($output, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
@@ -148,7 +182,8 @@ foreach ($items as $item) {
     $name = substr(str_replace('\\', '/', $item->getPathname()), strlen($webRoot) + 1);
 
     if ($changed !== null) {
-        if ($item->isDir() || !isset($changed[$name])) {
+        $isVendor = $withVendor && str_starts_with($name, 'vendor/');
+        if ($item->isDir() || (!isset($changed[$name]) && !$isVendor)) {
             continue;
         }
     }
@@ -186,7 +221,7 @@ $remove($work);
 if ($changed === null) {
     $check = new ZipArchive();
     $check->open($output);
-    foreach (['index.php', 'mainfile.php', 'include/version.php', 'install/index.php'] as $required) {
+    foreach (['index.php', 'mainfile.php', 'include/version.php', 'install/index.php', 'vendor/autoload.php'] as $required) {
         if ($check->locateName($required) === false) {
             fwrite(STDERR, "The package is incomplete: {$required} is missing.\n");
             exit(1);
