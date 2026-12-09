@@ -1,9 +1,11 @@
-## 1. Requirement check
+## 1. Core version and requirement check
 
-- [ ] 1.1 Add `Icms\Module\Requirements` in `htdocs/libraries/Icms/Module/Requirements.php` with a static check that takes the raw `requires` value, a build number and a PHP version and returns the unmet requirements (code, required, current, message); PHP 7.4 compatible
-- [ ] 1.2 Handle `icms_build` (integer or string of digits), `php` (version string), unknown keys (ignored), a missing or empty `requires` (met) and invalid values (unmet, code `invalid`)
-- [ ] 1.3 Add `Icms\Module\Entity::getUnmetRequirements()` that passes `modinfo['requires']`, `ICMS_VERSION_BUILD` and `PHP_VERSION` to the checker
-- [ ] 1.4 Unit tests in `htdocs/tests/Unit/Module/RequirementsTest.php` for every scenario of the "Declaring requirements" and "Invalid requirement values" requirements
+- [ ] 1.1 Add `ICMS_VERSION_SEMVER` (`2.1.0-beta`) to `htdocs/include/version.php`, next to `ICMS_VERSION_NAME`
+- [ ] 1.2 Add `composer/semver` to `require` in `htdocs/composer.json` and update `composer.lock` (no version change expected)
+- [ ] 1.3 Add a reader in `htdocs/libraries/Icms/Module/` that returns the decoded `composer.json` of a module folder, nothing when the file is missing or not of type `impresscms-module`, and a read error when the file is not valid JSON
+- [ ] 1.4 Add `Icms\Module\Requirements` with a static check that takes the decoded data (or read error), the core version and the PHP version and returns the unmet requirements (code, constraint, current version, message); evaluate `impresscms/impresscms` and `php` with `Composer\Semver\Semver`, ignore other entries, report invalid constraints and unreadable files with code `invalid`; PHP 7.4 compatible
+- [ ] 1.5 Add `Icms\Module\Entity::getUnmetRequirements()` that combines the reader and the checker with `ICMS_VERSION_SEMVER` and `PHP_VERSION`
+- [ ] 1.6 Unit tests in `htdocs/tests/Unit/Module/` for every scenario of the "Declaring requirements", "Core version" and "Invalid declarations" requirements, plus a test that `ICMS_VERSION_SEMVER` is valid and agrees with `ICMS_VERSION_NAME` and `ICMS_VERSION_STATUS`
 
 ## 2. Language
 
@@ -27,13 +29,13 @@
 
 ## 5. Documentation
 
-- [ ] 5.1 Write a guideline topic for module authors on the `requires` key, including the `icms_version.php` guard for modules that must also be safe on 2.0.x (with the `icms-guideline-draft` skill)
+- [ ] 5.1 Write a guideline topic for module authors on the module `composer.json` (type, `require`, constraint examples such as `^2.1` and `>=2.1 <3.0`), including the `icms_version.php` guard for modules that must also be safe on 2.0.x (with the `icms-guideline-draft` skill)
 - [ ] 5.2 Add an entry to `docs/changelog.md`
 
 ## 6. Verification
 
 - [ ] 6.1 Run the unit test suite
-- [ ] 6.2 On a local 2.1 site: install a test module with `'requires' => ['icms_build' => 999]` and confirm it is refused with no tables, module record, templates, blocks or config left behind
-- [ ] 6.3 On the same site: install the test module without the requirement, then raise it on disk and confirm the update is refused and the recorded version is unchanged
-- [ ] 6.4 Confirm the module list shows the module as not installable or not updatable, and that modules without `requires` install and update as before
+- [ ] 6.2 On a local 2.1 site: install a test module whose `composer.json` requires `"impresscms/impresscms": "^9.0"` and confirm it is refused with no tables, module record, templates, blocks or config left behind
+- [ ] 6.3 On the same site: install the test module without the requirement, then add it on disk and confirm the update is refused and the recorded version is unchanged
+- [ ] 6.4 Confirm the module list shows the module as not installable or not updatable, and that modules without `composer.json` install and update as before
 - [ ] 6.5 Confirm the installation wizard skips a module with unmet requirements and installs the rest
