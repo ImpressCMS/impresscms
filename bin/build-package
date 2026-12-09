@@ -7,9 +7,13 @@
  * The package holds htdocs/ of a committed revision, with the contents of
  * htdocs/ in the root of the zip.
  *
- * With --from, the package only holds the files that were added or modified
- * between --from and --to; files deleted in that range are listed in
- * DELETED-FILES.txt in the root of the zip.
+ * With --from, the package is a patch: it only holds the files that were added
+ * or modified between --from and --to, files deleted in that range are listed
+ * in DELETED-FILES.txt, and PATCH-MANIFEST.json describes both revisions and
+ * the SHA-256 of every touched file before and after the patch, so a site can
+ * check whether the patch fits it (System Admin > Version). A patch never
+ * contains install/ or mainfile.php, and cannot be built when composer.json or
+ * composer.lock changed in the range: dependency changes need a full release.
  *
  * Usage: bin/build-package [--from=<git ref>] [--to=<git ref>] [--output=<zip>]
  *   --from      base revision; only files changed since it are packaged (default: full package)
@@ -27,13 +31,13 @@ $from = null;
 $output = null;
 
 foreach (array_slice($argv, 1) as $arg) {
-    if (str_starts_with($arg, '--ref=')) {
+    if (strpos($arg, '--ref=') === 0) {
         $ref = substr($arg, 6);
-    } elseif (str_starts_with($arg, '--to=')) {
+    } elseif (strpos($arg, '--to=') === 0) {
         $ref = substr($arg, 5);
-    } elseif (str_starts_with($arg, '--from=')) {
+    } elseif (strpos($arg, '--from=') === 0) {
         $from = substr($arg, 7);
-    } elseif (str_starts_with($arg, '--output=')) {
+    } elseif (strpos($arg, '--output=') === 0) {
         $output = str_replace('\\', '/', substr($arg, 9));
     } else {
         fwrite(STDERR, "Unknown argument {$arg}\n");
@@ -68,6 +72,84 @@ $remove = static function (string $path) use (&$remove): void {
     }
 };
 
+/**
+ * Extract htdocs/ of a commit into $target; returns the path of htdocs/.
+ */
+$extract = static function (string $commit, string $target) use ($run): string {
+    $archive = "{$target}.zip";
+    $run('-c core.autocrlf=false -c core.eol=lf archive --format=zip -o ' . escapeshellarg($archive) . ' ' . escapeshellarg($commit) . ' htdocs');
+
+    $zip = new ZipArchive();
+    if ($zip->open($archive) !== true || !$zip->extractTo($target)) {
+        fwrite(STDERR, "Could not extract {$archive}\n");
+        exit(1);
+    }
+    $zip->close();
+    unlink($archive);
+
+    return "{$target}/htdocs";
+};
+
+/**
+ * Version name, build and system dbversion from include/version.php.
+ */
+$versionInfo = static function (string $webRoot): array {
+    $source = (string) file_get_contents("{$webRoot}/include/version.php");
+    $constant = static function (string $name) use ($source): ?string {
+        $pattern = '/define\\(\\s*([\'"])' . $name . '\\1\\s*,\\s*(?:([\'"])(.*?)\\2|(\\d+))\\s*\\)/';
+
+        if (!preg_match($pattern, $source, $matches)) {
+            return null;
+        }
+
+        return ($matches[4] ?? '') !== '' ? $matches[4] : $matches[3];
+    };
+
+    $name = $constant('ICMS_VERSION_NAME');
+    $build = $constant('ICMS_VERSION_BUILD');
+    $dbversion = $constant('ICMS_SYSTEM_DBVERSION');
+
+    return [
+        'version' => $name,
+        'build' => $build === null ? null : (int) $build,
+        'dbversion' => $dbversion === null ? null : (int) $dbversion,
+    ];
+};
+
+/**
+ * Whether content is text: git's own heuristic, no NUL byte in the first 8000 bytes.
+ * Keep in sync with Icms\Patch\Hasher on the site side.
+ */
+$isText = static function (string $content): bool {
+    return strpos(substr($content, 0, 8000), "\0") === false;
+};
+
+/**
+ * SHA-256 as used in the manifest: text files are hashed with CRLF normalized to LF.
+ * Keep in sync with Icms\Patch\Hasher on the site side.
+ */
+$hash = static function (string $content, bool $text): string {
+    return hash('sha256', $text ? str_replace("\r\n", "\n", $content) : $content);
+};
+
+// Paths (relative to htdocs) that a patch never contains: the installer and the site configuration.
+$notInPatch = static function (string $path): bool {
+    return $path === 'mainfile.php' || $path === 'install' || strpos($path, 'install/') === 0;
+};
+
+// Development only; relative to htdocs
+$excluded = ['tests'];
+
+$isExcluded = static function (string $path) use ($excluded): bool {
+    foreach ($excluded as $prefix) {
+        if ($path === $prefix || strpos($path, "{$prefix}/") === 0) {
+            return true;
+        }
+    }
+
+    return false;
+};
+
 $commit = $run('rev-parse --short ' . escapeshellarg($ref . '^{commit}'));
 
 $changed = null;
@@ -78,10 +160,20 @@ if ($from !== null) {
     $fromCommit = $run('rev-parse --short ' . escapeshellarg($from . '^{commit}'));
     $changed = [];
 
+    $composer = $run('diff --name-only ' . escapeshellarg($fromCommit) . ' ' . escapeshellarg($commit) . ' -- htdocs/composer.json htdocs/composer.lock');
+    if ($composer !== '') {
+        fwrite(STDERR, "composer.json or composer.lock changed between {$fromCommit} and {$commit}: dependency changes need a full release, no patch written.\n");
+        exit(1);
+    }
+
     $diff = $run('-c core.quotepath=false diff --name-status --no-renames ' . escapeshellarg($fromCommit) . ' ' . escapeshellarg($commit) . ' -- htdocs');
     foreach ($diff === '' ? [] : explode("\n", $diff) as $line) {
         [$status, $path] = explode("\t", $line, 2);
         $path = substr($path, strlen('htdocs/'));
+
+        if ($notInPatch($path) || $isExcluded($path)) {
+            continue;
+        }
 
         if ($status === 'D') {
             $deleted[] = $path;
@@ -90,30 +182,25 @@ if ($from !== null) {
 
         $changed[$path] = true;
     }
+
+    if ($changed === [] && $deleted === []) {
+        fwrite(STDERR, "No files changed between {$fromCommit} and {$commit}; no package written.\n");
+        exit(1);
+    }
 }
 
 $work = "{$root}/var/package";
 $remove($work);
 mkdir($work, 0777, true);
 
-$archive = "{$work}/source.zip";
-$run('-c core.autocrlf=false -c core.eol=lf archive --format=zip -o ' . escapeshellarg($archive) . ' ' . escapeshellarg($commit) . ' htdocs');
+$webRoot = $extract($commit, "{$work}/source");
+$fromRoot = $fromCommit === null ? null : $extract($fromCommit, "{$work}/from");
 
-$source = "{$work}/source";
-$zip = new ZipArchive();
-if ($zip->open($archive) !== true || !$zip->extractTo($source)) {
-    fwrite(STDERR, "Could not extract {$archive}\n");
-    exit(1);
-}
-$zip->close();
-unlink($archive);
-
-$webRoot = "{$source}/htdocs";
+$target = $versionInfo($webRoot);
 
 $version = 'impresscms';
-$versionFile = (string) file_get_contents("{$webRoot}/include/version.php");
-if (preg_match("/define\\('ICMS_VERSION_NAME',\\s*'([^']+)'\\)/", $versionFile, $matches)) {
-    $version = strtolower(trim((string) preg_replace('/[^A-Za-z0-9.]+/', '-', $matches[1]), '-'));
+if ($target['version'] !== null) {
+    $version = strtolower(trim((string) preg_replace('/[^A-Za-z0-9.]+/', '-', $target['version']), '-'));
 }
 
 $output ??= $fromCommit === null ?
@@ -121,9 +208,6 @@ $output ??= $fromCommit === null ?
     "{$root}/var/dist/{$version}-{$fromCommit}-to-{$commit}.zip";
 @mkdir(dirname($output), 0777, true);
 @unlink($output);
-
-// Development only; relative to htdocs
-$excluded = ['tests'];
 
 $zip = new ZipArchive();
 if ($zip->open($output, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
@@ -144,6 +228,7 @@ $items = new RecursiveIteratorIterator(
 );
 
 $files = 0;
+$manifestFiles = [];
 foreach ($items as $item) {
     $name = substr(str_replace('\\', '/', $item->getPathname()), strlen($webRoot) + 1);
 
@@ -162,18 +247,55 @@ foreach ($items as $item) {
     $zip->addFile($item->getPathname(), $name);
     $zip->setExternalAttributesName($name, ZipArchive::OPSYS_UNIX, 0100644 << 16);
     $files++;
+
+    if ($fromRoot !== null) {
+        $content = (string) file_get_contents($item->getPathname());
+        $previous = is_file("{$fromRoot}/{$name}") ? (string) file_get_contents("{$fromRoot}/{$name}") : null;
+        $text = $isText($content) && ($previous === null || $isText($previous));
+        $manifestFiles[$name] = [
+            'sha256' => $hash($content, $text),
+            'from' => $previous === null ? null : $hash($previous, $text),
+            'text' => $text,
+        ];
+    }
 }
 
-if ($changed !== null && $files === 0) {
+if ($changed !== null && count($manifestFiles) !== count($changed)) {
     $zip->close();
+    @unlink($output);
     $remove($work);
-    fwrite(STDERR, "No files changed between {$fromCommit} and {$commit}; no package written.\n");
+    $missing = implode(', ', array_diff(array_keys($changed), array_keys($manifestFiles)));
+    fwrite(STDERR, "Changed files missing from the package (excluded?): {$missing}\n");
     exit(1);
 }
 
 if ($deleted !== []) {
     sort($deleted);
     $zip->addFromString('DELETED-FILES.txt', implode("\n", $deleted) . "\n");
+
+    foreach ($deleted as $name) {
+        $previous = (string) file_get_contents("{$fromRoot}/{$name}");
+        $text = $isText($previous);
+        $manifestFiles[$name] = [
+            'sha256' => null,
+            'from' => $hash($previous, $text),
+            'text' => $text,
+        ];
+    }
+}
+
+if ($fromRoot !== null) {
+    ksort($manifestFiles, SORT_STRING);
+    $source = $versionInfo($fromRoot);
+    $manifest = [
+        'format' => 1,
+        'type' => 'patch',
+        'created' => gmdate('Y-m-d\TH:i:s\Z'),
+        'from' => $source + ['commit' => $fromCommit],
+        'to' => $target + ['commit' => $commit],
+        'files' => $manifestFiles,
+    ];
+    $zip->addFromString('PATCH-MANIFEST.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n");
 }
 
 if (!$zip->close()) {
@@ -196,7 +318,7 @@ if ($changed === null) {
 }
 
 if ($deleted !== []) {
-    printf("Deleted between %s and %s (remove manually, listed in DELETED-FILES.txt):\n  %s\n", $fromCommit, $commit, implode("\n  ", $deleted));
+    printf("Deleted between %s and %s (listed in DELETED-FILES.txt):\n  %s\n", $fromCommit, $commit, implode("\n  ", $deleted));
 }
 
 printf("Package ready: %s (%d files, %.1f MB)\n", $output, $files, filesize($output) / 1048576);

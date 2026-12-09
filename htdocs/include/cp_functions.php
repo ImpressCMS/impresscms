@@ -366,6 +366,12 @@ function icms_cp_header() {
 		$icmsAdminTpl->assign('adm_right_logo_alt', $icmsConfigPersona['adm_right_logo_alt']);
 		$icmsAdminTpl->assign('show_impresscms_menu', $icmsConfigPersona['show_impresscms_menu']);
 	}
+
+	// Unfinished patch update, or a recovery script that is left over: tell the webmaster on every admin page.
+	if (file_exists(ICMS_MODULES_PATH . '/system/admin/version/patch_functions.php')) {
+		include_once ICMS_MODULES_PATH . '/system/admin/version/patch_functions.php';
+		echo icms_patch_admin_notice();
+	}
 }
 
 
