@@ -232,6 +232,9 @@ class icms_ipf_Handler extends icms_core_ObjectHandler {
 			$criteria->add(new icms_db_criteria_Item($this->keyName, '(' . implode(', ', $grantedItems) . ')', 'IN'));
 			return true;
 		} else {
+			// No granted items: add a filter that matches nothing, so callers that
+			// ignore the return value don't list every object.
+			$criteria->add(new icms_db_criteria_Item($this->keyName, '(0)', 'IN'));
 			return false;
 		}
 	}
