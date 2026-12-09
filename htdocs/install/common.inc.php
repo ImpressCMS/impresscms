@@ -189,14 +189,14 @@ unset($_icms_vendor_autoload);
 
 /*
  * After the vendor directory is moved to the trust path, the Composer-generated
- * autoloader files (vendor/composer/autoload_psr0.php, autoload_psr4.php,
+ * autoloader files (vendor/composer/autoload_psr4.php,
  * autoload_classmap.php, autoload_static.php) contain paths derived from
  * dirname(dirname(__DIR__)) which now resolves to trustpath/ instead of htdocs/.
  * This means every lookup for icms_* / Icms\ classes targets trustpath/libraries,
  * which does not exist – the libraries folder always stays in htdocs/libraries.
  *
  * We register a prepended SPL autoloader (runs BEFORE Composer's now-broken one)
- * that maps icms_* (PSR-0 underscore convention), Icms\ (PSR-4 namespace
+ * that maps legacy icms_* names (via libraries/Icms/aliases.php), Icms\ (PSR-4 namespace
  * convention), and the bare "icms" classmap entry to the correct absolute path
  * of htdocs/libraries.
  *

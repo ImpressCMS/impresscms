@@ -133,7 +133,7 @@ unset($_icms_autoload);
 // ICMS_ROOT_PATH/libraries location:
 //
 //   "icms"     (classmap entry)  →  libraries/icms.php
-//   "icms_*"   (PSR-0 style)     →  libraries/<underscore/separated/path>.php
+//   "icms_*"   (legacy names)    →  their Icms\* class, see libraries/Icms/aliases.php
 //   "Icms\*"   (PSR-4 style)     →  libraries/Icms/<Namespace/Path>.php
 if ($_icms_autoload_from_trustpath) {
 	// libraries/Autoloader.php resolves the "icms" kernel class, legacy icms_* names
