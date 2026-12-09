@@ -417,6 +417,34 @@ function xoops_module_update_system(
 		echo $e->getMessage();
 	}
 
+	/* Begin upgrade to version 2.1.0 (installed versions of the themes) */
+	if (!$abortUpdate) {
+		$newDbVersion = 52;
+	}
+	try {
+		if ($dbVersion < $newDbVersion) {
+			// the table of the IPF object "themes" is created from its definition, no SQL needed
+			$icmsDatabaseUpdater->automaticUpgrade('system', 'themes');
+			$themesHandler = icms_getModuleHandler('themes', 'system');
+			if (!$themesHandler) {
+				$abortUpdate = true;
+			}
+			// record the version of every theme that is installed now, without running update scripts
+			if (!$abortUpdate) {
+				(new \Icms\View\Theme\Registry($themesHandler, ICMS_THEME_PATH))->synchronise();
+			}
+
+			/* Finish up this portion of the db update */
+			if (!$abortUpdate) {
+				$icmsDatabaseUpdater->updateModuleDBVersion($newDbVersion, 'system');
+				echo sprintf(_DATABASEUPDATER_UPDATE_OK, icms_conv_nr2local($newDbVersion)) . '<br />';
+			}
+		}
+	} catch (Throwable $e) {
+		$abortUpdate = true;
+		echo $e->getMessage();
+	}
+
 	/* Repair the HTML filter's allowed elements and attributes */
 	// In 2.0.2 and 2.0.3 icms_core_Object::getVar() read every array value as an
 	// empty array. The installer of those releases starts the system module at
