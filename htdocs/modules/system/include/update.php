@@ -462,6 +462,25 @@ function xoops_module_update_system(
 		unset($purifierDefaults, $configTable, $confName, $defaults, $result, $row, $current, $repaired);
 	}
 
+	/* Remove the parts of bundled libraries that now come from Composer */
+	// Uploading a new release leaves files of the old bundled copy behind. Runs on
+	// every update; only removes what still exists. Shims that keep old includes
+	// working stay in place (for example libraries/phpmailer/src/*.php).
+	if (!$abortUpdate) {
+		$replacedByComposer = [
+			ICMS_LIBRARIES_PATH . "/phpmailer/language", // phpmailer/phpmailer
+		];
+		foreach ($replacedByComposer as $obsoletePath) {
+			if (is_dir($obsoletePath)) {
+				icms_core_Filesystem::deleteRecursive($obsoletePath, true);
+				echo is_dir($obsoletePath)
+					? '<span style="color:orange;">Could not remove ' . htmlspecialchars($obsoletePath, ENT_QUOTES) . ", please delete it manually.</span><br />"
+					: "Removed " . htmlspecialchars($obsoletePath, ENT_QUOTES) . "<br />";
+			}
+		}
+		unset($replacedByComposer, $obsoletePath);
+	}
+
 	/**
 	 * This portion of the upgrade must remain as the last section of code to execute
 	 * Place all release upgrade steps above this point
