@@ -218,15 +218,17 @@ class Entity extends \Icms\Core\Entity {
 				$this->setControl($varname, "yesno");
 				break;
 
-			case "meta_keywords": // should this be textsarea instead of textarea???
+			case "meta_keywords":
+				// Plain text, not HTML: as a TXTAREA the HTMLPurifier marker would be appended on every save
 				$value = $default != 'notdefined' ? $default : '';
-				$this->initVar($varname, XOBJ_DTYPE_TXTAREA, $value, false, null, '', false, _CO_ICMS_META_KEYWORDS, _CO_ICMS_META_KEYWORDS_DSC, false, true, $displayOnForm);
+				$this->initVar($varname, XOBJ_DTYPE_TXTBOX, $value, false, 255, '', false, _CO_ICMS_META_KEYWORDS, _CO_ICMS_META_KEYWORDS_DSC, false, true, $displayOnForm);
 				$this->setControl('meta_keywords', array('name' => 'textarea', 'form_editor' => 'textarea'));
 				break;
 
-			case "meta_description": // should this be textsarea instead of textarea???
+			case "meta_description":
+				// Plain text, not HTML: as a TXTAREA the HTMLPurifier marker would be appended on every save
 				$value = $default != 'notdefined' ? $default : '';
-				$this->initVar($varname, XOBJ_DTYPE_TXTAREA, $value, false, null, '', false, _CO_ICMS_META_DESCRIPTION, _CO_ICMS_META_DESCRIPTION_DSC, false, true, $displayOnForm);
+				$this->initVar($varname, XOBJ_DTYPE_TXTBOX, $value, false, 255, '', false, _CO_ICMS_META_DESCRIPTION, _CO_ICMS_META_DESCRIPTION_DSC, false, true, $displayOnForm);
 				$this->setControl('meta_description', array('name' => 'textarea', 'form_editor' => 'textarea'));
 				break;
 
