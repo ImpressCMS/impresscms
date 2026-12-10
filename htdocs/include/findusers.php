@@ -269,7 +269,7 @@ if (empty($user_submit)) {
 	$criteria = new icms_db_criteria_Compo();
 	foreach (array_keys($items_match) as $var) {
 		if (!empty($$var)) {
-			$match = (!empty(${$var . '_match'})) ? (int) (${$var / '_match'}) : XOOPS_MATCH_START;
+			$match = (!empty(${$var . '_match'})) ? (int) (${$var . '_match'}) : XOOPS_MATCH_START;
 			$value = str_replace("_", "\\\_", icms_core_DataFilter::addSlashes(trim($$var)));
 			switch ($match) {
 				case XOOPS_MATCH_START:
