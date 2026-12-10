@@ -5,6 +5,12 @@ We strongly recommend that you follow all the steps faithfully so your site is u
 
 BEWARE : do not upgrade your production site without making backups first! The upgrade procedure is part of the tests of a new release, but it is impossible for us to test all different server configurations and site setups, so a small risk still exists. Always test a site upgrade on a copy of your site.
 
+Updating ImpressCMS 2.1 or later with a patch package
+------------------------------------------------------
+A patch package (built with `bin/build-package --from`) holds only the files that changed between two versions. Upload it in System Admin > Version > Update this site with a patch package: the site checks every file, makes a backup of the files it replaces, swaps them in and runs the System module update. A recovery link lets you roll the files back if the site breaks; it expires two hours after the patch was prepared. Back up your database first: a rollback only restores files.
+
+A patch only applies to the exact build it was made for, and to a site whose files were not changed by hand. Otherwise use the full package and the steps below. See docs/patch-updates.md for the details, including manual recovery by FTP.
+
 Upgrading From ImpressCMS Long-Term Support (LTS) release (v 1.2.x)
 --------------------------------------------------------------------------------------
 1. Get the upgrade-to-impresscms-1.3.5 package from the website

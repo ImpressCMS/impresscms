@@ -73,7 +73,12 @@ final class UntypedOverridesTest extends TestCase
             }
             $scanned++;
             $path = strtr(substr($file->getPathname(), strlen($root) + 1), '\\', '/');
-            foreach ($this->typedMethods((string) file_get_contents($file->getPathname())) as $method) {
+            $source = (string) file_get_contents($file->getPathname());
+            // nothing can extend a final class, so its methods cannot be overridden
+            if (preg_match('/^\s*final\s+class\b/m', $source)) {
+                continue;
+            }
+            foreach ($this->typedMethods($source) as $method) {
                 if (!in_array($method, self::ALLOWED[$path] ?? [], true)) {
                     $typed[] = $path . '::' . $method;
                 }
