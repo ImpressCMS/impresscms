@@ -1,0 +1,17 @@
+{
+	"description": "Reflex, a theme that ships with ImpressCMS",
+	"type": "impresscms-theme",
+	"version": "2.1.0",
+	"license": "GPL-2.0-or-later",
+	"authors": [
+		{
+			"name": "The ImpressCMS Project",
+			"homepage": "https://www.impresscms.org/"
+		}
+	],
+	"extra": {
+		"impresscms": {
+			"name": "Reflex"
+		}
+	}
+}
