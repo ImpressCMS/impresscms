@@ -1,0 +1,1 @@
+section "## Rule" is empty

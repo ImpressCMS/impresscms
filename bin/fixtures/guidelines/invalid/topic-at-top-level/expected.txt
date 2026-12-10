@@ -1,0 +1,1 @@
+topic files must be inside an area folder
