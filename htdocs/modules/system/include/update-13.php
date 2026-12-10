@@ -181,16 +181,16 @@ if ($dbVersion < $newDbVersion) {
 
 	$module_handler = icms::handler('icms_module');
 	$modules = $module_handler->getObjects();
-	foreach ($modules as $module) {
-		if ($module->getInfo("modname") !== FALSE) {
-			$module->setVar("modname", $module->getInfo("modname"));
+	foreach ($modules as $mod) {
+		if ($mod->getInfo("modname") !== FALSE) {
+			$mod->setVar("modname", $mod->getInfo("modname"));
 		}
-		if ($module->getInfo("object_items") !== FALSE) {
-			$module->setVar("ipf", 1);
+		if ($mod->getInfo("object_items") !== FALSE) {
+			$mod->setVar("ipf", 1);
 		}
-		$module_handler->insert($module);
+		$module_handler->insert($mod);
 	}
-	unset($module_handler, $modules);
+	unset($module_handler, $modules, $mod);
 
 	/* add slot for adsense and rename fields */
 	$table = new icms_db_legacy_updater_Table('system_adsense');
