@@ -45,6 +45,7 @@
 		"ext-zlib": "*",
 		"composer/composer": "^2.9",
 		"ezyang/htmlpurifier": "^4.19",
+		"league/oauth2-client": "^2.7",
 		"simplepie/simplepie": "^1.9",
 		"smottt/wideimage": "^1.1.4"
 	},
