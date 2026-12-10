@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace Config;
+namespace Icms\Tests\Unit\Config;
 
 use Icms\Tests\Support\LegacyAliasAssertions;
 use PHPUnit\Framework\Attributes\DataProvider;

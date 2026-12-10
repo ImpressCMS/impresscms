@@ -360,39 +360,53 @@ function xoops_module_update_system(
 		echo $e->getMessage();
 	}
 
+	// Move the vendor directory of an uploaded release from the web root into the
+	// trust path. Same routine as the installer's vendor step
+	// (install/page_movevendor.php): copy + verify + delete, then re-base the
+	// autoloader and composer.json. A web-root vendor that differs from the
+	// trust-path copy replaces it.
+	//
+	// include/common.php loads the web-root autoloader of this request when the
+	// two copies differ, so its removal is deferred to the end of the request;
+	// otherwise vendor classes that are autoloaded later on would no longer be
+	// found. Returns false when the copy failed.
+	$vendorMoved = false;
+	$moveVendor = static function () use (&$vendorMoved) {
+		$vendorMoved = true;
+		$moveResult = icms_core_Filesystem::moveVendorToTrust(
+			ICMS_ROOT_PATH,
+			ICMS_TRUST_PATH,
+			true,
+		);
+
+		if (in_array($moveResult["status"], ["ok", "skipped", "novendor"], true)) {
+			echo htmlspecialchars($moveResult["message"], ENT_QUOTES) . "<br />";
+			if (!empty($moveResult["warning"])) {
+				echo '<span style="color:orange;">' .
+					htmlspecialchars($moveResult["warning"], ENT_QUOTES) .
+					"</span><br />";
+			}
+			return true;
+		}
+
+		// The admin has to fix this (see the manual steps of the installer)
+		// and run the update again.
+		echo '<span style="color:red;">' .
+			"ERROR: Could not move the vendor directory to the trust path. " .
+			nl2br(htmlspecialchars($moveResult["message"], ENT_QUOTES)) .
+			"</span><br />";
+		return false;
+	};
+
 	/* Begin upgrade to version 2.1.0 (vendor move to trust path) */
 	if (!$abortUpdate) {
 		$newDbVersion = 51;
 	}
 	try {
 		if ($dbVersion < $newDbVersion) {
-			// Same routine as the installer's vendor step (install/page_movevendor.php):
-			// copy + verify + delete, then re-base the autoloader and composer.json.
-			//
-			// The Composer autoloader of this request is already loaded from the web
-			// root, so its removal is deferred to the end of the request; otherwise
-			// vendor classes that are autoloaded later on would no longer be found.
-			$moveResult = icms_core_Filesystem::moveVendorToTrust(
-				ICMS_ROOT_PATH,
-				ICMS_TRUST_PATH,
-				true,
-			);
-
-			if (in_array($moveResult["status"], ["ok", "skipped", "novendor"], true)) {
-				echo htmlspecialchars($moveResult["message"], ENT_QUOTES) . "<br />";
-				if (!empty($moveResult["warning"])) {
-					echo '<span style="color:orange;">' .
-						htmlspecialchars($moveResult["warning"], ENT_QUOTES) .
-						"</span><br />";
-				}
-			} else {
-				// A copy failure is fatal: the admin has to fix it (see the
-				// manual steps of the installer) and run the update again.
+			// A copy failure is fatal for this step
+			if (!$moveVendor()) {
 				$abortUpdate = true;
-				echo '<span style="color:red;">' .
-					"ERROR: Could not move the vendor directory to the trust path. " .
-					nl2br(htmlspecialchars($moveResult["message"], ENT_QUOTES)) .
-					"</span><br />";
 			}
 
 			// 2.1 betas reached dbversion 50 without the remember-me token table
@@ -460,6 +474,19 @@ function xoops_module_update_system(
 			);
 		}
 		unset($purifierDefaults, $configTable, $confName, $defaults, $result, $row, $current, $repaired);
+	}
+
+	/* Move the vendor directory of an uploaded release into the trust path */
+	// Every release package carries vendor/ in the web root; step 51 moves it only
+	// once. Runs on every update, and only when the web root holds a vendor
+	// directory. When the copy fails the site keeps running on the web-root vendor
+	// and the move is retried on the next update.
+	if (!$abortUpdate && !$vendorMoved && is_dir(ICMS_ROOT_PATH . "/vendor")) {
+		try {
+			$moveVendor();
+		} catch (Throwable $e) {
+			echo '<span style="color:red;">' . htmlspecialchars($e->getMessage(), ENT_QUOTES) . "</span><br />";
+		}
 	}
 
 	/**
