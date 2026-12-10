@@ -234,6 +234,9 @@ class Handler extends \Icms\Core\EntityHandler {
 			$criteria->add(new \Icms\Db\Criteria\Item($this->keyName, '(' . implode(', ', $grantedItems) . ')', 'IN'));
 			return true;
 		} else {
+			// No granted items: add a filter that matches nothing, so callers that
+			// ignore the return value don't list every object.
+			$criteria->add(new \Icms\Db\Criteria\Item($this->keyName, '(0)', 'IN'));
 			return false;
 		}
 	}
