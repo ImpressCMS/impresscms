@@ -97,7 +97,7 @@ class icms_form_elements_Password extends icms_form_Element {
 		$this->_size = (int) ($size);
 		$this->_maxlength = (int) ($maxlength);
 		$this->setValue($value);
-		$this->autoComplete = !empty($autocomplete);
+		$this->autocomplete = !empty($autocomplete);
 		$this->setClassName($classname);
 	}
 
@@ -172,7 +172,7 @@ class icms_form_elements_Password extends icms_form_Element {
 		$this->tpl->assign('ele_maxlength', $this->getMaxlength());
 		$this->tpl->assign('ele_value', $this->getValue());
 		$this->tpl->assign('ele_extra', $this->getExtra());
-		$this->tpl->assign('ele_autocomplete', $this->autoComplete);
+		$this->tpl->assign('ele_autocomplete', $this->autocomplete);
 
 		$element_html_template = $this->customTemplate ? $this->customTemplate : 'icms_form_elements_password_display.html';
 		return $this->tpl->fetch('db:' . $element_html_template);

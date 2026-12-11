@@ -291,6 +291,8 @@ function icms_cp_header() {
 	/**
 	 * Loading options of the current module.
 	 */
+	$icmsAdminTpl->assign('modname', '');
+	$icmsAdminTpl->assign('mod_options', array());
 	if (icms::$module) {
 		if (icms::$module->getVar('dirname') == 'system') {
 			if (isset($sysprefs) && count($sysprefs) > 0) {

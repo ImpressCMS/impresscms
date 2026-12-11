@@ -1,5 +1,4 @@
 <?php
-
 // $Id: system_blocks.php 12313 2013-09-15 21:14:35Z skenow $
 // ------------------------------------------------------------------------ //
 // XOOPS - PHP Content Management System //
@@ -45,7 +44,6 @@
  */
 function b_system_online_show() {
 	$online_handler = icms::handler('icms_core_Online');
-	mt_srand((double) microtime() * 1000000);
 	// set gc probabillity to 10% for now..
 	if (mt_rand(1, 100) < 11) {
 		$online_handler->gc(300);
@@ -137,8 +135,8 @@ function b_system_main_show() {
 
 	$block = array();
 	$block['lang_home'] = _MB_SYSTEM_HOME;
-	if ($icmsConfigUser['priv_dpolicy'] == 1) {
-		$block['priv_enabled'] = TRUE;
+	$block['priv_enabled'] = ($icmsConfigUser['priv_dpolicy'] ?? 0) == 1;
+	if ($block['priv_enabled']) {
 		$block['lang_privpolicy'] = _MB_SYSTEM_PRIVPOLICY;
 	}
 	$block['lang_close'] = _CLOSE;

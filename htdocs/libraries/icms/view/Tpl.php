@@ -87,9 +87,7 @@ class icms_view_Tpl extends Smarty {
 		}
 		
 		parent::__construct();
-		if (defined('_ADM_USE_RTL') && _ADM_USE_RTL) {
-			$this->assign('icms_rtl', true);
-		}
+		$this->assign('icms_rtl', defined('_ADM_USE_RTL') && _ADM_USE_RTL);
 
 		$this->assign(
 			array(

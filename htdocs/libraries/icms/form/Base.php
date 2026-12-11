@@ -171,10 +171,10 @@ abstract class icms_form_Base {
 	/**
 	 * Add an element to the form
 	 *
-	 * @param	object  &$formElement   reference to a {@link icms_form_Element}
+	 * @param	object|string $formElement {@link icms_form_Element} or raw HTML
 	 * @param	bool    $required       is this a "required" element?
 	 */
-	public function addElement(&$formElement, $required = false) {
+	public function addElement($formElement, $required = false) {
 		if ( is_string( $formElement ) ) {
 			$this->_elements[] = $formElement;
 		} elseif ( is_subclass_of($formElement, 'icms_form_Element') ) {

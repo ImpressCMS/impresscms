@@ -36,8 +36,9 @@ class icms_db_Connection extends PDO implements icms_db_IConnection {
 	 * Executes an SQL statement and returns a result set as an SQL statement object
 	 *
 	 * @see PDO::query()
-	 * @return
+	 * @return PDOStatement|false
 	 */
+	#[\ReturnTypeWillChange]
 	public function query($query, $fetchMode =  null, ...$fetch_mode_args) {
 		$args = func_get_args();
 		$sql = $args[0];

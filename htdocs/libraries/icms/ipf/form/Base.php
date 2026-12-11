@@ -84,12 +84,12 @@ class icms_ipf_form_Base extends icms_form_Theme {
 	/**
 	 * Add an element to the form
 	 *
-	 * @param	object  &$formElement   reference to a {@link icms_form_Element}
+	 * @param	object|string $formElement {@link icms_form_Element} or raw HTML
 	 * @param	string  $key            encrypted key string for the form
 	 * @param	string  $var            some form variables?
 	 * @param	bool    $required       is this a "required" element?
 	 */
-	public function addElement(&$formElement, $key = FALSE, $var = FALSE, $required = 'notset'){
+	public function addElement($formElement, $key = FALSE, $var = FALSE, $required = 'notset'){
 		if ($key) {
 			if ($this->targetObject->vars[$key]['readonly']) {
 				$formElement->setExtra('disabled="disabled"');
@@ -118,7 +118,6 @@ class icms_ipf_form_Base extends icms_form_Theme {
 		} else {
 			parent::addElement($formElement, $required == 'notset' ? FALSE : TRUE);
 		}
-		unset($formElement);
 	}
 
 	/**

@@ -49,7 +49,7 @@
 <{elseif $xoBlocks.canvas_right_admin}>
 <{assign var=columns_layout value='rightcolumn-layout'}>
 <{/if}>
-<div id="xo-canvas"<{if $columns_layout}> class="<{$columns_layout}>"<{/if}>>
+<div id="xo-canvas"<{if !empty($columns_layout)}> class="<{$columns_layout}>"<{/if}>>
 	<!-- Header -->
 
 <div id="logoHead">
@@ -86,14 +86,14 @@
 	        <ul>
 		      <{foreach item=sub from=$item.menu}>
                 <{if $item.id == 'cphome'}>
-		          <li><a href="<{if $sub.absolute==1}><{$sub.link}><{else}><{$icms_url}>/modules/<{$sub.dir}>/<{$sub.link}><{/if}>" style="background-image: url(<{if $sub.small!=''}><{$sub.small}><{else}><{$icms_url}>/modules/system/images/imagesarrow1.gif<{/if}>);"><{$sub.title}></a></li>
+		          <li><a href="<{if $sub.absolute==1}><{$sub.link}><{else}><{$icms_url}>/modules/<{$sub.dir}>/<{$sub.link}><{/if}>" style="background-image: url(<{if isset($sub.small) && $sub.small!=''}><{$sub.small}><{else}><{$icms_url}>/modules/system/images/imagesarrow1.gif<{/if}>);"><{$sub.title}></a></li>
                 <{elseif $item.id == 'opsystem'}>
                   <li><a href="<{if $sub.absolute==1}><{$sub.link}><{else}><{$icms_url}>/modules/<{$sub.dir}>/<{$sub.link}><{/if}>"><{$sub.title}></a>
-                    <{if $sub.hassubs}>
+                    <{if !empty($sub.hassubs)}>
                       <ul>
                         <{foreach item=subitem from=$sub.subs}>
-                          <li><a href="<{$subitem.link}>" style="background-image: url(<{if $subitem.small!=''}><{$icms_url}>/modules/system/<{$subitem.small}><{else}><{$icms_url}>/modules/system/images/imagesarrow1.gif<{/if}>);"><{$subitem.title}></a>
-                            <{if $subitem.hassubs}>
+                          <li><a href="<{$subitem.link}>" style="background-image: url(<{if isset($subitem.small) && $subitem.small!=''}><{$icms_url}>/modules/system/<{$subitem.small}><{else}><{$icms_url}>/modules/system/images/imagesarrow1.gif<{/if}>);"><{$subitem.title}></a>
+                            <{if !empty($subitem.hassubs)}>
                               <ul>
                                 <{foreach item=subsubitem from=$subitem.subs}>
                                   <li><a href="<{$subsubitem.link}>"><{$subsubitem.title}></a></li>
@@ -106,8 +106,8 @@
                     <{/if}>
                   </li>
                 <{elseif $item.id == 'modules'}>
-		          <li><a href="<{if $sub.absolute==1}><{$sub.link}><{else}><{$icms_url}>/modules/<{$sub.dir}>/<{$sub.link}><{/if}>" style="background-image: url(<{if $sub.small!=''}><{$sub.small}><{else}><{$icms_url}>/modules/system/images/modulesitem.png<{/if}>);"><{$sub.title}></a>
-    		      <{if $sub.hassubs}>
+		          <li><a href="<{if $sub.absolute==1}><{$sub.link}><{else}><{$icms_url}>/modules/<{$sub.dir}>/<{$sub.link}><{/if}>" style="background-image: url(<{if isset($sub.small) && $sub.small!=''}><{$sub.small}><{else}><{$icms_url}>/modules/system/images/modulesitem.png<{/if}>);"><{$sub.title}></a>
+                  <{if !empty($sub.hassubs)}>
 	    	        <ul>
 		              <{foreach item=subitem from=$sub.subs}>
 		                <li><a href="<{$subitem.link}>"><{$subitem.title}></a></li>
@@ -116,7 +116,7 @@
 		          <{/if}>
 		          </li>
                 <{elseif $item.id == 'news' && $show_impresscms_menu}>
-    		      <li><a rel="external" href="<{if $sub.absolute==1}><{$sub.link}><{else}><{$icms_url}>/modules/<{$sub.dir}>/<{$sub.link}><{/if}>" style="background-image: url(<{if $sub.small!=''}><{$sub.small}><{/if}>);"><{$sub.title}></a></li>
+                  <li><a rel="external" href="<{if $sub.absolute==1}><{$sub.link}><{else}><{$icms_url}>/modules/<{$sub.dir}>/<{$sub.link}><{/if}>" style="background-image: url(<{if isset($sub.small) && $sub.small!=''}><{$sub.small}><{/if}>);"><{$sub.title}></a></li>
                 <{/if}>
 		      <{/foreach}>
 		    </ul>
