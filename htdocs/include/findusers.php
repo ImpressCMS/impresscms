@@ -266,11 +266,20 @@ if (empty($user_submit)) {
 	$limit = empty($limit) ? 50 : $limit;
 	$start = $start;
 
+	/*
+	 * icms_db_criteria_Item::render() quotes values without escaping them, and the
+	 * 'str' filter keeps single quotes, so every free-text search term has to be
+	 * escaped here before it is placed in a criteria item.
+	 */
+	$escape_search_term = static function ($term) {
+		return str_replace("_", "\\\_", icms_core_DataFilter::addSlashes(trim((string) $term)));
+	};
+
 	$criteria = new icms_db_criteria_Compo();
 	foreach (array_keys($items_match) as $var) {
 		if (!empty($$var)) {
 			$match = (!empty(${$var . '_match'})) ? (int) (${$var / '_match'}) : XOOPS_MATCH_START;
-			$value = str_replace("_", "\\\_", icms_core_DataFilter::addSlashes(trim($$var)));
+			$value = $escape_search_term($$var);
 			switch ($match) {
 				case XOOPS_MATCH_START:
 					$criteria->add(new icms_db_criteria_Item($var, $value . '%', 'LIKE'));
@@ -289,18 +298,18 @@ if (empty($user_submit)) {
 	}
 
 	if (!empty($url)) {
-		$criteria->add(new icms_db_criteria_Item('url', $url . '%', 'LIKE'));
+		$criteria->add(new icms_db_criteria_Item('url', $escape_search_term($url) . '%', 'LIKE'));
 	}
 
 	if (!empty($user_from)) {
-		$criteria->add(new icms_db_criteria_Item('user_from', '%' . $user_from . '%', 'LIKE'));
+		$criteria->add(new icms_db_criteria_Item('user_from', '%' . $escape_search_term($user_from) . '%', 'LIKE'));
 	}
 
 	if (!empty($user_intrest)) {
-		$criteria->add(new icms_db_criteria_Item('user_intrest', '%' . $user_intrest . '%', 'LIKE'));
+		$criteria->add(new icms_db_criteria_Item('user_intrest', '%' . $escape_search_term($user_intrest) . '%', 'LIKE'));
 	}
 	if (!empty($user_occ)) {
-		$criteria->add(new icms_db_criteria_Item('user_occ', '%' . $user_occ . '%', 'LIKE'));
+		$criteria->add(new icms_db_criteria_Item('user_occ', '%' . $escape_search_term($user_occ) . '%', 'LIKE'));
 	}
 
 	foreach (array(
