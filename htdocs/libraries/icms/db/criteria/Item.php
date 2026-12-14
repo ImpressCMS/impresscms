@@ -101,7 +101,7 @@ class icms_db_criteria_Item extends icms_db_criteria_Element {
 			}
 			if (!in_array(strtoupper($this->_operator), array('IN', 'NOT IN'))) {
 				if (( substr($value, 0, 1) != '`' ) && ( substr($value, -1) != '`' )) {
-					$value = "'$value'";
+					$value = "'" . $this->escapeValue($value) . "'";
 				} elseif (!preg_match('/^[a-zA-Z0-9_\.\-`]*$/', $value)) {
 					$value = '``';
 				}
@@ -109,6 +109,22 @@ class icms_db_criteria_Item extends icms_db_criteria_Element {
 			$clause .= " {$this->_operator} $value";
 		}
 		return $clause;
+	}
+
+	/**
+	 * Escapes a value so it can be placed safely between single quotes in a query.
+	 *
+	 * Values are passed in raw: callers must NOT escape them first, or they get escaped twice.
+	 * Uses the database connection when it is available and falls back to addcslashes().
+	 *
+	 * @param string $value
+	 * @return string
+	 */
+	private function escapeValue($value) {
+		if (is_object(icms::$xoopsDB) && method_exists(icms::$xoopsDB, 'escape')) {
+			return icms::$xoopsDB->escape($value);
+		}
+		return strtr($value, array("\\" => "\\\\", "'" => "\\'", '"' => '\\"', "\0" => "\\0", "\n" => "\\n", "\r" => "\\r", "\x1a" => "\\Z"));
 	}
 
 	/**
