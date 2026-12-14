@@ -65,10 +65,10 @@ $modversion = array(
 
 /**  Development information */
 	'status_version' => "2.0.6",
-	'status' => "Beta",
-	'date' => "10 December 2026",
-	'author_word' => "Security hardening and bugfixes, beta for testing",
-	'warning' => _CO_ICMS_WARNING_BETA,
+	'status' => "Final",
+	'date' => "14 December 2026",
+	'author_word' => "Security hardening and bugfixes",
+	'warning' => _CO_ICMS_WARNING_FINAL,
 
 	/**
 	 * Contributors

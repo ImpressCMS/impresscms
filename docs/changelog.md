@@ -1,5 +1,28 @@
 # ImpressCMS ChangeLog
 
+## ImpressCMS 2.0.6
+
+* Date : 14 December 2026
+* DB Version : 50
+* Build Version : 125
+
+### What's Changed since 2.0.5
+
+#### Security
+* security: escape values in `icms_db_criteria_Item::render()` and all free-text search terms in findusers (blind SQL injection); third-party code that pre-escapes values is now escaped twice, which is safe but may stop values with quotes or backslashes from matching
+* security: Protector 5.2.1: count every submitted login in the brute force check, keep counting requests with non-ASCII bytes under strict SQL mode, and read the client address from `$_SERVER` (works under php-cgi/FastCGI)
+* security: harden the system blocks and the IPF handler
+
+#### Fixes
+* fix: use concatenation instead of division for the `*_match` variable in findusers by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1809
+* fix: `setGrantedObjectsCriteria` filtered everything out when no item is granted by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1814
+* fix: system update clobbered `$module` in update-13.php by @fiammybe in https://github.com/ImpressCMS/impresscms/pull/1806
+
+#### Build, release and documentation
+* chore: bump version to ImpressCMS 2.0.6 Alpha, Beta and Final
+
+**Full Changelog**: https://github.com/ImpressCMS/impresscms/compare/v2.0.5...v2.0.6
+
 ## ImpressCMS 2.0.5
 
 * Date : 4 December 2026
