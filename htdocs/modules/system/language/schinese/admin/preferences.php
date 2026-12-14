@@ -701,4 +701,30 @@ define("_MD_AM_PURIFIER_URI_SAFEIFRAMEREGEXPDSC", "允许在您的网站上显�
     http://player.vimeo.com/video/ - 允许 Vimeo 视频<br />
     http://www.youtube.com/embed/|http://player.vimeo.com/video/ - 两者都允许<br /><br />必须启用 HTML 安全 Iframe 才能生效。");
 
+// added in 2.1.0: SMTP with OAuth2 (Gmail / Outlook)
+define("_MD_AM_MAILERMETHOD_SMTPOAUTH", "SMTP with OAuth2 (Gmail / Outlook)");
+define("_MD_AM_SMTPOAUTH_PROVIDER", "Mail service");
+define("_MD_AM_SMTPOAUTH_PROVIDERDESC", "The service that hosts the mailbox the site sends from.");
+define("_MD_AM_SMTPOAUTH_GOOGLE", "Google (Gmail, Google Workspace)");
+define("_MD_AM_SMTPOAUTH_MICROSOFT", "Microsoft (Outlook.com, Microsoft 365)");
+define("_MD_AM_SMTPOAUTH_CLIENTID", "OAuth client ID");
+define("_MD_AM_SMTPOAUTH_CLIENTIDDESC", "The client ID of the OAuth app you created for this site: an OAuth client of type &quot;Web application&quot; in the Google Cloud console, or an app registration in Microsoft Entra.");
+define("_MD_AM_SMTPOAUTH_SECRET", "OAuth client secret");
+define("_MD_AM_SMTPOAUTH_SECRETDESC", "The client secret of that OAuth app.");
+define("_MD_AM_SMTPOAUTH_TENANT", "Microsoft tenant");
+define("_MD_AM_SMTPOAUTH_TENANTDESC", "Leave &quot;common&quot; to allow personal Outlook.com accounts and any Microsoft 365 organisation. Enter your tenant ID or domain to allow only your organisation.");
+define("_MD_AM_SMTPOAUTH_CONNECTION", "Mailbox connection");
+define("_MD_AM_SMTPOAUTH_CONNECTIONDESC", "Register the redirect URI below in your OAuth app, then save and connect. You sign in with the mailbox account and allow the site to send mail. The mailbox address is the SMTP username above.");
+define("_MD_AM_SMTPOAUTH_CONNECTED", "Connected");
+define("_MD_AM_SMTPOAUTH_NOTCONNECTED", "Not connected");
+define("_MD_AM_SMTPOAUTH_REDIRECTURI", "Redirect URI");
+define("_MD_AM_SMTPOAUTH_CONNECT", "Save and connect");
+define("_MD_AM_SMTPOAUTH_RECONNECT", "Save and connect again");
+define("_MD_AM_SMTPOAUTH_DISCONNECT", "Disconnect");
+define("_MD_AM_SMTPOAUTH_CONNECT_OK", "The mailer is connected. The site now sends mail through this mailbox.");
+define("_MD_AM_SMTPOAUTH_DISCONNECT_OK", "The mailer is disconnected.");
+define("_MD_AM_SMTPOAUTH_CONNECT_FAILED", "The mailer could not be connected: %s");
+define("_MD_AM_SMTPOAUTH_NEEDS_CLIENT", "Enter the SMTP username (the mailbox address), the OAuth client ID and the client secret first.");
+define("_MD_AM_SMTPOAUTH_SAVE_FAILED", "The connection could not be saved in the database.");
+
 ?>

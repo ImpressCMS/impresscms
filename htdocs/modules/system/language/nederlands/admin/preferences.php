@@ -189,8 +189,8 @@ define("_MD_AM_MAILERMETHOD","Gewenste e-mail methode");
 define("_MD_AM_MAILERMETHODDESC","Methode voor het bezorgen van e-mail. Standaard is \"mail\", gebruik alleen een andere optie als deze problemen geeft.");
 define("_MD_AM_SMTPHOST","SMTP host(s)");
 define("_MD_AM_SMTPHOSTDESC","Lijst met SMTP servers om verbinding mee te maken.");
-define("_MD_AM_SMTPUSER","SMTPAuth gebruikersnaam");
-define("_MD_AM_SMTPUSERDESC","Gebruikersnaam om verbinding te maken met een SMTP host via SMTPAuth.");
+define("_MD_AM_SMTPUSER","SMTP-gebruikersnaam");
+define("_MD_AM_SMTPUSERDESC","Gebruikersnaam om verbinding te maken met een SMTP host via SMTPAuth. Met OAuth2 het adres van de mailbox waarmee de site mails verstuurt.");
 define("_MD_AM_SMTPPASS","SMTPAuth wachtwoord");
 define("_MD_AM_SMTPPASSDESC","Wachtwoord om verbinding te maken met een SMTP host via SMTPAuth.");
 define("_MD_AM_SENDMAILPATH","Path naar sendmail");
@@ -705,5 +705,31 @@ define("_MD_AM_PURIFIER_URI_SAFEIFRAMEREGEXPDSC", "Een lijst met URL's waarvan j
     http://www.youtube.com/embed/|http://player.vimeo.com/video/ - Beide toestaan<br /><br />Veilige iframes moeten ingeschakeld zijn om dit te laten werken.");
 define("_MD_AM_SEARCH_DSC", "Beheer hoe de zoekfunctie werkt voor je gebruikers.");
 define("_MD_AM_USERSETTINGS_DSC", "Beheer hoe gebruikers zich registreren op je site: lengte en opmaak van gebruikersnamen en wachtwoordopties.");
+
+// added in 2.1.0: SMTP met OAuth2 (Gmail / Outlook)
+define("_MD_AM_MAILERMETHOD_SMTPOAUTH", "SMTP met OAuth2 (Gmail / Outlook)");
+define("_MD_AM_SMTPOAUTH_PROVIDER", "Maildienst");
+define("_MD_AM_SMTPOAUTH_PROVIDERDESC", "De dienst die de mailbox host waarmee de site mails verstuurt.");
+define("_MD_AM_SMTPOAUTH_GOOGLE", "Google (Gmail, Google Workspace)");
+define("_MD_AM_SMTPOAUTH_MICROSOFT", "Microsoft (Outlook.com, Microsoft 365)");
+define("_MD_AM_SMTPOAUTH_CLIENTID", "OAuth-client-ID");
+define("_MD_AM_SMTPOAUTH_CLIENTIDDESC", "De client-ID van de OAuth-app die je voor deze site hebt aangemaakt: een OAuth-client van het type &quot;Webapplicatie&quot; in de Google Cloud-console, of een app-registratie in Microsoft Entra.");
+define("_MD_AM_SMTPOAUTH_SECRET", "OAuth-clientgeheim");
+define("_MD_AM_SMTPOAUTH_SECRETDESC", "Het clientgeheim van die OAuth-app.");
+define("_MD_AM_SMTPOAUTH_TENANT", "Microsoft-tenant");
+define("_MD_AM_SMTPOAUTH_TENANTDESC", "Laat &quot;common&quot; staan om persoonlijke Outlook.com-accounts en elke Microsoft 365-organisatie toe te laten. Vul je tenant-ID of domein in om alleen je eigen organisatie toe te laten.");
+define("_MD_AM_SMTPOAUTH_CONNECTION", "Koppeling met de mailbox");
+define("_MD_AM_SMTPOAUTH_CONNECTIONDESC", "Registreer de redirect-URI hieronder in je OAuth-app en kies dan opslaan en koppelen. Je meldt je aan met het mailboxaccount en geeft de site toestemming om mail te versturen. Het mailboxadres is de SMTP-gebruikersnaam hierboven.");
+define("_MD_AM_SMTPOAUTH_CONNECTED", "Gekoppeld");
+define("_MD_AM_SMTPOAUTH_NOTCONNECTED", "Niet gekoppeld");
+define("_MD_AM_SMTPOAUTH_REDIRECTURI", "Redirect-URI");
+define("_MD_AM_SMTPOAUTH_CONNECT", "Opslaan en koppelen");
+define("_MD_AM_SMTPOAUTH_RECONNECT", "Opslaan en opnieuw koppelen");
+define("_MD_AM_SMTPOAUTH_DISCONNECT", "Ontkoppelen");
+define("_MD_AM_SMTPOAUTH_CONNECT_OK", "De mailer is gekoppeld. De site verstuurt nu mail via deze mailbox.");
+define("_MD_AM_SMTPOAUTH_DISCONNECT_OK", "De mailer is ontkoppeld.");
+define("_MD_AM_SMTPOAUTH_CONNECT_FAILED", "De mailer kon niet gekoppeld worden: %s");
+define("_MD_AM_SMTPOAUTH_NEEDS_CLIENT", "Vul eerst de SMTP-gebruikersnaam (het mailboxadres), de OAuth-client-ID en het clientgeheim in.");
+define("_MD_AM_SMTPOAUTH_SAVE_FAILED", "De koppeling kon niet in de database bewaard worden.");
 
 ?>

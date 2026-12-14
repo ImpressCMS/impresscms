@@ -13,6 +13,9 @@
 
 namespace Icms\Messaging;
 
+use Icms\Messaging\OAuth\Provider\Factory as OAuthFactory;
+use Icms\Messaging\OAuth\Token\Provider as OAuthTokenProvider;
+use Icms\Messaging\OAuth\Token\Store as OAuthTokenStore;
 use PHPMailer\PHPMailer\PHPMailer;
 
 defined('ICMS_ROOT_PATH') or die('ImpressCMS root path not defined');
@@ -20,6 +23,8 @@ defined('ICMS_ROOT_PATH') or die('ImpressCMS root path not defined');
 require_once ICMS_LIBRARIES_PATH . '/phpmailer/src/Exception.php';
 require_once ICMS_LIBRARIES_PATH . '/phpmailer/src/PHPMailer.php';
 require_once ICMS_LIBRARIES_PATH . '/phpmailer/src/SMTP.php';
+require_once ICMS_LIBRARIES_PATH . '/phpmailer/src/OAuthTokenProvider.php';
+require_once ICMS_LIBRARIES_PATH . '/phpmailer/src/OAuth.php';
 
 /**
  * Mailer class (formerly icms_messaging_EmailHandler).
@@ -130,6 +135,8 @@ class EmailHandler extends PHPMailer
             $this->Username = $icmsConfigMailer['smtpuser'];
             $this->Password = $icmsConfigMailer['smtppass'];
             $this->Port = $icmsConfigMailer['smtpauthport'];
+        } elseif ($icmsConfigMailer["mailmethod"] == OAuthFactory::MAIL_METHOD) {
+            $this->configureOAuth($icmsConfigMailer);
         } else {
             $this->Mailer = $icmsConfigMailer['mailmethod'];
             $this->SMTPAuth = false;
@@ -139,6 +146,93 @@ class EmailHandler extends PHPMailer
         $this->CharSet = strtolower(_CHARSET);
         $this->SetLanguage('en', ICMS_LIBRARIES_PATH . "/phpmailer/language/");
         $this->PluginDir = ICMS_LIBRARIES_PATH . "/phpmailer/";
+    }
+
+    /**
+     * Send over SMTP with XOAUTH2 (Gmail, Outlook / Microsoft 365).
+     *
+     * The SMTP server comes from the service; the mailbox is smtpuser. When the
+     * mailer is not connected yet, sending fails with a message in ErrorInfo.
+     *
+     * @param array $mailerConfig the mailer preferences
+     */
+    protected function configureOAuth(array $mailerConfig)
+    {
+        $this->Mailer = "smtp";
+        $this->SMTPAuth = true;
+        $this->AuthType = 'XOAUTH2';
+        $this->Username = $mailerConfig['smtpuser'];
+        try {
+            $service = OAuthFactory::service($mailerConfig);
+            $smtp = OAuthFactory::smtpDefaults($service);
+            $this->Host = $smtp['host'];
+            $this->Port = $smtp['port'];
+            $this->SMTPSecure = $smtp['secure'];
+            if (empty($mailerConfig['smtpoauth_refreshtoken'])) {
+                throw new \RuntimeException('The site mailer is not connected to a mailbox yet. Connect it in the mail preferences.');
+            }
+            $this->setOAuth(new OAuthTokenProvider([
+                'provider' => OAuthFactory::create($mailerConfig),
+                'userName' => $mailerConfig['smtpuser'],
+                'clientId' => trim((string) $mailerConfig['smtpoauth_clientid']),
+                'clientSecret' => trim((string) $mailerConfig['smtpoauth_secret']),
+                'refreshToken' => $mailerConfig['smtpoauth_refreshtoken'],
+            ], [OAuthTokenStore::class, 'save']));
+        } catch (\Throwable $e) {
+            // Keep the mailer usable; Send() reports the reason through ErrorInfo.
+            $this->oauthError = 'OAuth: ' . $e->getMessage();
+        }
+    }
+
+    /**
+     * @var string why the OAuth mailer could not be configured
+     */
+    protected $oauthError = '';
+
+    /**
+     * Refuse to send when the OAuth mailer could not be configured.
+     *
+     * {@inheritdoc}
+     */
+    public function preSend()
+    {
+        if ($this->oauthError !== '') {
+            $this->setError($this->oauthError);
+            if ($this->exceptions) {
+                throw new \PHPMailer\PHPMailer\Exception($this->oauthError);
+            }
+            return false;
+        }
+        return parent::preSend();
+    }
+
+    /**
+     * Report why getting an OAuth access token failed instead of PHPMailer's
+     * generic "SMTP connect() failed".
+     *
+     * {@inheritdoc}
+     */
+    public function postSend()
+    {
+        try {
+            $sent = parent::postSend();
+        } catch (\PHPMailer\PHPMailer\Exception $e) {
+            $reason = $this->oauthTokenError();
+            throw $reason !== '' ? new \PHPMailer\PHPMailer\Exception($reason, 0, $e) : $e;
+        }
+        if (!$sent && ($reason = $this->oauthTokenError()) !== '') {
+            $this->ErrorInfo = $reason;
+        }
+        return $sent;
+    }
+
+    /**
+     * @return string why the OAuth token provider could not get an access token
+     */
+    private function oauthTokenError(): string
+    {
+        $oauth = $this->getOAuth();
+        return $oauth instanceof OAuthTokenProvider ? $oauth->getLastError() : '';
     }
 
     /**

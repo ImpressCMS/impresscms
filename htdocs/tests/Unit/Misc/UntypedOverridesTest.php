@@ -23,6 +23,13 @@ final class UntypedOverridesTest extends TestCase
         ],
         'Core/VersioncheckerInterface.php' => ['getInstalledVersionNumber', 'getLatestVersionNumber'],
         'Core/Versionchecker_RSS.php' => ['hasUpdate'],
+        'Messaging/OAuth/Consent/Flow.php' => ['fromConfig', 'start', 'complete'],
+        'Messaging/OAuth/Provider/Factory.php' => [
+            'services', 'create', 'service', 'endpoints', 'tenant', 'scopes', 'authorizationParameters',
+            'smtpDefaults', 'redirectUri', 'fieldMap', 'fieldsFor',
+        ],
+        'Messaging/OAuth/Token/Provider.php' => ['clearCache', 'getLastError'],
+        'Messaging/OAuth/Token/Store.php' => ['save'],
     ];
 
     /**

@@ -417,6 +417,64 @@ function xoops_module_update_system(
 		echo $e->getMessage();
 	}
 
+	/* Begin upgrade to version 2.1.0 (SMTP with OAuth2 for Gmail and Outlook) */
+	if (!$abortUpdate) {
+		$newDbVersion = 52;
+	}
+	try {
+		if ($dbVersion < $newDbVersion) {
+			$configTable = icms::$xoopsDB->prefix('config');
+			$optionTable = icms::$xoopsDB->prefix('configoption');
+			$mailmethodId = 0;
+			$result = icms::$xoopsDB->query("SELECT conf_id, conf_order FROM `" . $configTable . "` WHERE conf_modid = 0 AND conf_catid = " . ICMS_CONF_MAILER . " AND conf_name = 'mailmethod'");
+			if ($result && ($row = icms::$xoopsDB->fetchRow($result))) {
+				$mailmethodId = (int) $row[0];
+				$mailmethodOrder = (int) $row[1];
+			}
+			$exists = icms::$xoopsDB->query("SELECT conf_id FROM `" . $configTable . "` WHERE conf_modid = 0 AND conf_catid = " . ICMS_CONF_MAILER . " AND conf_name = 'smtpoauth_provider'");
+			if ($mailmethodId > 0 && !($exists && icms::$xoopsDB->fetchRow($exists))) {
+				// new delivery method
+				$icmsDatabaseUpdater->runQuery(
+					"INSERT INTO `" . $optionTable . "` (confop_id, confop_name, confop_value, conf_id) VALUES (NULL, '_MD_AM_MAILERMETHOD_SMTPOAUTH', 'smtpoauth', " . $mailmethodId . ")",
+					sprintf(_DATABASEUPDATER_MSG_QUERY_SUCCESSFUL, 'mailmethod'),
+					sprintf(_DATABASEUPDATER_MSG_QUERY_FAILED, 'mailmethod')
+				);
+				// the service comes right after the delivery method
+				$icmsDatabaseUpdater->runQuery(
+					"UPDATE `" . $configTable . "` SET conf_order = conf_order + 1 WHERE conf_modid = 0 AND conf_catid = " . ICMS_CONF_MAILER . " AND conf_order > " . $mailmethodOrder,
+					sprintf(_DATABASEUPDATER_MSG_QUERY_SUCCESSFUL, $configTable),
+					sprintf(_DATABASEUPDATER_MSG_QUERY_FAILED, $configTable)
+				);
+				$icmsDatabaseUpdater->insertConfig(ICMS_CONF_MAILER, 'smtpoauth_provider', '_MD_AM_SMTPOAUTH_PROVIDER', 'google', '_MD_AM_SMTPOAUTH_PROVIDERDESC', 'select', 'text', $mailmethodOrder + 1);
+				$providerId = icms::$xoopsDB->getInsertId();
+				$icmsDatabaseUpdater->runQuery(
+					"INSERT INTO `" . $optionTable . "` (confop_id, confop_name, confop_value, conf_id) VALUES"
+						. " (NULL, '_MD_AM_SMTPOAUTH_GOOGLE', 'google', " . (int) $providerId . "),"
+						. " (NULL, '_MD_AM_SMTPOAUTH_MICROSOFT', 'microsoft', " . (int) $providerId . ")",
+					sprintf(_DATABASEUPDATER_MSG_QUERY_SUCCESSFUL, 'smtpoauth_provider'),
+					sprintf(_DATABASEUPDATER_MSG_QUERY_FAILED, 'smtpoauth_provider')
+				);
+
+				$result = icms::$xoopsDB->query("SELECT MAX(conf_order) FROM `" . $configTable . "` WHERE conf_modid = 0 AND conf_catid = " . ICMS_CONF_MAILER);
+				$order = ($result && ($row = icms::$xoopsDB->fetchRow($result))) ? (int) $row[0] : 20;
+				$icmsDatabaseUpdater->insertConfig(ICMS_CONF_MAILER, 'smtpoauth_clientid', '_MD_AM_SMTPOAUTH_CLIENTID', '', '_MD_AM_SMTPOAUTH_CLIENTIDDESC', 'textbox', 'text', ++$order);
+				$icmsDatabaseUpdater->insertConfig(ICMS_CONF_MAILER, 'smtpoauth_secret', '_MD_AM_SMTPOAUTH_SECRET', '', '_MD_AM_SMTPOAUTH_SECRETDESC', 'password', 'text', ++$order);
+				$icmsDatabaseUpdater->insertConfig(ICMS_CONF_MAILER, 'smtpoauth_tenant', '_MD_AM_SMTPOAUTH_TENANT', 'common', '_MD_AM_SMTPOAUTH_TENANTDESC', 'textbox', 'text', ++$order);
+				$icmsDatabaseUpdater->insertConfig(ICMS_CONF_MAILER, 'smtpoauth_refreshtoken', '_MD_AM_SMTPOAUTH_CONNECTION', '', '_MD_AM_SMTPOAUTH_CONNECTIONDESC', 'oauthconnect', 'text', ++$order);
+			}
+			unset($configTable, $optionTable, $mailmethodId, $mailmethodOrder, $exists, $result, $row, $providerId, $order);
+
+			/* Finish up this portion of the db update */
+			if (!$abortUpdate) {
+				$icmsDatabaseUpdater->updateModuleDBVersion($newDbVersion, 'system');
+				echo sprintf(_DATABASEUPDATER_UPDATE_OK, icms_conv_nr2local($newDbVersion)) . '<br />';
+			}
+		}
+	} catch (Throwable $e) {
+		$abortUpdate = true;
+		echo $e->getMessage();
+	}
+
 	/* Repair the HTML filter's allowed elements and attributes */
 	// In 2.0.2 and 2.0.3 icms_core_Object::getVar() read every array value as an
 	// empty array. The installer of those releases starts the system module at

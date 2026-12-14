@@ -447,7 +447,13 @@ function make_data(&$dbm, &$cm, $adminname, $adminlogin_name, $adminpass, $admin
 		$dbm->insert('configoption', " VALUES (" . $ci++ . ", 'PHP mail()','mail', $i)"
 			. ", (" . $ci++ . ", 'sendmail','sendmail', $i)"
 			. ", (" . $ci++ . ", 'SMTP','smtp', $i)"
-			. ", (" . $ci++ . ", 'SMTPAuth','smtpauth', $i)");
+			. ", (" . $ci++ . ", 'SMTPAuth','smtpauth', $i)"
+			. ", (" . $ci++ . ", '_MD_AM_MAILERMETHOD_SMTPOAUTH','smtpoauth', $i)");
+	// ----------
+	$dbm->insert('config', " VALUES (" . ++$i . ",0,$c,'smtpoauth_provider','_MD_AM_SMTPOAUTH_PROVIDER','google','_MD_AM_SMTPOAUTH_PROVIDERDESC','select','text', " . $p++ . ")");
+	// Insert data for Config Options in selection field. (must be placed before //$i++)
+		$dbm->insert('configoption', " VALUES (" . $ci++ . ", '_MD_AM_SMTPOAUTH_GOOGLE','google', $i)"
+			. ", (" . $ci++ . ", '_MD_AM_SMTPOAUTH_MICROSOFT','microsoft', $i)");
 	// ----------
 	$dbm->insert('config', " VALUES (" . ++$i . ",0,$c,'smtphost','_MD_AM_SMTPHOST','a:1:{i:0;s:0:\"\";}', '_MD_AM_SMTPHOSTDESC','textsarea','array', " . $p++ . ")"
 		. ", (" . ++$i . ",0,$c,'smtpuser','_MD_AM_SMTPUSER','','_MD_AM_SMTPUSERDESC','textbox','text', " . $p++ . ")"
@@ -459,7 +465,11 @@ function make_data(&$dbm, &$cm, $adminname, $adminlogin_name, $adminpass, $admin
 			. ", (" . $ci++ . ", 'TLS','tls', $i)");
 	// ----------
 	$dbm->insert('config', " VALUES (" . ++$i . ",0,$c,'smtpauthport','_MD_AM_SMTPAUTHPORT','465','_MD_AM_SMTPAUTHPORTDESC','textbox','int', " . $p++ . ")"
-		. ", (" . ++$i . ",0,$c,'sendmailpath','_MD_AM_SENDMAILPATH','/usr/sbin/sendmail','_MD_AM_SENDMAILPATHDESC','textbox','text', " . $p++ . ")");
+		. ", (" . ++$i . ",0,$c,'sendmailpath','_MD_AM_SENDMAILPATH','/usr/sbin/sendmail','_MD_AM_SENDMAILPATHDESC','textbox','text', " . $p++ . ")"
+		. ", (" . ++$i . ",0,$c,'smtpoauth_clientid','_MD_AM_SMTPOAUTH_CLIENTID','','_MD_AM_SMTPOAUTH_CLIENTIDDESC','textbox','text', " . $p++ . ")"
+		. ", (" . ++$i . ",0,$c,'smtpoauth_secret','_MD_AM_SMTPOAUTH_SECRET','','_MD_AM_SMTPOAUTH_SECRETDESC','password','text', " . $p++ . ")"
+		. ", (" . ++$i . ",0,$c,'smtpoauth_tenant','_MD_AM_SMTPOAUTH_TENANT','common','_MD_AM_SMTPOAUTH_TENANTDESC','textbox','text', " . $p++ . ")"
+		. ", (" . ++$i . ",0,$c,'smtpoauth_refreshtoken','_MD_AM_SMTPOAUTH_CONNECTION','','_MD_AM_SMTPOAUTH_CONNECTIONDESC','oauthconnect','text', " . $p++ . ")");
 
 	// Data for Config Category 7 (Authentication Settings)
 	$c=7; // sets config category id

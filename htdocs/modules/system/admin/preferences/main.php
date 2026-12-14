@@ -393,22 +393,67 @@ switch ($op) {
 					}
 					break;
 
+				case 'oauthconnect' :
+					// Status and consent buttons of the OAuth mailer. The token itself is never
+					// rendered and is not part of the form: only the consent callback writes it.
+					$connected = (string) $config[$i]->getConfValueForOutput() !== '';
+					$ele = new icms_form_elements_Tray($title, '<br />');
+					$ele->addElement(new icms_form_elements_Label('',
+						'<span data-mailer-field="' . $config[$i]->getVar('conf_name') . '"><strong>'
+						. ($connected ? _MD_AM_SMTPOAUTH_CONNECTED : _MD_AM_SMTPOAUTH_NOTCONNECTED)
+						. '</strong></span>'));
+					$redirectUri = new icms_form_elements_Text(_MD_AM_SMTPOAUTH_REDIRECTURI, 'smtpoauth_redirecturi', 80, 255,
+						icms_core_DataFilter::htmlSpecialChars(\Icms\Messaging\OAuth\Provider\Factory::redirectUri()));
+					$redirectUri->setExtra('readonly="readonly" onfocus="this.select();"');
+					$ele->addElement($redirectUri);
+					$buttons = new icms_form_elements_Tray('', '&nbsp;');
+					$buttons->addElement(new icms_form_elements_Button('', 'oauth_connect',
+						$connected ? _MD_AM_SMTPOAUTH_RECONNECT : _MD_AM_SMTPOAUTH_CONNECT, 'submit'));
+					if ($connected) {
+						$buttons->addElement(new icms_form_elements_Button('', 'oauth_disconnect', _MD_AM_SMTPOAUTH_DISCONNECT, 'submit'));
+					}
+					$ele->addElement($buttons);
+					unset($connected, $redirectUri, $buttons);
+					break;
+
 				case 'textbox' :
 				default :
 					$ele = new icms_form_elements_Text($title, $config[$i]->getVar('conf_name'), 50, 255, icms_core_DataFilter::htmlSpecialChars($config[$i]->getConfValueForOutput()));
 					break;
 			}
-			$hidden = new icms_form_elements_Hidden('conf_ids[]', $config[$i]->getVar('conf_id'));
 			$form->addElement($ele);
-			$form->addElement($hidden);
-			unset($ele, $hidden);
+			if ($config[$i]->getVar('conf_formtype') !== 'oauthconnect') {
+				$form->addElement(new icms_form_elements_Hidden('conf_ids[]', $config[$i]->getVar('conf_id')));
+			}
+			unset($ele);
 		}
 		$form->addElement(new icms_form_elements_Hidden('op', 'save'));
 		$form->addElement(new icms_form_elements_Button('', 'button', _GO, 'submit'));
 		icms_cp_header();
 		echo '<div class="CPbigTitle" style="background-image: url(' . ICMS_MODULES_URL . '/system/admin/preferences/images/preferences_big.png)"><a href="admin.php?fct=preferences">' . _MD_AM_PREFMAIN . '</a>&nbsp;<span style="font-weight:bold;">&raquo;&raquo;</span>&nbsp;' . constant($confcat->getVar('confcat_name')) . '<br /><br /></div><br />';
 		$form->display();
+		if ($confcat_id == ICMS_CONF_MAILER) {
+			// Show only the preferences that apply to the selected delivery method.
+			echo '<script src="' . ICMS_MODULES_URL . '/system/admin/preferences/js/mailer.js" data-fields="'
+				. htmlspecialchars(json_encode(\Icms\Messaging\OAuth\Provider\Factory::fieldMap()), ENT_QUOTES, 'UTF-8')
+				. '"></script>';
+		}
 		icms_cp_footer();
+		break;
+
+	case 'oauthcallback':
+		// Return from the consent screen of Google or Microsoft (see the oauth_connect button).
+		$mailerPrefs = icms::handler('icms_config')->getConfigsByCat(ICMS_CONF_MAILER);
+		$back = 'admin.php?fct=preferences&op=show&confcat_id=' . ICMS_CONF_MAILER;
+		try {
+			$refreshToken = \Icms\Messaging\OAuth\Consent\Flow::fromConfig($mailerPrefs)->complete($_GET);
+			if (!\Icms\Messaging\OAuth\Token\Store::save($refreshToken)) {
+				throw new RuntimeException(_MD_AM_SMTPOAUTH_SAVE_FAILED);
+			}
+		} catch (Throwable $e) {
+			redirect_header($back, 6, sprintf(_MD_AM_SMTPOAUTH_CONNECT_FAILED, $e->getMessage()));
+		}
+		redirect_header($back, 3, _MD_AM_SMTPOAUTH_CONNECT_OK);
 		break;
 
 	case 'showmod':
@@ -569,6 +614,10 @@ switch ($op) {
 			$config_handler = icms::handler('icms_config');
 			for ($i = 0; $i < $count; $i++) {
 				$config = & $config_handler->getConfig($conf_ids[$i]);
+				if (!is_object($config) || $config->getVar('conf_formtype') === 'oauthconnect') {
+					// written by the OAuth consent callback only
+					continue;
+				}
 				$new_value = & ${$config->getVar('conf_name')};
 				$old_value = $config->getVar('conf_value');
 				icms::$preload->triggerEvent('savingSystemAdminPreferencesItem', array((int) $config->getVar('conf_catid'), $config->getVar('conf_name'), $config->getVar('conf_value')));
@@ -697,6 +746,30 @@ switch ($op) {
 			register_shutdown_function('xoops_module_write_admin_menu', impresscms_get_adminmenu());
 		} else {
 			$redirect = ICMS_URL . '/admin.php';
+		}
+
+		// Buttons of the OAuth mailer connection: the preferences above are saved first,
+		// so a client ID and secret that were just entered are used.
+		if (isset($_POST['oauth_connect']) || isset($_POST['oauth_disconnect'])) {
+			$back = 'admin.php?fct=preferences&op=show&confcat_id=' . ICMS_CONF_MAILER;
+			if (isset($_POST['oauth_disconnect'])) {
+				\Icms\Messaging\OAuth\Token\Store::save('');
+				redirect_header($back, 3, _MD_AM_SMTPOAUTH_DISCONNECT_OK);
+			}
+			$mailerPrefs = icms::handler('icms_config')->getConfigsByCat(ICMS_CONF_MAILER);
+			if (trim((string) $mailerPrefs['smtpuser']) === ''
+				|| trim((string) $mailerPrefs['smtpoauth_clientid']) === ''
+				|| trim((string) $mailerPrefs['smtpoauth_secret']) === ''
+			) {
+				redirect_header($back, 5, _MD_AM_SMTPOAUTH_NEEDS_CLIENT);
+			}
+			try {
+				$consentUrl = \Icms\Messaging\OAuth\Consent\Flow::fromConfig($mailerPrefs)->start();
+			} catch (Throwable $e) {
+				redirect_header($back, 6, sprintf(_MD_AM_SMTPOAUTH_CONNECT_FAILED, htmlspecialchars($e->getMessage(), ENT_QUOTES, _CHARSET)));
+			}
+			header('Location: ' . $consentUrl);
+			exit();
 		}
 
 		if (isset($redirect) && $redirect != '') {
