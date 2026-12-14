@@ -250,7 +250,7 @@ define( "_TRUST_PATH_HELP", "警告: 系统不能找到真实路径.<br />“真
 define( "_PROTECTOR_NOT_FOUND", "警告: 系统未能确定Protector是否安装或激活。<br />强烈建议安装并激活Protector以提高网站的安全性。<br />感谢GIJOE为我们提供了这么棒的模块。 /><a target='_blank' href='http://wiki.impresscms.org/index.php?title=Protector'>点击这里获得更多关于Protector的信息。</a><br /><a target='_blank' href='http://xoops.peak.ne.jp/modules/mydownloads/singlefile.php?lid=105&cid=1'>点击这里下载最新版的Protector</a>" );
 
 define('_MODABOUT_ABOUT', '关于');
-// if you have troubles with this font on your language or it is not working, download tcpdf from: http://www.tecnick.com/public/code/cp_dpage.php?aiocp_dp=tcpdf and add the required font in libraries/tcpdf/fonts then write down the font name here. system will then load this font for your language.
+// if you have troubles with this font on your language or it is not working, convert a font with tools/tcpdf_addfont.php of TCPDF (tecnickcom/tcpdf), put it in libraries/tcpdf/fonts (see README.md there) and write down the font name here. system will then load this font for your language.
 define('_PDF_LOCAL_FONT', '');
 define('_CALENDAR_TYPE',''); // this value is for the local calendar used in this system, if you're not sure about this leave this value as it is!
 define('_CALENDAR','日历');
