@@ -103,8 +103,9 @@ function b_system_login_show() {
 		$block = array();
 		$block['lang_username'] = _USERNAME;
 		$block['unamevalue'] = "";
-		if (isset($_COOKIE[$icmsConfig['usercookie']])) {
-			$block['unamevalue'] = $_COOKIE[$icmsConfig['usercookie']];
+		if (isset($_COOKIE[$icmsConfig['usercookie']]) && is_string($_COOKIE[$icmsConfig['usercookie']])) {
+			// The cookie is attacker-controlled and printed unescaped into a value="" attribute by the template
+			$block['unamevalue'] = htmlspecialchars($_COOKIE[$icmsConfig['usercookie']], ENT_QUOTES, 'UTF-8');
 		}
 		$block['lang_password'] = _PASSWORD;
 		$block['lang_login'] = _LOGIN;
