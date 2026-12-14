@@ -29,6 +29,15 @@ if (isset($_GET['mid'])) {
 	exit();
 }
 
+/*
+ * Updating the site with an uploaded patch package
+ */
+if (isset($_REQUEST['op']) && strpos((string) $_REQUEST['op'], 'patch') === 0) {
+	include ICMS_MODULES_PATH . '/system/admin/version/patch.php';
+	exit();
+}
+include_once ICMS_MODULES_PATH . '/system/admin/version/patch_functions.php';
+
 
 /**
  * Now here is the version checker :-)
@@ -42,6 +51,10 @@ $icmsVersionChecker->check();
 	$icmsAdminTpl->assign('installed', $icmsVersionChecker->installed);
 	$icmsAdminTpl->assign('update_available', $icmsVersionChecker->hasUpdate());
 	$icmsAdminTpl->assign('latest_installed', $icmsVersionChecker->hasLatest());
+
+	if (icms_patch_is_webmaster()) {
+		$icmsAdminTpl->assign('patch_url', icms_patch_url());
+	}
 
 	$checkerErrors = $icmsVersionChecker->getErrors(TRUE);
 	if ($checkerErrors) {

@@ -1,0 +1,22 @@
+<?php
+/**
+ * ImpressCMS patch recovery script for run {{RUN_ID}}.
+ *
+ * Generated when the patch run started and removed when the run is finished,
+ * discarded, rolled back or expired. It does not load the CMS: it only reads
+ * the paths and database settings from mainfile.php and uses the copy of the
+ * patch code stored with the run in the trust path.
+ */
+
+$xoopsOption['nocommon'] = true;
+require __DIR__ . '/mainfile.php';
+
+$icmsPatchRunDir = rtrim(ICMS_TRUST_PATH, '/\\') . '/var/patch/{{RUN_ID}}';
+if (!is_file($icmsPatchRunDir . '/lib/autoload.php')) {
+    @unlink(__FILE__);
+    http_response_code(404);
+    exit;
+}
+
+require $icmsPatchRunDir . '/lib/autoload.php';
+\Icms\Patch\RecoveryPage::run($icmsPatchRunDir, __DIR__, __FILE__, ICMS_URL);

@@ -39,6 +39,13 @@
         <{/if}>
     </div>
 <{/if}>
+<{if $patch_url}>
+<div class="odd" style="padding: 2px; margin-bottom: 5px;">
+	<h2><{$smarty.const._AM_PATCH_TITLE}></h2>
+	<p><{$smarty.const._AM_PATCH_INTRO}></p>
+	<a href="<{$patch_url}>"><{$smarty.const._AM_PATCH_LINK}></a>
+</div>
+<{/if}>
 <a href="#" onclick ="jQuery('div#system_info').slideToggle();" name='show_info'  id='show_info' value=''><{$smarty.const._AM_VERSION_SYSTEM_INFO}></a>
 <div class="system_info" name="system_info" id="system_info" style="padding: 2px; margin-bottom: 5px; display: none;">
     <table>

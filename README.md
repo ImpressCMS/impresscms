@@ -92,14 +92,22 @@ php bin/build-package [--from=<git ref>] [--to=<git ref>] [--output=<zip>]
 ```
 
 - `--to` is the revision to package (`--ref` is an alias). It defaults to `HEAD`, the commit your working directory is currently on.
-- `--from` is an optional base revision. When given, the zip only contains the files added or modified between `--from` and `--to`, for example `php bin/build-package --from=v2.0.2 --to=v2.0.4`. Files deleted in that range are not packaged but listed in `DELETED-FILES.txt` in the root of the zip and printed by the script.
+- `--from` is an optional base revision. When given, the zip only contains the files added or modified between `--from` and `--to`, for example `php bin/build-package --from=v2.0.2 --to=v2.0.4`. Files deleted in that range are not packaged but listed in `DELETED-FILES.txt` in the root of the zip and printed by the script. Such a zip is a *patch package*: it also holds `PATCH-MANIFEST.json`, never contains `mainfile.php` or `install/`, and the script refuses the range when `htdocs/composer.json` or `htdocs/composer.lock` changed. Sites on ImpressCMS 2.1 and later can apply a patch package from *System Admin > Version*; see [docs/patch-updates.md](docs/patch-updates.md).
 - `--output` is the zip file to write. It defaults to `var/dist/<version>-<commit>.zip`, for example `var/dist/impresscms-2.0.4-beta-ec86ae111.zip`, or `var/dist/<version>-<from>-to-<commit>.zip` with `--from`. The version comes from `htdocs/include/version.php`.
 
 The script selects a **revision**, not a branch. The ref is resolved to a commit with `git rev-parse`, so a branch name, a tag or a commit hash all work (for example `--to=2.0.x` or `--to=v2.0.4_beta`). Only what is committed in that revision ends up in the package: uncommitted changes and files ignored by Git are never included. The short commit hash is part of the file name, so you can always see which commit a package was built from.
 
 Without `--to` the script packages whatever branch is checked out. For a release, pass a tag or an explicit branch so the result does not depend on the current checkout.
 
-The PHP `zip` extension is required.
+To build all patches of a release at once, `bin/build-patches` reads the git tags and builds one patch from every earlier tag in the same MAJOR.MINOR series:
+
+```bash
+php bin/build-patches [--to=<tag>] [--include-prereleases] [--output-dir=<dir>]
+```
+
+Without `--to` the target is the highest final release tag; pre-release tags are used as the starting version only with `--include-prereleases`, or when the target is a pre-release itself. The patches are written to `var/dist/patches/<tag>/`. See [docs/patch-updates.md](docs/patch-updates.md#all-patches-of-a-release-from-the-git-tags).
+
+The PHP `zip` extension is required, and both scripts run on PHP 7.4 or later.
 
 ## License
 <a href="https://app.fossa.io/projects/git%2Bgithub.com%2FImpressCMS%2Fimpresscms?ref=badge_large"><img src="https://app.fossa.io/api/projects/git%2Bgithub.com%2FImpressCMS%2Fimpresscms.svg?type=large" alt="FOSSA Status" align="right" /></a>

@@ -1,0 +1,230 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Build the patch packages of a release from the git tags.
+ *
+ * A site only accepts a patch that starts from the build it has installed, so a
+ * release needs one patch per earlier version that sites may run. For a target
+ * tag, this script builds one patch from every earlier tag in the same
+ * MAJOR.MINOR series by running bin/build-package --from=<tag> --to=<target>.
+ *
+ * Version tags are named [v]MAJOR.MINOR.PATCH, optionally followed by a
+ * pre-release suffix alpha, beta or rc (separated by -, _ or ., optionally
+ * numbered), for example v2.0.5, v2.0.5_alpha or v2.1.0_beta_2. Other tags are
+ * ignored. Tags of another series are never used: a new MAJOR.MINOR needs the
+ * full package.
+ *
+ * Usage: bin/build-patches [--to=<tag>] [--include-prereleases] [--output-dir=<dir>]
+ *   --to                    target tag (default: the highest final release tag);
+ *                           a pre-release tag is allowed
+ *   --include-prereleases   also build patches from the pre-release tags of the
+ *                           series (always done when the target is a pre-release)
+ *   --output-dir            where to write the patches
+ *                           (default var/dist/patches/<target tag>/)
+ */
+
+declare(strict_types=1);
+
+$root = str_replace('\\', '/', dirname(__DIR__));
+$targetName = null;
+$includePrereleases = false;
+$outputDir = null;
+
+foreach (array_slice($argv, 1) as $arg) {
+    if (strpos($arg, '--to=') === 0) {
+        $targetName = substr($arg, 5);
+    } elseif ($arg === '--include-prereleases') {
+        $includePrereleases = true;
+    } elseif (strpos($arg, '--output-dir=') === 0) {
+        $outputDir = rtrim(str_replace('\\', '/', substr($arg, 13)), '/');
+    } else {
+        fwrite(STDERR, "Unknown argument {$arg}\n");
+        exit(2);
+    }
+}
+
+$git = static function (string $command) use ($root): string {
+    $lines = [];
+    exec('git -C ' . escapeshellarg($root) . ' ' . $command, $lines, $status);
+    if ($status !== 0) {
+        fwrite(STDERR, "git {$command} failed.\n");
+        exit(1);
+    }
+
+    return trim(implode("\n", $lines));
+};
+
+/**
+ * Parse a version tag; null when the tag is not one.
+ *
+ * @return array{name: string, version: string, series: string, prerelease: bool}|null
+ */
+$parseTag = static function (string $name): ?array {
+    if (!preg_match('/^v?(\d+)\.(\d+)\.(\d+)(?:[-_.]?(alpha|beta|rc)(?:[-_.]?(\d+))?)?$/i', $name, $m)) {
+        return null;
+    }
+
+    $version = "{$m[1]}.{$m[2]}.{$m[3]}";
+    $suffix = strtolower($m[4] ?? '');
+    if ($suffix !== '') {
+        // version_compare orders alpha < beta < rc < the final release
+        $version .= ".{$suffix}" . (($m[5] ?? '') !== '' ? ".{$m[5]}" : '');
+    }
+
+    return [
+        'name' => $name,
+        'version' => $version,
+        'series' => "{$m[1]}.{$m[2]}",
+        'prerelease' => $suffix !== '',
+    ];
+};
+
+$tags = [];
+foreach (explode("\n", $git('tag --list')) as $name) {
+    $tag = $parseTag(trim($name));
+    if ($tag !== null) {
+        $tags[] = $tag;
+    }
+}
+
+usort($tags, static function (array $a, array $b): int {
+    return version_compare($a['version'], $b['version']) ?: strcmp($a['name'], $b['name']);
+});
+
+if ($targetName === null) {
+    foreach ($tags as $tag) {
+        if (!$tag['prerelease']) {
+            $target = $tag;
+        }
+    }
+    if (!isset($target)) {
+        fwrite(STDERR, "No final release tag found; pass the target with --to=<tag>.\n");
+        exit(1);
+    }
+} else {
+    foreach ($tags as $tag) {
+        if ($tag['name'] === $targetName) {
+            $target = $tag;
+        }
+    }
+    if (!isset($target)) {
+        fwrite(STDERR, "{$targetName} is not a version tag ([v]MAJOR.MINOR.PATCH with an optional alpha, beta or rc suffix); no patch written.\n");
+        exit(1);
+    }
+}
+
+$targetCommit = $git('rev-parse --short ' . escapeshellarg($target['name'] . '^{commit}'));
+$withPrereleases = $includePrereleases || $target['prerelease'];
+
+$sources = [];
+$leftOut = 0;
+foreach ($tags as $tag) {
+    if ($tag['series'] !== $target['series'] || version_compare($tag['version'], $target['version']) >= 0) {
+        continue;
+    }
+    if ($tag['prerelease'] && !$withPrereleases) {
+        $leftOut++;
+        continue;
+    }
+    $sources[] = $tag;
+}
+
+printf("Target: %s (%s, series %s)\n", $target['name'], $targetCommit, $target['series']);
+
+if ($sources === []) {
+    printf(
+        "No earlier tag in the %s series before %s: no patch built.\n"
+        . "Sites on another series need the full package to reach %s.\n",
+        $target['series'],
+        $target['name'],
+        $target['name']
+    );
+    if ($leftOut > 0) {
+        printf("%d pre-release tag(s) of the series were left out; use --include-prereleases to build patches from them.\n", $leftOut);
+    }
+    exit(0);
+}
+
+$outputDir = $outputDir ?? "{$root}/var/dist/patches/{$target['name']}";
+if (!is_dir($outputDir) && !mkdir($outputDir, 0777, true)) {
+    fwrite(STDERR, "Could not create {$outputDir}\n");
+    exit(1);
+}
+
+// Paths (relative to htdocs) that bin/build-package never puts in a patch; keep in sync with it.
+$notInPatch = static function (string $path): bool {
+    return $path === 'mainfile.php' || $path === 'install' || strpos($path, 'install/') === 0
+        || $path === 'tests' || strpos($path, 'tests/') === 0;
+};
+
+$built = [];
+$skipped = [];
+$failed = [];
+$seen = [];
+
+foreach ($sources as $source) {
+    $range = "{$source['name']} -> {$target['name']}";
+    $commit = $git('rev-parse --short ' . escapeshellarg($source['name'] . '^{commit}'));
+
+    if ($commit === $targetCommit) {
+        $skipped[] = "{$range}: same commit as the target";
+        continue;
+    }
+    if (isset($seen[$commit])) {
+        $skipped[] = "{$range}: same commit as {$seen[$commit]}, whose patch fits the same sites";
+        continue;
+    }
+    $seen[$commit] = $source['name'];
+
+    $composer = $git('diff --name-only ' . escapeshellarg($commit) . ' ' . escapeshellarg($targetCommit) . ' -- htdocs/composer.json htdocs/composer.lock');
+    if ($composer !== '') {
+        $skipped[] = "{$range}: composer.json or composer.lock changed; dependency changes need the full package";
+        continue;
+    }
+
+    $changes = $git('-c core.quotepath=false diff --name-only --no-renames ' . escapeshellarg($commit) . ' ' . escapeshellarg($targetCommit) . ' -- htdocs');
+    $patchable = array_filter(
+        $changes === '' ? [] : explode("\n", $changes),
+        static function (string $path) use ($notInPatch): bool {
+            return !$notInPatch(substr($path, strlen('htdocs/')));
+        }
+    );
+    if ($patchable === []) {
+        $skipped[] = "{$range}: no files changed outside install/, mainfile.php and tests/";
+        continue;
+    }
+
+    $output = "{$outputDir}/impresscms-{$source['name']}-to-{$target['name']}.zip";
+    $lines = [];
+    exec(
+        escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg("{$root}/bin/build-package")
+        . ' --from=' . escapeshellarg($source['name'])
+        . ' --to=' . escapeshellarg($target['name'])
+        . ' --output=' . escapeshellarg($output) . ' 2>&1',
+        $lines,
+        $status
+    );
+
+    if ($status !== 0) {
+        $failed[] = "{$range}:\n      " . implode("\n      ", $lines);
+        continue;
+    }
+    $built[] = "{$range}: " . (strpos($output, "{$root}/") === 0 ? substr($output, strlen($root) + 1) : $output);
+}
+
+if ($built !== []) {
+    printf("Built %d patch(es):\n  %s\n", count($built), implode("\n  ", $built));
+}
+if ($skipped !== []) {
+    printf("Skipped %d:\n  %s\n", count($skipped), implode("\n  ", $skipped));
+}
+if ($leftOut > 0) {
+    printf("%d pre-release tag(s) of the series were left out; use --include-prereleases to build patches from them.\n", $leftOut);
+}
+if ($failed !== []) {
+    fprintf(STDERR, "Failed %d:\n  %s\n", count($failed), implode("\n  ", $failed));
+    exit(1);
+}
+if ($built === []) {
+    printf("No patch built. Sites on the versions above need the full package to reach %s.\n", $target['name']);
+}
