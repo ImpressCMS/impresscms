@@ -69,6 +69,8 @@ function xoops_module_list() {
 	$icmsAdminTpl->assign('lang_install', _MD_AM_INSTALL);
 	$icmsAdminTpl->assign('lang_installed', _MD_AM_INSTALLED);
 	$icmsAdminTpl->assign('lang_noninstall', _MD_AM_NONINSTALL);
+	$icmsAdminTpl->assign('modules', array());
+	$icmsAdminTpl->assign('avmodules', array());
 
 	$module_handler = icms::handler('icms_module');
 	$installed_mods = $module_handler->getObjects();

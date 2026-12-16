@@ -263,11 +263,11 @@ class icms_image_Handler extends icms_core_ObjectHandler {
 		if (isset($criteria) && is_subclass_of($criteria, 'icms_db_criteria_Element')) {
 			$sql .= ' '.$criteria->renderWhere();
 		}
-		if (!$result = &$this->db->query($sql)) {
+		if (!$result = $this->db->query($sql)) {
 			return 0;
 		}
-		list($count) = $this->db->fetchRow($result);
-		return $count;
+		$row = $this->db->fetchRow($result);
+		return $row[0] ?? 0;
 	}
 	
 	/**
@@ -293,7 +293,7 @@ class icms_image_Handler extends icms_core_ObjectHandler {
 		if ($image_display) {
 			$criteria->add(new icms_db_criteria_Item('image_display', (int) ($image_display)));
 		}
-		$images = & $this->getObjects($criteria, false, true, false, true);
+		$images = $this->getObjects($criteria, false, true, false, true);
 		$ret = array();
 		foreach (array_keys($images) as $i) {
 			$ret[$images[$i]->getVar('image_name')] = $images[$i]->getVar('image_nicename');

@@ -51,7 +51,7 @@
  * @author Kazumi Ono <onokazu@xoops.org>
  * @copyright copyright (c) 2000-2003 XOOPS.org
  */
-class icms_core_Session {
+class icms_core_Session implements SessionHandlerInterface, SessionIdInterface {
 
 	/**
 	 * Initialize the session service
@@ -61,8 +61,7 @@ class icms_core_Session {
 	static public function service() {
 		global $icmsConfig;
 		$instance = new icms_core_Session(icms::$xoopsDB);
-		session_set_save_handler(array($instance, 'open'), array($instance, 'close'), array($instance, 'read'),
-			array($instance, 'write'), array($instance, 'destroy'), array($instance, 'gc'));
+		session_set_save_handler($instance, true);
 		$sslpost_name = isset($_POST[$icmsConfig['sslpost_name']]) ? $_POST[$icmsConfig['sslpost_name']] : "";
 		$instance->sessionStart($sslpost_name);
 
@@ -155,7 +154,7 @@ class icms_core_Session {
 	 * @param string $session_name
 	 * @return bool
 	 */
-	public function open($save_path, $session_name) {
+	public function open($save_path, $session_name): bool {
 		return true;
 	}
 
@@ -164,9 +163,17 @@ class icms_core_Session {
 	 *
 	 * @return bool
 	 */
-	public function close() {
+	public function close(): bool {
 		self::gc_force();
 		return true;
+	}
+
+	public function create_sid(): string {
+		return session_create_id();
+	}
+
+	public function validateId($sess_id): bool {
+		return $this->findSession($sess_id) !== false;
 	}
 
 	/**
@@ -175,7 +182,7 @@ class icms_core_Session {
 	 * @param string &sess_id ID of the session
 	 * @return string Session data
 	 */
-	public function read($sess_id) {
+	public function read($sess_id): string {
 		return self::readSession($sess_id);
 	}
 
@@ -186,7 +193,7 @@ class icms_core_Session {
 	 * @param string $sess_data
 	 * @return bool
 	 */
-	public function write($sess_id, $sess_data) {
+	public function write($sess_id, $sess_data): bool {
 		return (bool) self::writeSession($sess_id, $sess_data);
 	}
 
@@ -196,7 +203,7 @@ class icms_core_Session {
 	 * @param string $sess_id
 	 * @return bool
 	 */
-	public function destroy($sess_id) {
+	public function destroy($sess_id): bool {
 		return (bool) self::destroySession($sess_id);
 	}
 
@@ -204,10 +211,19 @@ class icms_core_Session {
 	 * Garbage Collector
 	 *
 	 * @param int $expire Time in seconds until a session expires
-	 * @return bool
+	 * @return int|false
 	 */
+	#[\ReturnTypeWillChange]
 	public function gc($expire) {
-		return (bool) self::gcSession($expire);
+		if (empty($expire)) {
+			return 0;
+		}
+		$mintime = time() - (int) $expire;
+		$sql = sprintf("DELETE FROM %s WHERE sess_updated < '%u'", icms::$xoopsDB->prefix('session'), $mintime);
+		if (!icms::$xoopsDB->queryF($sql)) {
+			return false;
+		}
+		return (int) icms::$xoopsDB->getAffectedRows();
 	}
 
 	/**
@@ -425,33 +441,37 @@ class icms_core_Session {
 	 * @return string Session data
 	 */
 	private function readSession($sess_id) {
-		$sql = sprintf('SELECT sess_data, sess_ip FROM %s WHERE sess_id = %s', icms::$xoopsDB->prefix('session'), icms::$xoopsDB->quoteString($sess_id));
-		if (false != $result = icms::$xoopsDB->query($sql)) {
-			if (list($sess_data, $sess_ip) = icms::$xoopsDB->fetchRow($result)) {
-				if ($this->ipv6securityLevel > 1 && icms_core_DataFilter::checkVar($sess_ip, 'ip', 'ipv6')) {
-					/**
-					 * also cover IPv6 localhost string
-					 */
-					if ($_SERVER['REMOTE_ADDR'] == "::1") {
-						$pos = 3;
-					} else {
-						$pos = strpos($sess_ip, ":", $this->ipv6securityLevel - 1);
-					}
-
-					if (strncmp($sess_ip, $_SERVER['REMOTE_ADDR'], $pos)) {
-						$sess_data = '';
-					}
-				} elseif ($this->securityLevel > 1 && icms_core_DataFilter::checkVar($sess_ip, 'ip', 'ipv4')) {
-					$pos = strpos($sess_ip, ".", $this->securityLevel - 1);
-
-					if (strncmp($sess_ip, $_SERVER['REMOTE_ADDR'], $pos)) {
-						$sess_data = '';
-					}
+		if (($row = $this->findSession($sess_id)) !== false) {
+			list($sess_data, $sess_ip) = $row;
+			if ($this->ipv6securityLevel > 1 && icms_core_DataFilter::checkVar($sess_ip, 'ip', 'ipv6')) {
+				/**
+				 * also cover IPv6 localhost string
+				 */
+				if ($_SERVER['REMOTE_ADDR'] == "::1") {
+					$pos = 3;
+				} else {
+					$pos = strpos($sess_ip, ":", $this->ipv6securityLevel - 1);
 				}
-				return $sess_data;
+
+				if (strncmp($sess_ip, $_SERVER['REMOTE_ADDR'], $pos)) {
+					$sess_data = '';
+				}
+			} elseif ($this->securityLevel > 1 && icms_core_DataFilter::checkVar($sess_ip, 'ip', 'ipv4')) {
+				$pos = strpos($sess_ip, ".", $this->securityLevel - 1);
+
+				if (strncmp($sess_ip, $_SERVER['REMOTE_ADDR'], $pos)) {
+					$sess_data = '';
+				}
 			}
+			return $sess_data;
 		}
 		return '';
+	}
+
+	private function findSession($sess_id) {
+		$sql = sprintf('SELECT sess_data, sess_ip FROM %s WHERE sess_id = %s', icms::$xoopsDB->prefix('session'), icms::$xoopsDB->quoteString($sess_id));
+		$result = icms::$xoopsDB->query($sql);
+		return $result ? icms::$xoopsDB->fetchRow($result) : false;
 	}
 
 	/**
@@ -489,18 +509,4 @@ class icms_core_Session {
 		return true;
 	}
 
-	/**
-	 * Garbage Collector
-	 *
-	 * @param int $expire Time in seconds until a session expires
-	 * @return bool
-	 */
-	private function gcSession($expire) {
-		if (empty($expire)) {
-			return true;
-		}
-		$mintime = time() - (int) $expire;
-		$sql = sprintf("DELETE FROM %s WHERE sess_updated < '%u'", icms::$xoopsDB->prefix('session'), $mintime);
-		return icms::$xoopsDB->queryF($sql);
-	}
 }

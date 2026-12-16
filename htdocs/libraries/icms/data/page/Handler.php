@@ -30,7 +30,7 @@ class icms_data_page_Handler extends icms_ipf_Handler {
 
 	public function getList($criteria = null, $limit = 0, $start = 0, $debug = false) {
 		$rtn = array();
-		$pages =& $this->getObjects($criteria, true);
+		$pages = $this->getObjects($criteria, true);
 		foreach ($pages as $page) {
 			$rtn[$page->getVar('page_moduleid') . '-' . $page->getVar('page_id')] = $page->getVar('page_title');
 		}
@@ -44,13 +44,13 @@ class icms_data_page_Handler extends icms_ipf_Handler {
 		$module_handler = icms::handler('icms_module');
 		$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item('hasmain', 1));
 		$criteria->add(new icms_db_criteria_Item('isactive', 1));
-		$module_list =& $module_handler->getObjects($criteria);
+		$module_list = $module_handler->getObjects($criteria);
 		$mods = '';
 		foreach ($module_list as $module) {
 			$mods .= '<optgroup label="' . $module->getVar('name') . '">';
 			$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item('page_moduleid', $module->getVar('mid')));
 			$criteria->add(new icms_db_criteria_Item('page_status', 1));
-			$pages =& $this->getObjects($criteria);
+			$pages = $this->getObjects($criteria);
 			$sel = '';
 			if (in_array($module->getVar('mid') . '-0', $value)) {
 				$sel = ' selected=selected';
@@ -72,7 +72,7 @@ class icms_data_page_Handler extends icms_ipf_Handler {
 		$module = $module_handler->get(1);
 		$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item('page_moduleid', 1));
 		$criteria->add(new icms_db_criteria_Item('page_status', 1));
-		$pages =& $this->getObjects($criteria);
+		$pages = $this->getObjects($criteria);
 		$cont = '';
 		if (count($pages) > 0) {
 			$cont = '<optgroup label="' . $module->getVar('name') . '">';

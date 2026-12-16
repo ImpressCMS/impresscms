@@ -223,11 +223,11 @@ class icms_image_category_Handler extends icms_core_ObjectHandler {
 			$where = $criteria->render();
 			$sql .= ($where != '') ? ' AND ' . $where : '';
 		}
-		if (!$result = &$this->db->query($sql)) {
+		if (!$result = $this->db->query($sql)) {
 			return 0;
 		}
-		list($count) = $this->db->fetchRow($result);
-		return $count;
+		$row = $this->db->fetchRow($result);
+		return $row[0] ?? 0;
 	}
 
 	/**
@@ -254,7 +254,7 @@ class icms_image_category_Handler extends icms_core_ObjectHandler {
 		if (isset($storetype)) {
 			$criteria->add(new icms_db_criteria_Item('imgcat_storetype', $storetype));
 		}
-		$categories = &$this->getObjects($criteria, true);
+		$categories = $this->getObjects($criteria, true);
 		$ret = array();
 		foreach (array_keys($categories) as $i) {
 			$ret[$i] = $categories[$i]->getVar('imgcat_name');
@@ -294,7 +294,7 @@ class icms_image_category_Handler extends icms_core_ObjectHandler {
 		}
 		if ($imgcat_id === NULL ) $imgcat_id = 0;
 		$criteria->add(new icms_db_criteria_Item('imgcat_pid', $imgcat_id));
-		$categories = &$this->getObjects($criteria, true);
+		$categories = $this->getObjects($criteria, true);
 		$ret = array();
 		foreach ( array_keys($categories) as $i) {
 			$ret[$i] = $categories[$i]->getVar('imgcat_name');
