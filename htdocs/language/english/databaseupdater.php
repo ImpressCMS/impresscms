@@ -53,3 +53,6 @@ define("_DATABASEUPDATER_MSG_QUERY_FAILED", "Query failed: %s");
 // Added in 2.0.4
 define("_DATABASEUPDATER_MSG_RENAME_TABLE", 'Successfully renamed table %1$s to %2$s');
 define("_DATABASEUPDATER_MSG_RENAME_TABLE_ERR", "Error renaming table %s");
+// Added in ImpressCMS 2.0.7
+define('_DATABASEUPDATER_MSG_FOLDER_CREATED', 'Folder %s created');
+define('_DATABASEUPDATER_MSG_FOLDER_FAILED', 'Folder %s could not be created, please create it manually');

@@ -47,3 +47,6 @@ define("_DATABASEUPDATER_MSG_RENAME_TABLE_ERR", "Errore durante la ridenominazio
 
 define("_DATABASEUPDATER_MSG_QUERY_FAILED", "Query non riuscita: %s");
 define("_DATABASEUPDATER_MSG_QUERY_SUCCESSFUL", "Query riuscita: %s");
+// Added in ImpressCMS 2.0.7
+define('_DATABASEUPDATER_MSG_FOLDER_CREATED', 'Cartella %s creata');
+define('_DATABASEUPDATER_MSG_FOLDER_FAILED', 'Non &egrave; stato possibile creare la cartella %s, creala manualmente');

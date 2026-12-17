@@ -345,6 +345,16 @@ function xoops_module_update_system(&$module, $oldversion = null, $dbVersion = n
 		unset($purifierDefaults, $configTable, $confName, $defaults, $result, $row, $current, $repaired);
 	}
 
+	/* Upgrade to version 2.0.7 - folder for the core upgrade packages */
+	// This has no dbversion of its own: 51 is taken by the move of the vendor folder
+	// in 2.1.0, which a site with dbversion 51 would skip. Runs on every update.
+	if (!$abortUpdate && !is_dir(icms_core_Coreupgrader::getWorkPath())) {
+		$workPath = htmlspecialchars(icms_core_Coreupgrader::getWorkPath(), ENT_QUOTES);
+		// not fatal, the upgrade button tries it again
+		echo sprintf(icms_core_Coreupgrader::createWorkPath() ? _DATABASEUPDATER_MSG_FOLDER_CREATED : _DATABASEUPDATER_MSG_FOLDER_FAILED, $workPath) . '<br />';
+		unset($workPath);
+	}
+
 	/**
 	 * This portion of the upgrade must remain as the last section of code to execute
 	 * Place all release upgrade steps above this point

@@ -35,9 +35,51 @@ if (isset($_GET['mid'])) {
  */
 global $icmsAdminTpl;
 $icmsVersionChecker = icms_core_Versioncheckergithub::getInstance();
+
+/* An upgrade replaces the code of the site, so it is reserved for the webmasters group */
+$canUpgrade = in_array(ICMS_GROUP_ADMIN, icms::$user->getGroups());
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['op']) && $_POST['op'] === 'upgrade') {
+	if (!$canUpgrade) {
+		redirect_header(ICMS_URL . '/', 3, _NOPERM);
+	}
+	$upgradeResult = array(
+		'from' => $icmsVersionChecker->getInstalledVersionNumber(),
+		'success' => false,
+		'copied' => array(),
+		'not_removed' => array(),
+		'protector' => icms_core_Coreupgrader::PROTECTOR_NONE,
+		'protector_active' => (bool) icms_get_module_status('protector'),
+	);
+	if (icms::$security->check()) {
+		$icmsVersionChecker->check();
+		$upgrader = new icms_core_Coreupgrader($icmsVersionChecker);
+		$upgradeResult['success'] = $upgrader->upgrade();
+		$upgradeResult['errors'] = $upgrader->getErrors();
+		$upgradeResult['copied'] = $upgrader->getCopied();
+		$upgradeResult['not_removed'] = $upgrader->getNotRemoved();
+		$upgradeResult['protector'] = $upgrader->getProtectorStatus();
+	} else {
+		$upgradeResult['errors'] = array(_AM_VERSION_UPGRADE_ERR_TOKEN);
+	}
+	$upgradeResult['to'] = $icmsVersionChecker->getLatestVersionNumber();
+	$_SESSION['icms_core_upgrade_result'] = $upgradeResult;
+	/* Show the result in a new request, that only uses the new code */
+	header('Location: ' . ICMS_MODULES_URL . '/system/admin.php?fct=version');
+	exit();
+}
+
 icms_cp_header();
 
+if (isset($_SESSION['icms_core_upgrade_result'])) {
+	$icmsAdminTpl->assign('upgrade_result', $_SESSION['icms_core_upgrade_result']);
+	unset($_SESSION['icms_core_upgrade_result']);
+}
+
 $icmsVersionChecker->check();
+	$icmsAdminTpl->assign('minor_upgrade', $canUpgrade && $icmsVersionChecker->isMinorUpgrade());
+	$icmsAdminTpl->assign('upgrade_asset', $icmsVersionChecker->getUpgradeAsset());
+	$icmsAdminTpl->assign('upgrade_token', icms::$security->getTokenHTML());
 	$icmsAdminTpl->assign('latest', $icmsVersionChecker->latest);
 	$icmsAdminTpl->assign('installed', $icmsVersionChecker->installed);
 	$icmsAdminTpl->assign('update_available', $icmsVersionChecker->hasUpdate());
