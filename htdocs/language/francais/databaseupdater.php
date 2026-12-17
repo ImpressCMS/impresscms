@@ -42,5 +42,7 @@ define("_DATABASEUPDATER_MSG_RENAME_TABLE_ERR", "Erreur lors du renommage de la 
 
 define("_DATABASEUPDATER_MSG_QUERY_FAILED", "Requ&ecirc;te &eacute;chou&eacute;e : %s");
 define("_DATABASEUPDATER_MSG_QUERY_SUCCESSFUL", "Requ&ecirc;te r&eacute;ussie : %s");
-
+// Added in ImpressCMS 2.0.7
+define('_DATABASEUPDATER_MSG_FOLDER_CREATED', 'Dossier %s cr&eacute;&eacute;');
+define('_DATABASEUPDATER_MSG_FOLDER_FAILED', 'Le dossier %s n\'a pas pu &ecirc;tre cr&eacute;&eacute;, veuillez le cr&eacute;er manuellement');
 ?>
