@@ -1,0 +1,1 @@
+folders inside an area are not allowed

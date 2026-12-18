@@ -1,0 +1,2 @@
+unexpected section "## Rationale"
+missing section "## Why"
