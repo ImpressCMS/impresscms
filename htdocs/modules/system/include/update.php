@@ -431,6 +431,56 @@ function xoops_module_update_system(
 		echo $e->getMessage();
 	}
 
+	/* Begin upgrade to version 2.1.0 beta 2 - keepalive preference for 2.1 beta 1 sites */
+	// 2.1 beta 1 used dbversion 49 for its own changes, so those sites never ran
+	// the 2.0.4 step 49 that adds keepalive_enable.
+	if (!$abortUpdate) {
+		$newDbVersion = 52;
+	}
+	try {
+		if ($dbVersion < $newDbVersion) {
+			$criteria = new icms_db_criteria_Compo();
+			$criteria->add(new icms_db_criteria_Item("conf_modid", 0));
+			$criteria->add(new icms_db_criteria_Item("conf_name", "keepalive_enable"));
+			if (count(icms::$config->getConfigs($criteria)) === 0) {
+				// right after the session expiration preference, disabled on upgraded sites
+				$criteria = new icms_db_criteria_Compo();
+				$criteria->add(new icms_db_criteria_Item("conf_modid", 0));
+				$criteria->add(new icms_db_criteria_Item("conf_name", "session_expire"));
+				$sessionExpireConfig = icms::$config->getConfigs($criteria);
+				$keepaliveOrder = count($sessionExpireConfig) > 0
+					? (int) $sessionExpireConfig[0]->getVar("conf_order")
+					: 0;
+
+				$icmsDatabaseUpdater->insertConfig(
+					ICMS_CONF,
+					"keepalive_enable",
+					"_MD_AM_KEEPALIVE",
+					"0",
+					"_MD_AM_KEEPALIVEDSC",
+					"yesno",
+					"int",
+					$keepaliveOrder,
+				);
+			}
+
+			/* Finish up this portion of the db update */
+			if (!$abortUpdate) {
+				$icmsDatabaseUpdater->updateModuleDBVersion(
+					$newDbVersion,
+					"system",
+				);
+				echo sprintf(
+					_DATABASEUPDATER_UPDATE_OK,
+					icms_conv_nr2local($newDbVersion),
+				) . "<br />";
+			}
+		}
+	} catch (Throwable $e) {
+		$abortUpdate = true;
+		echo $e->getMessage();
+	}
+
 	/* Repair the HTML filter's allowed elements and attributes */
 	// In 2.0.2 and 2.0.3 icms_core_Object::getVar() read every array value as an
 	// empty array. The installer of those releases starts the system module at
@@ -493,6 +543,8 @@ function xoops_module_update_system(
 			}
 		}
 		unset($replacedByComposer, $obsoletePath);
+	}
+
 	/* Move the vendor directory of an uploaded release into the trust path */
 	// Every release package carries vendor/ in the web root; step 51 moves it only
 	// once. Runs on every update, and only when the web root holds a vendor
