@@ -346,7 +346,7 @@ class Handler extends \Icms\Core\EntityHandler {
 		// check email
 		if ((is_object($thisUser) && $thisUser->getVar('email', 'e') != $email && $email !== FALSE) || !is_object($thisUser)) {
 			if (!\Icms\Core\DataFilter::checkVar($email, 'email', 0, 1)) $stop .= _US_INVALIDMAIL . '<br />';
-			$count = $this->getCount(icms_buildCriteria(array('email' => addslashes($email))));
+			$count = $this->getCount(icms_buildCriteria(array('email' => $email)));
 			if ($count > 0) $stop .= _US_EMAILTAKEN . '<br />';
 		}
 
@@ -363,13 +363,13 @@ class Handler extends \Icms\Core\EntityHandler {
 				}
 			}
 			if (strrpos($login_name, ' ') > 0) $stop .= _US_NICKNAMENOSPACES . '<br />';
-			$count = $this->getCount(icms_buildCriteria(array('login_name' => addslashes($login_name))));
+			$count = $this->getCount(icms_buildCriteria(array('login_name' => $login_name)));
 			if ($count > 0) $stop .= _US_LOGINNAMETAKEN . '<br />';
 		}
 
 		// check uname
 		if ((is_object($thisUser) && $thisUser->getVar('uname', 'e') != $uname && $uname !== FALSE) || !is_object($thisUser)) {
-			$count = $this->getCount(icms_buildCriteria(array('uname' => addslashes($uname))));
+			$count = $this->getCount(icms_buildCriteria(array('uname' => $uname)));
 			if ($count > 0) $stop .= _US_NICKNAMETAKEN . '<br />';
 		}
 

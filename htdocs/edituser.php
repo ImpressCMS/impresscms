@@ -188,7 +188,7 @@ switch ($op) {
 
 			$member_handler = icms::handler('icms_member');
 			$username = $member_handler->getUser($uid)->getVar('login_name');
-			if (!$member_handler->loginUser(addslashes($username), $oldpass)) {
+			if (!$member_handler->loginUser($username, $oldpass)) {
 				$errors[] = _US_SORRYINCORRECTPASS;
 			}
 
