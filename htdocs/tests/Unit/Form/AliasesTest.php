@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace Form;
+namespace Icms\Tests\Unit\Form;
 
 use Icms\Tests\Support\LegacyAliasAssertions;
 use PHPUnit\Framework\Attributes\DataProvider;
