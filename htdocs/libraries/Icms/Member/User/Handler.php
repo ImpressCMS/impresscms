@@ -344,7 +344,7 @@ class Handler extends \Icms\Core\EntityHandler {
 		}
 
 		// check email
-		if ((is_object($thisUser) && $thisUser->getVar('email', 'e') != $email && $email !== FALSE) || !is_object($thisUser)) {
+		if ((is_object($thisUser) && $thisUser->getVar('email', 'n') != $email && $email !== FALSE) || !is_object($thisUser)) {
 			if (!\Icms\Core\DataFilter::checkVar($email, 'email', 0, 1)) $stop .= _US_INVALIDMAIL . '<br />';
 			$count = $this->getCount(icms_buildCriteria(array('email' => $email)));
 			if ($count > 0) $stop .= _US_EMAILTAKEN . '<br />';
@@ -352,7 +352,7 @@ class Handler extends \Icms\Core\EntityHandler {
 
 		// check login_name
 		$login_name = \Icms\Core\DataFilter::icms_trim($login_name);
-		if ((is_object($thisUser) && $thisUser->getVar('login_name', 'e') != $login_name && $login_name !== FALSE) || !is_object($thisUser)) {
+		if ((is_object($thisUser) && $thisUser->getVar('login_name', 'n') != $login_name && $login_name !== FALSE) || !is_object($thisUser)) {
 			if (empty($login_name) || preg_match($restriction, $login_name)) $stop .= _US_INVALIDNICKNAME . '<br />';
 			if (strlen($login_name) > $icmsConfigUser['maxuname']) $stop .= sprintf(_US_NICKNAMETOOLONG, $icmsConfigUser['maxuname']) . '<br />';
 			if (strlen($login_name) < $icmsConfigUser['minuname']) $stop .= sprintf(_US_NICKNAMETOOSHORT, $icmsConfigUser['minuname']) . '<br />';
@@ -368,7 +368,7 @@ class Handler extends \Icms\Core\EntityHandler {
 		}
 
 		// check uname
-		if ((is_object($thisUser) && $thisUser->getVar('uname', 'e') != $uname && $uname !== FALSE) || !is_object($thisUser)) {
+		if ((is_object($thisUser) && $thisUser->getVar('uname', 'n') != $uname && $uname !== FALSE) || !is_object($thisUser)) {
 			$count = $this->getCount(icms_buildCriteria(array('uname' => $uname)));
 			if ($count > 0) $stop .= _US_NICKNAMETAKEN . '<br />';
 		}
