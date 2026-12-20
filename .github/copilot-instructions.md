@@ -58,6 +58,8 @@ Many subfolders in the `/htdocs/libraries` folder are third-party/vendor librari
 
 ## Development Guidelines
 
+The coding guidelines of the core team are in `docs/guidelines/`, one file per topic (see `docs/guidelines/README.md`). Topics with `status: decided` take precedence over this section and over patterns found in existing code; topics with `status: proposed` are drafts and not yet rules.
+
 ### Code Style
 - New and updated code should follow PSR-12 styling rules.
 
