@@ -48,12 +48,8 @@ if (isset($_POST)) {
 	if (is_array($post_vars)) extract($post_vars);
 }
 $icmsAdminTpl = new icms_view_Tpl();
-$op = (isset($_GET['op']))
-
-? trim(filter_input(INPUT_GET, 'op', FILTER_SANITIZE_STRING))
-	: ((isset($_POST['op']))
-			? trim(filter_input(INPUT_POST, 'op', FILTER_SANITIZE_STRING))
-		: 'list');
+$op = filter_input(INPUT_GET, 'op') ?? filter_input(INPUT_POST, 'op');
+$op = is_string($op) ? trim($op) : 'list';
 
 if (isset($_GET['confcat_id'])) {
 	$confcat_id = (int) $_GET['confcat_id'];
@@ -138,7 +134,7 @@ switch ($op) {
 
 				case 'autotasksystem':
 					$handler = icms_getModuleHandler('autotasks', 'system');
-					$options = &$handler->getSystemHandlersList(TRUE);
+					$options = $handler->getSystemHandlersList(TRUE);
 					$ele = new icms_form_elements_Select($title, $config[$i]->getVar('conf_name'), $config[$i]->getConfValueForOutput(), 1, FALSE);
 					foreach ($options as $option) {
 						$ele->addOption($option, $option);
@@ -464,7 +460,7 @@ switch ($op) {
 				case 'select' :
 					$ele = new icms_form_elements_Select($title, $config[$i]->getVar('conf_name'), $config[$i]->getConfValueForOutput());
 
-					$options = & $config_handler->getConfigOptions(new icms_db_criteria_Item('conf_id', $config[$i]->getVar('conf_id')));
+					$options = $config_handler->getConfigOptions(new icms_db_criteria_Item('conf_id', $config[$i]->getVar('conf_id')));
 					$opcount = count($options);
 					for ($j = 0; $j < $opcount; $j++) {
 						$optval = defined($options[$j]->getVar('confop_value')) ? constant($options[$j]->getVar('confop_value')) : $options[$j]->getVar('confop_value');
@@ -475,7 +471,7 @@ switch ($op) {
 
 				case 'select_multi' :
 					$ele = new icms_form_elements_Select($title, $config[$i]->getVar('conf_name'), $config[$i]->getConfValueForOutput(), 5, TRUE);
-					$options = & $config_handler->getConfigOptions(new icms_db_criteria_Item('conf_id', $config[$i]->getVar('conf_id')));
+					$options = $config_handler->getConfigOptions(new icms_db_criteria_Item('conf_id', $config[$i]->getVar('conf_id')));
 					$opcount = count($options);
 					for ($j = 0; $j < $opcount; $j++) {
 						$optval = defined($options[$j]->getVar('confop_value')) ? constant($options[$j]->getVar('confop_value')) : $options[$j]->getVar('confop_value');

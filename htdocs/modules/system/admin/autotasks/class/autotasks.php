@@ -450,8 +450,8 @@ class SystemAutotasksHandler extends icms_ipf_Handler {
 	public function getSystemHandlersList($checkIfItIsAvaibleOnCurrentSystem = TRUE) {
 		static $ret = NULL;
 		if ($ret === NULL) {
-			$files = glob($this->getSystemHandlerFileName('*'));
-			$ret = FALSE;
+			$files = glob($this->getSystemHandlerFileName('*')) ?: array();
+			$ret = array();
 			foreach ($files as $file) {
 				$name = (string)$this->getSystemHandlerNameFromFileName((string) $file);
 				$handler = $this->getSelectedSystemHandler($name);
