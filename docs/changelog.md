@@ -1,5 +1,12 @@
 # ImpressCMS ChangeLog
 
+## ImpressCMS 2.1.0 (unreleased)
+
+* DB Version : 52
+
+#### Features
+* themes in `themes/` can declare a version in a `composer.json` file (`"type": "impresscms-theme"`); the installed version is recorded in the new IPF object `system_themes`, created by the IPF updater (DB version 52), and System Admin > Themes shows the status of each theme and runs its update (with an optional `theme_update.php`). See `docs/themes/versioning.md`.
+
 ## ImpressCMS 2.0.5
 
 * Date : 4 December 2026
