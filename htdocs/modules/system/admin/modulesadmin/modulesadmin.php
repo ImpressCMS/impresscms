@@ -159,6 +159,7 @@ function xoops_module_install($dirname) {
 		$module->setVar('weight', 1);
 		$error = FALSE;
 		$errs = array();
+		$created_tables = array();
 		$sqlfile = &$module->getInfo('sqlfile');
 		$msgs = array();
 		$msgs[] = '<h4 style="text-align:' . _GLOBAL_LEFT . ';margin-bottom: 0px;border-bottom: dashed 1px #000000;">' . _MD_AM_INSTALLING . $module->getInfo('name') . '</h4>';
