@@ -267,12 +267,11 @@ if (empty($user_submit)) {
 	$start = $start;
 
 	/*
-	 * icms_db_criteria_Item::render() quotes values without escaping them, and the
-	 * 'str' filter keeps single quotes, so every free-text search term has to be
-	 * escaped here before it is placed in a criteria item.
+	 * icms_db_criteria_Item::render() escapes values for the SQL string literal, so the
+	 * terms are passed in raw here; only the LIKE wildcard "_" is escaped.
 	 */
 	$escape_search_term = static function ($term) {
-		return str_replace("_", "\\\_", icms_core_DataFilter::addSlashes(trim((string) $term)));
+		return str_replace("_", "\\_", trim((string) $term));
 	};
 
 	$criteria = new icms_db_criteria_Compo();
