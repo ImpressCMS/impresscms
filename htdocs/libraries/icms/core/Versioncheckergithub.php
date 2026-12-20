@@ -30,6 +30,9 @@ class icms_core_Versioncheckergithub extends icms_core_Versionchecker implements
     public $installed = array();
     public $latest = array();
 
+	/** @var array The selected release, as returned by the GitHub API */
+	private $release = array();
+
 
 	/**
 	 * Constructor
@@ -91,11 +94,12 @@ class icms_core_Versioncheckergithub extends icms_core_Versionchecker implements
 
 		if (!empty($github_data) && is_array($github_data)) {
 		    $latest_release = $github_data;
+			$this->release = $github_data;
 			// Populate the latest array with the new structure
 			$this->latest['version_name'] = !empty($latest_release['name']) ? $latest_release['name'] : $latest_release['tag_name'];
 			$this->latest['build'] = $latest_release['id'];
 			$this->latest['status'] = 10; // Only final releases are selected by get_latest()
-			$this->latest['url'] = isset($latest_release['assets'][0]) ? $latest_release['assets'][0]['browser_download_url'] : $latest_release['html_url'];
+			$this->latest['url'] = $this->getFullPackageUrl($latest_release);
 			$this->latest['changelog'] = $latest_release['body'];
 
 			// Keep GitHub-specific data in separate arrays for backward compatibility
@@ -330,5 +334,63 @@ class icms_core_Versioncheckergithub extends icms_core_Versionchecker implements
 		}
 
 		return version_compare($latestVersion, $installedVersion, '=');
+	}
+
+	/**
+	 * Is the latest release a patch level upgrade of the installed final version, like 2.0.7 to 2.0.8?
+	 *
+	 * @return bool
+	 */
+	public function isMinorUpgrade(): bool
+	{
+		$pattern = '/^(\d+\.\d+)\.\d+$/';
+		return $this->hasUpdate()
+			&& preg_match($pattern, $this->getInstalledVersionNumber(), $installed)
+			&& preg_match($pattern, $this->getLatestVersionNumber(), $latest)
+			&& $installed[1] === $latest[1];
+	}
+
+	/**
+	 * Get the package that upgrades the installed version to the latest release
+	 *
+	 * @return array name, url, size and sha256 (empty if unknown) of the package, or an empty array if there is none
+	 */
+	public function getUpgradeAsset(): array
+	{
+		if (!$this->isMinorUpgrade()) {
+			return array();
+		}
+		$name = 'impresscms-upgrade-' . $this->getInstalledVersionNumber() . '-to-' . $this->getLatestVersionNumber() . '.zip';
+		foreach ($this->release['assets'] ?? array() as $asset) {
+			$url = (string)($asset['browser_download_url'] ?? '');
+			if (($asset['name'] ?? '') !== $name
+				|| strpos($url, 'https://github.com/ImpressCMS/impresscms/releases/download/') !== 0) {
+				continue;
+			}
+			return array(
+				'name' => $name,
+				'url' => $url,
+				'size' => (int)($asset['size'] ?? 0),
+				'sha256' => preg_match('/^sha256:([0-9a-f]{64})$/', (string)($asset['digest'] ?? ''), $digest) ? $digest[1] : '',
+			);
+		}
+		return array();
+	}
+
+	/**
+	 * Get the download URL of the full package, or the release page if there is none
+	 *
+	 * @param array $release
+	 * @return string
+	 */
+	private function getFullPackageUrl(array $release): string
+	{
+		foreach ($release['assets'] ?? array() as $asset) {
+			// a release also holds upgrade packages, that only contain the changed files
+			if (strpos($asset['name'], 'impresscms-upgrade-') !== 0) {
+				return $asset['browser_download_url'];
+			}
+		}
+		return $release['html_url'];
 	}
 }

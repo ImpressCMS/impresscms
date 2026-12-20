@@ -48,3 +48,6 @@ define("_DATABASEUPDATER_MSG_RENAME_TABLE_ERR", "重命名表 %s 时出错");
 
 define("_DATABASEUPDATER_MSG_QUERY_FAILED", "查询失败: %s");
 define("_DATABASEUPDATER_MSG_QUERY_SUCCESSFUL", "查询成功: %s");
+// Added in ImpressCMS 2.0.7
+define('_DATABASEUPDATER_MSG_FOLDER_CREATED', '文件夹 %s 已创建');
+define('_DATABASEUPDATER_MSG_FOLDER_FAILED', '无法创建文件夹 %s，请手动创建');

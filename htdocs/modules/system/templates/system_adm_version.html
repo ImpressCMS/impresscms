@@ -5,6 +5,40 @@
 	<strong>Latest Version</strong> <{$latest.version_name}>
 </div>
 
+<{if $upgrade_result}>
+	<{if $upgrade_result.success}>
+		<div class="successMsg">
+			<strong><{$smarty.const._AM_VERSION_UPGRADE_SUCCESS}> <{$upgrade_result.from|escape}> &rarr; <{$upgrade_result.to|escape}></strong><br />
+			<{$smarty.const._AM_VERSION_UPGRADE_NEXT}><br />
+			<a href="<{$icms_url}>/modules/system/admin.php?fct=modulesadmin&amp;op=update&amp;module=system"><{$smarty.const._AM_VERSION_UPGRADE_UPDATE_SYSTEM}></a>
+			<{if $upgrade_result.protector == "updated"}>
+				<br /><{$smarty.const._AM_VERSION_UPGRADE_PROTECTOR_UPDATED}>
+				<{if $upgrade_result.protector_active}>
+					<br /><a href="<{$icms_url}>/modules/system/admin.php?fct=modulesadmin&amp;op=update&amp;module=protector"><{$smarty.const._AM_VERSION_UPGRADE_UPDATE_PROTECTOR}></a>
+				<{/if}>
+			<{/if}>
+		</div>
+		<{if $upgrade_result.protector == "skipped"}>
+			<div class="warningMsg"><{$smarty.const._AM_VERSION_UPGRADE_PROTECTOR_SKIPPED}></div>
+		<{/if}>
+		<{if $upgrade_result.not_removed}>
+			<div class="warningMsg">
+				<{$smarty.const._AM_VERSION_UPGRADE_NOT_REMOVED}>
+				<ul><{foreach item=file from=$upgrade_result.not_removed}><li><{$file|escape}></li><{/foreach}></ul>
+			</div>
+		<{/if}>
+	<{else}>
+		<div class="errorMsg">
+			<strong><{$smarty.const._AM_VERSION_UPGRADE_FAILED}></strong>
+			<ul><{foreach item=error from=$upgrade_result.errors}><li><{$error}></li><{/foreach}></ul>
+			<{if $upgrade_result.copied}>
+				<{$smarty.const._AM_VERSION_UPGRADE_COPIED}>
+				<ul><{foreach item=file from=$upgrade_result.copied}><li><{$file|escape}></li><{/foreach}></ul>
+			<{/if}>
+		</div>
+	<{/if}>
+<{/if}>
+
 <{if $update_available == "1"}>
     <div class="even">
 	    <div class="errorMsg">
@@ -12,6 +46,16 @@
 	        <br />
 	        <{$smarty.const._AM_VERSION_MOREINFO}><br />
 	        <h2><a href="<{$latest.url}>" rel="external"><{$latest.version_name}></a></h2>
+		<{if $minor_upgrade && $upgrade_asset}>
+			<form method="post" action="<{$icms_url}>/modules/system/admin.php?fct=version" data-confirm="<{$smarty.const._AM_VERSION_UPGRADE_CONFIRM}>" onsubmit="return confirm(this.getAttribute('data-confirm'));">
+				<input type="hidden" name="op" value="upgrade" />
+				<{$upgrade_token}>
+				<input type="submit" value="<{$smarty.const._AM_VERSION_UPGRADE_BUTTON}>" />
+			</form>
+			<{$smarty.const._AM_VERSION_UPGRADE_BACKUP}><br />
+		<{elseif $minor_upgrade}>
+			<{$smarty.const._AM_VERSION_UPGRADE_NO_PACKAGE}><br />
+		<{/if}>
 		<{if $not_a_final_comment}>
 			<div><strong><{$smarty.const._AM_VERSION_WARNING}></strong>: <{$smarty.const._AM_VERSION_WARNING_NOT_A_FINAL}></div>
 		<{/if}>

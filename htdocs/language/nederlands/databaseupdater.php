@@ -45,5 +45,7 @@ define("_DATABASEUPDATER_MSG_RENAME_TABLE_ERR", "Fout bij het hernoemen van tabe
 
 define("_DATABASEUPDATER_MSG_QUERY_FAILED", "Query mislukt: %s");
 define("_DATABASEUPDATER_MSG_QUERY_SUCCESSFUL", "Query geslaagd: %s");
-
+// Added in ImpressCMS 2.0.7
+define('_DATABASEUPDATER_MSG_FOLDER_CREATED', 'Map %s aangemaakt');
+define('_DATABASEUPDATER_MSG_FOLDER_FAILED', 'Map %s kon niet worden aangemaakt, maak deze handmatig aan');
 ?>
