@@ -3,6 +3,10 @@
 This release of ImpressCMS realizes the majority of the original scope of the 2.0 release, defined almost 10 years ago. The focus is on providing compatibility with newer version of PHP (PHP7.4 up until PHP 8.4) and code cleanup. Existing modules that are compatible with the newer PHP versions should still work, as long as they are not using any of the deprecated functions that have been removed in this release.  
 
 This version, ImpressCMS 2.0.4, requires PHP 7.4 and above and includes security hardening (CSRF protection, login redirect validation), an optional session keep-alive and several bugfixes compared to the previous release. Because of this requirement, the only database connection type is PDO. If your site is using the MySQL connection type, you will need to switch prior to moving to this version.
+## User administration (2.1)
+
+The control panel now has one Users entry. Find Users and Mail Users are part of it: filter the users list (group, status, mail setting, registration and login dates, posts, text fields), and send a message to the selected users or to all users that match the filter. The old addresses (`admin.php?fct=findusers` and `admin.php?fct=mailusers`) still work and open the Users page. Removed users can be shown with the status filter and reactivated from the list.
+
 ## Installation
 
 Unzip the contents of the 'htdocs' folder in the root folder of your site, and go in a browser to the address of your site. ImpressCMS will detect that no configuration is present, and will start the installation procedure to help you setup your site on your webserver.

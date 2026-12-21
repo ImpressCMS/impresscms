@@ -16,7 +16,7 @@ function b_waiting_system() {
 	$block = array();
 	$result = icms::$xoopsDB->query("SELECT COUNT(*) FROM ".icms::$xoopsDB->prefix("users")." WHERE level=0");
 	if ($result) {
-		$block['adminlink'] = ICMS_URL."/modules/system/admin.php?fct=findusers" ;
+		$block['adminlink'] = ICMS_URL."/modules/system/admin.php?fct=users&amp;status=inactive" ;
 		list($block['pendingnum']) = icms::$xoopsDB->fetchRow($result);
 		$block['lang_linkname'] = _PI_WAITING_INACTIVE_USERS ;
 	}

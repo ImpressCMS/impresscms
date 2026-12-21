@@ -31,6 +31,11 @@
 /**
  * Administration of users, main file
  *
+ * One entry for all user administration, with the standard IPF interaction:
+ * a filterable list, an add/edit form, delete and reactivate actions, and
+ * mailing the selected users or all users matching the filter. This replaces
+ * the former Find Users and Mail Users entries.
+ *
  * @copyright	http://www.xoops.org/ The XOOPS Project
  * @copyright	http://www.impresscms.org/ The ImpressCMS Project
  * @license	LICENSE.txt
@@ -38,294 +43,336 @@
  * @since	XOOPS
  * @author	http://www.xoops.org The XOOPS Project
  * @author	modified by UnderDog <underdog@impresscms.org>
- * @version	$Id: main.php 12313 2013-09-15 21:14:35Z skenow $
  */
 if (!is_object(icms::$user) || !is_object($icmsModule) || !icms::$user->isAdmin($icmsModule->getVar('mid'))) {
 	exit("Access Denied");
 }
 
-include_once ICMS_ROOT_PATH . "/modules/system/admin/users/users.php";
-$op = '';
+include_once ICMS_ROOT_PATH . '/modules/system/admin/users/users.php';
+include_once ICMS_ROOT_PATH . '/modules/system/admin/users/class/filter.php';
+include_once ICMS_ROOT_PATH . '/modules/system/admin/users/class/controller.php';
+icms_loadLanguageFile('system', 'common');
 
-$filter_post = array(
-    'user_sig' => 'html',
-    'bio'=> 'html',
-	'email' => 'email',
-);
+/** @var SystemUsersHandler $users_handler */
+$users_handler = icms_getModuleHandler('users', 'system');
 
-$filter_get = array(
-    'uid' => 'int',
-);
-
-if (!empty($_POST)) {
-	// in places where strict mode is not used for checkVarArray, make sure filter_ vars are not overwritten
-	if (isset($_POST['filter_get'])) unset ($_POST['filter_get']);
-    $clean_POST = icms_core_DataFilter::checkVarArray($_POST, $filter_post, false);
-    extract($clean_POST);
+/* the operations of this page; the legacy names are kept for old links */
+$valid_ops = array(
+	'list', 'filter', 'filter_reset', 'mod', 'adduser', 'del', 'del_ok', 'with_selected_actions',
+	'delete_many_ok', 'mailfiltered', 'mailsend', 'reactivate', 'reactivate_ok', 'synchronize',
+	'modifyUser', 'delUser');
+$op = isset($_POST['op']) && is_string($_POST['op']) ? $_POST['op'] : (isset($_GET['op']) && is_string($_GET['op']) ? $_GET['op'] : 'list');
+if (!in_array($op, $valid_ops, true)) {
+	$op = 'list';
 }
-if (!empty($_GET)) {
-    $clean_GET = icms_core_DataFilter::checkVarArray($_GET, $filter_get, false);
-    extract($clean_GET);
+$aliases = array('modifyUser' => 'mod', 'delUser' => 'del');
+if (isset($aliases[$op])) {
+	$op = $aliases[$op];
 }
+$uid = isset($_POST['uid']) ? (int) $_POST['uid'] : (isset($_GET['uid']) ? (int) $_GET['uid'] : 0);
+
+/**
+ * Stop unless the request carries a valid security token
+ */
+$require_token = function () {
+	if (!icms::$security->check()) {
+		redirect_header('admin.php?fct=users', 3, implode('<br />', icms::$security->getErrors()));
+	}
+};
 
 switch ($op) {
-	case 'modifyUser':
-		modifyUser($uid);
+	case 'filter':
+		$values = isset($_POST['filter']) && is_array($_POST['filter']) ? $_POST['filter'] : array();
+		$filter = new SystemUsersFilter($values);
+		$filter->toSession();
+		redirect_header('admin.php?fct=users', 0, _AM_USERS_FILTER_APPLIED);
 		break;
 
-	case 'updateUser':
-		if (!icms::$security->check()) {
-			redirect_header('admin.php?fct=users', 3, implode('<br />', icms::$security->getErrors()));
-		}
-		$user_avatar = $theme = null;
-		if (!isset($attachsig)) {
-			$attachsig = null;
-		}
-		if (!isset($user_viewemail)) {
-			$user_viewemail = null;
-		}
-
-		$groups = isset($_POST['groups']) ? $groups : array(XOOPS_GROUP_ANONYMOUS);
-		if (@is_array($groups_hidden)) {
-			$groups = array_unique(array_merge($groups, $groups_hidden)) ;
-		}
-		updateUser($uid, $username, $login_name, $name, $url, $email, $user_icq, $user_aim,
-					$user_yim, $user_msnm, $user_from, $user_occ, $user_intrest, $user_viewemail, $user_avatar,
-					$user_sig, $attachsig, $theme, $password, $pass2, $rank, $bio, $uorder, $umode, $notify_method,
-					$notify_mode, $timezone_offset, $user_mailok, $language,
-					$pass_expired, $groups
-				);
+	case 'filter_reset':
+		SystemUsersFilter::clearSession();
+		redirect_header('admin.php?fct=users', 0, _AM_USERS_FILTER_CLEARED);
 		break;
 
-	case 'delUser':
+	case 'mod':
+		$userObj = $users_handler->get($uid);
+		if ($uid > 0 && $userObj->isNew()) {
+			redirect_header('admin.php?fct=users', 3, _AM_USERDONEXIT);
+		}
+		if (!SystemUsersHandler::mayEdit($userObj, icms::$user)) {
+			redirect_header('admin.php?fct=users', 3, _NOPERM);
+		}
 		icms_cp_header();
-		$member_handler = icms::handler('icms_member');
-		$userdata =& $member_handler->getUser($uid);
-		icms_core_Message::confirm(array('fct' => 'users',
-											'op' => 'delUserConf',
-											'del_uid' => $userdata->getVar('uid')
-										), 'admin.php', sprintf(_AM_AYSYWTDU, $userdata->getVar('uname')));
+		system_users_title();
+		system_users_edit_form($userObj, $users_handler);
 		icms_cp_footer();
 		break;
 
-	case 'delete_many':
+	case 'adduser':
+		$require_token();
+		$controller = new SystemUsersController($users_handler);
+		$controller->storeFromDefaultForm(_AM_USERS_CREATED, _AM_USERS_MODIFIED, 'admin.php?fct=users');
+		break;
+
+	case 'del':
+		$userObj = $users_handler->get($uid);
+		if ($userObj->isNew()) {
+			redirect_header('admin.php?fct=users', 3, _AM_USERDONEXIT);
+		}
 		icms_cp_header();
-		$count = count($memberslist_id);
-		if ($count > 0) {
-			$list = "<a href='" . ICMS_URL . "/userinfo.php?uid=" . $memberslist_id[0] . "' rel='external'>"
-				. $memberslist_uname[$memberslist_id[0]] . "</a>";
-			$hidden = "<input type='hidden' name='memberslist_id[]' value='" . $memberslist_id[0] . "' />\n";
-			for ($i = 1; $i < $count; $i++) {
-				$list .= ", <a href='" . ICMS_URL . "/userinfo.php?uid=" . $memberslist_id[$i] . "' rel='external'>"
-					. $memberslist_uname[$memberslist_id[$i]] . "</a>";
-				$hidden .= "<input type='hidden' name='memberslist_id[]' value='" . $memberslist_id[$i] . "' />\n";
-			}
-			echo "<div><h4>" . sprintf(_AM_AYSYWTDU, " " . $list . " ") . "</h4>"
-				. _AM_BYTHIS . "<br /><br /><form action='admin.php' method='post'>"
-				. "<input type='hidden' name='fct' value='users' />"
-				. "<input type='hidden' name='op' value='delete_many_ok' />"
-				. icms::$security->getTokenHTML()
-				. "<input type='submit' value='" . _YES . "' />"
-				. "<input type='button' value='" . _NO
-				. "' onclick='javascript:location.href=\"admin.php?op=adminMain\"' />"
-				. $hidden . "</form></div>";
-		} else {echo _AM_NOUSERS;}
+		system_users_title();
+		if ($userObj->isWebmaster()) {
+			icms_core_Message::error(sprintf(_AM_ADMIN_CAN_NOT_BE_DELETEED . ' (' . _AM_NICKNAME . ': %s)', $userObj->getVar('uname')));
+		} else {
+			icms_core_Message::confirm(
+				array('fct' => 'users', 'op' => 'del_ok', 'uid' => (int) $userObj->getVar('uid')),
+				'admin.php', sprintf(_AM_AYSYWTDU, $userObj->getVar('uname')) . '<br />' . _AM_BYTHIS, _DELETE);
+		}
 		icms_cp_footer();
+		break;
+
+	case 'del_ok':
+		$require_token();
+		list($deleted, $message) = $users_handler->deleteUser($uid);
+		redirect_header('admin.php?fct=users', $deleted ? 1 : 3, $deleted ? _AM_DBUPDATED : $message);
+		break;
+
+	case 'with_selected_actions':
+		$action = isset($_POST['selected_action']) && is_string($_POST['selected_action']) ? $_POST['selected_action'] : '';
+		$params = system_users_mail_params();
+		if (count($params['uids']) == 0) {
+			redirect_header('admin.php?fct=users', 3, _AM_NOUSERS);
+		}
+		if ($action == 'mail') {
+			system_users_mail_form($params);
+		} elseif ($action == 'delete') {
+			system_users_delete_many_confirm($params['uids']);
+		} else {
+			redirect_header('admin.php?fct=users', 3, _AM_NOUSERS);
+		}
 		break;
 
 	case 'delete_many_ok':
-		if (!icms::$security->check()) {
-			redirect_header('admin.php?fct=users', 3, implode('<br />', icms::$security->getErrors()));
-		}
-		$count = count($memberslist_id);
-		$output = '';
-		$member_handler = icms::handler('icms_member');
-		for ($i = 0; $i < $count; $i++) {
-			$deluser =& $member_handler->getUser($memberslist_id[$i]);
-			$delgroups = $deluser->getGroups();
-			if (in_array(XOOPS_GROUP_ADMIN, $delgroups)) {
-				$output .= sprintf(
-						_AM_ADMIN_CAN_NOT_BE_DELETEED . ' (' ._AM_NICKNAME . ': %s)',
-						$deluser->getVar('uname')
-					) . '<br />';
-			} else {
-				if (!$member_handler->deleteUser($deluser)) {
-					$output .= _AM_COULD_NOT_DELETE . ' ' . $deluser->getVar('uname') . '<br />';
-				} else {
-					$output .= $deluser->getVar('uname') . ' ' . _AM_USERS_DELETEED . '<br />';
-				}
-				xoops_notification_deletebyuser($deluser->getVar('uid'));
+		$require_token();
+		$uids = isset($_POST['memberslist_id']) && is_array($_POST['memberslist_id']) ? array_map('intval', $_POST['memberslist_id']) : array();
+		$messages = array();
+		foreach (array_unique($uids) as $del_uid) {
+			if ($del_uid > 0) {
+				list(, $messages[]) = $users_handler->deleteUser($del_uid);
 			}
 		}
 		icms_cp_header();
-		echo $output;
+		system_users_title();
+		echo count($messages) > 0 ? implode('<br />', $messages) : _AM_NOUSERS;
+		echo '<br /><br /><a href="admin.php?fct=users">' . _AM_USERS_BACK_TO_LIST . '</a>';
 		icms_cp_footer();
 		break;
 
-	case 'delUserConf':
-		if (!icms::$security->check()) {
-			redirect_header('admin.php?fct=users', 3, implode('<br />', icms::$security->getErrors()));
-		}
-		$member_handler = icms::handler('icms_member');
-		$user =& $member_handler->getUser($del_uid);
-		$groups = $user->getGroups();
-		if (in_array(XOOPS_GROUP_ADMIN, $groups)) {
-			icms_cp_header();
-			echo sprintf(_AM_ADMIN_CAN_NOT_BE_DELETEED . '.(' . _AM_NICKNAME . ': %s)', $user->getVar('uname'));
-			icms_cp_footer();
-		} elseif (!$member_handler->deleteUser($user)) {
-			icms_cp_header();
-			echo _AM_ADMIN_CAN_NOT_BE_DELETEED . $deluser->getVar('uname');
-			icms_cp_footer();
-		} else {
-			$online_handler = icms::handler('icms_core_Online');
-			$online_handler->destroy($del_uid);
-			xoops_notification_deletebyuser($del_uid);
-			redirect_header('admin.php?fct=users', 1, _AM_DBUPDATED);
-		}
+	case 'mailfiltered':
+		$params = system_users_mail_params();
+		$params['scope'] = 'filter';
+		$params['uids'] = array();
+		system_users_mail_form($params);
 		break;
 
-	case 'addUser':
-		if (!icms::$security->check()) {
-			redirect_header('admin.php?fct=users', 3, implode('<br />', icms::$security->getErrors()));
-		}
-		if (!$username || !$email || !$password || !$login_name) {
-			$adduser_errormsg = _AM_YMCACF;
-		} else {
-			$member_handler = icms::handler('icms_member');
-			// make sure the username doesnt exist yet
-			if ($member_handler->getUserCount(new icms_db_criteria_Item('uname', $username)) > 0
-				|| $member_handler->getUserCount(new icms_db_criteria_Item('login_name', $login_name)) > 0
-			) {
-				$adduser_errormsg = _AM_NICKNAME . ' ' . $username . ' ' . _AM_ALREADY_EXISTS;
-			} elseif ($member_handler->getUserCount(new icms_db_criteria_Item('email', $email)) > 0) {
-				$adduser_errormsg = _AM_A_USER_WITH_THIS_EMAIL_ADDRESS . ' "' . $email . '" ' . _AM_ALREADY_EXISTS;
-			} else {
-				$newuser =& $member_handler->createUser();
-				if (isset($user_viewemail)) {
-					$newuser->setVar('user_viewemail', $user_viewemail);
-				}
-
-				if (isset($attachsig)) {
-					$newuser->setVar('attachsig', $attachsig);
-				}
-				$newuser->setVar('name', $name);
-				$newuser->setVar('login_name', $login_name);
-				$newuser->setVar('uname', $username);
-				$newuser->setVar('email', $email);
-				$newuser->setVar('url', formatURL($url));
-				$newuser->setVar('user_avatar', 'blank.gif');
-				$newuser->setVar('user_icq', $user_icq);
-				$newuser->setVar('user_from', $user_from);
-				$newuser->setVar('user_sig', $user_sig);
-				$newuser->setVar('user_aim', $user_aim);
-				$newuser->setVar('user_yim', $user_yim);
-				$newuser->setVar('user_msnm', $user_msnm);
-				if ($pass2 != '') {
-					if ($password != $pass2) {
-						icms_cp_header();
-						echo '<strong>' . _AM_STNPDNM . '</strong>';
-						icms_cp_footer();
-						exit();
-					}
-					if ($password == $username || $password == icms_core_DataFilter::utf8_strrev($username, true)
-						|| strripos($password, $username) === true || $password == $login_name
-						|| $password == icms_core_Datafilter::utf8_strrev($login_name, true)
-						|| strripos($password, $login_name) === true
-					) {
-						icms_cp_header();
-						echo '<strong>' . _AM_BADPWD . '</strong>';
-						icms_cp_footer();
-						exit();
-					}
-
-					$icmspass = new icms_core_Password();
-					$password = $icmspass->encryptPass($password);
-					$newuser->setVar('pass', $password);
-				}
-				$newuser->setVar('timezone_offset', $timezone_offset);
-				$newuser->setVar('uorder', $uorder);
-				$newuser->setVar('umode', $umode);
-				// RMV-NOTIFY
-				$newuser->setVar('notify_method', $notify_method);
-				$newuser->setVar('notify_mode', $notify_mode);
-				$newuser->setVar('bio', $bio);
-				$newuser->setVar('rank', $rank);
-				$newuser->setVar('level', 1);
-				$newuser->setVar('user_occ', $user_occ);
-				$newuser->setVar('user_intrest', $user_intrest);
-				$newuser->setVar('user_mailok', $user_mailok);
-				$newuser->setVar('language', $language);
-
-					if (!$member_handler->insertUser($newuser)) {
-						$adduser_errormsg = _AM_CNRNU;
-					} else {
-						$groups_failed = array();
-						if (!isset($_POST['groups'])) {
-							$groups = array(XOOPS_GROUP_ANONYMOUS);
-						}
-						foreach ($groups as $group) {
-							if (!$member_handler->addUserToGroup($group, $newuser->getVar('uid'))) {
-								$groups_failed[] = $group;
-							}
-						}
-						if (!empty($groups_failed)) {
-							$group_names = $member_handler->getGroupList(
-									new icms_db_criteria_Item('groupid', "(" . implode(", ", $groups_failed) . ")", 'IN')
-							);
-							$adduser_errormsg = sprintf(_AM_CNRNU2, implode(", ", $group_names));
-						} else {
-							/* Hack by marcan <INBOX>
-							 * Sending a confirmation email to the newly registered user
-							 */
-							/**
-							 * @todo this has been commented out for now as we need to add a check box on the
-							 * form to ask the admin if he wants to send the welcome message or not
-							 */
-							/*
-							 $xoopsMailer = new icms_messaging_Handler();
-							 $xoopsMailer->useMail();
-							 $xoopsMailer->setTemplate('welcome.tpl');
-							 $xoopsMailer->assign('UNAME', $uname);
-							 $xoopsMailer->assign('PASSWORD', $vpass);
-							 $xoopsMailer->assign('X_UEMAIL', $email);
-							 $xoopsMailer->setToEmails($email);
-							 $xoopsMailer->setFromEmail($icmsConfig['adminmail']);
-							 $xoopsMailer->setFromName($icmsConfig['sitename']);
-							 $xoopsMailer->setSubject(sprintf(_US_YOURREGISTRATION,icms_core_DataFilter::stripSlashesGPC($icmsConfig['sitename'])));
-							 $xoopsMailer->send();
-							 /* Hack by marcan <INBOX>
-							 * Sending a confirmation email to the newly registered user
-							 */
-							redirect_header('admin.php?fct=users', 1,_AM_DBUPDATED);
-						}
-					}
-			}
-		}
-		icms_cp_header();
-		icms_core_Message::error($adduser_errormsg);
-		icms_cp_footer();
-		break;
-
-	case 'synchronize':
-		if (!icms::$security->check()) {
-			redirect_header('admin.php?fct=users', 3, implode('<br />', icms::$security->getErrors()));
-		}
-		synchronize($id, $type);
+	case 'mailsend':
+		$require_token();
+		system_users_mail_send(system_users_mail_params());
 		break;
 
 	case 'reactivate':
-		$result = icms::$xoopsDB->query(
-				"UPDATE " . icms::$xoopsDB->prefix('users') . " SET level='1' WHERE uid='". (int) $uid . "'"
-		);
-		if (!$result) {
-			exit();
+		$userObj = $users_handler->get($uid);
+		if ($userObj->isNew()) {
+			redirect_header('admin.php?fct=users', 3, _AM_USERDONEXIT);
 		}
-		redirect_header('admin.php?fct=users&amp;op=modifyUser&amp;uid=' . (int) $uid, 1 , _AM_DBUPDATED);
+		icms_cp_header();
+		system_users_title();
+		icms_core_Message::confirm(
+			array('fct' => 'users', 'op' => 'reactivate_ok', 'uid' => (int) $userObj->getVar('uid')),
+			'admin.php', sprintf(_AM_USERS_REACTIVATE_CONFIRM, $userObj->getVar('uname')), _AM_USERS_REACTIVATE);
+		icms_cp_footer();
 		break;
 
-	case 'mod_users':
-	default:
-		displayUsers();
+	case 'reactivate_ok':
+		$require_token();
+		if (!$users_handler->reactivateUser($uid)) {
+			redirect_header('admin.php?fct=users', 3, _AM_CNUUSER);
+		}
+		redirect_header('admin.php?fct=users&amp;op=mod&amp;uid=' . $uid, 1, _AM_DBUPDATED);
 		break;
+
+	case 'synchronize':
+		$require_token();
+		$type = isset($_POST['type']) && $_POST['type'] === 'all users' ? 'all users' : 'user';
+		$id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+		synchronize($id, $type);
+		break;
+
+	case 'list':
+	default:
+		// shortcuts from other pages: admin.php?fct=users&group=<id> or &status=<status>
+		if (isset($_GET['group']) || isset($_GET['status'])) {
+			$values = array();
+			if (isset($_GET['group'])) {
+				$values['groups'] = array((int) $_GET['group']);
+			}
+			if (isset($_GET['status']) && is_string($_GET['status'])) {
+				$values['status'] = $_GET['status'];
+			}
+			$filter = new SystemUsersFilter($values);
+			$filter->toSession();
+			redirect_header('admin.php?fct=users', 0, _AM_USERS_FILTER_APPLIED);
+		}
+		icms_cp_header();
+		system_users_title();
+		system_users_list($users_handler);
+		icms_cp_footer();
+		break;
+}
+
+/**
+ * Show the filter and the list of users
+ *
+ * @param SystemUsersHandler $users_handler
+ */
+function system_users_list($users_handler) {
+	$filter = SystemUsersFilter::fromSession();
+
+	// only allow sorting on real columns: the table uses the value in ORDER BY
+	$sortable = array('login_name', 'uname', 'name', 'email', 'user_regdate', 'last_login', 'posts', 'level');
+	$checks = array(
+		'users_sortsel' => $sortable, 'tbl_SystemUsers_sortsel' => $sortable,
+		'users_ordersel' => array('ASC', 'DESC'), 'tbl_SystemUsers_ordersel' => array('ASC', 'DESC'));
+	foreach ($checks as $key => $allowed) {
+		if (isset($_GET[$key]) && !in_array($_GET[$key], $allowed, true)) {
+			unset($_GET[$key]);
+		}
+		if (isset($_COOKIE[$key]) && !in_array($_COOKIE[$key], $allowed, true)) {
+			unset($_COOKIE[$key]);
+		}
+	}
+
+	$table = new icms_ipf_view_Table($users_handler, $filter->getCriteria(), array('edit'));
+	$table->addColumn(new icms_ipf_view_Column('login_name', _GLOBAL_LEFT));
+	$table->addColumn(new icms_ipf_view_Column('uname', _GLOBAL_LEFT, false, 'getUnameLink'));
+	$table->addColumn(new icms_ipf_view_Column('name', _GLOBAL_LEFT));
+	$table->addColumn(new icms_ipf_view_Column('email', _GLOBAL_LEFT, false, 'getEmailLink'));
+	$table->addColumn(new icms_ipf_view_Column('groups', _GLOBAL_LEFT, false, 'getGroupNames', false, _US_GROUPS, false));
+	$table->addColumn(new icms_ipf_view_Column('user_regdate', 'center', 110, 'getRegdateFormatted'));
+	$table->addColumn(new icms_ipf_view_Column('last_login', 'center', 130, 'getLastLoginFormatted'));
+	$table->addColumn(new icms_ipf_view_Column('posts', 'center', 60, 'getPostsFormatted'));
+	$table->addColumn(new icms_ipf_view_Column('level', 'center', 80, 'getStatusLabel'));
+	$table->addCustomAction('getReactivateLink');
+	$table->addCustomAction('getUserDeleteLink');
+	$table->addIntroButton('adduser', 'admin.php?fct=users&amp;op=mod', _AM_ADDUSER);
+	$table->addQuickSearch(array('login_name', 'uname', 'email'));
+	$table->addWithSelectedActions(array('mail' => _AM_USERS_MAIL_SELECTED, 'delete' => _DELETE));
+	$table->addActionButton('mailfiltered', false, _AM_USERS_MAIL_FILTERED_BUTTON);
+	$table->setDefaultSort('uname');
+	$table->setDefaultOrder('ASC');
+
+	$filterForm = $filter->getForm();
+	echo '<details' . ($filter->isActive() ? ' open="open"' : '') . ' style="margin-bottom: 12px;"><summary><strong>'
+		. _AM_USERS_FILTER . '</strong>' . ($filter->isActive() ? ' (' . _AM_USERS_FILTER_ON . ')' : '') . '</summary>';
+	$filterForm->display();
+	echo '</details>';
+	echo $table->fetch();
+}
+
+/**
+ * Show the add / edit form for a user
+ *
+ * @param SystemUsers $userObj
+ * @param SystemUsersHandler $users_handler
+ */
+function system_users_edit_form($userObj, $users_handler) {
+	global $icmsConfigUser;
+	$isNew = $userObj->isNew();
+
+	if (!$isNew && $userObj->isRemoved()) {
+		icms_core_Message::warning(_AM_USERS_REMOVED_NOTICE . ' <a href="' . $userObj->getAdminUrl('reactivate') . '">' . _AM_USERS_REACTIVATE . '</a>', '', true);
+	} elseif (!$isNew && !$userObj->isActiveUser()) {
+		icms_core_Message::warning(_AM_USERS_INACTIVE_NOTICE . ' <a href="' . $userObj->getAdminUrl('reactivate') . '">' . _AM_USERS_REACTIVATE . '</a>', '', true);
+	}
+
+	$title = $isNew ? _AM_ADDUSER : _AM_UPDATEUSER . ': ' . $userObj->getVar('uname');
+	$form = $userObj->getSecureForm($title, 'adduser', 'admin.php?fct=users', $isNew ? _AM_ADDUSER : _AM_UPDATEUSER, 'location.href=\'admin.php?fct=users\'');
+
+	if (!$isNew) {
+		$form->addElement(new icms_form_elements_Label(_AM_USERID, (int) $userObj->getVar('uid')));
+	}
+
+	// password: required for a new user, "for changes only" when editing
+	$pass_class = '';
+	if (!empty($icmsConfigUser['pass_level']) && $icmsConfigUser['pass_level'] > 20) {
+		icms_PasswordMeter('password_adv', 'login_name');
+		$pass_class = 'password_adv';
+	}
+	$pwd = new icms_form_elements_Password($isNew ? _AM_PASSWORD : _AM_PASSWORD . ' ' . _AM_CHANGEONLY, 'password', 25, 255, '', false, $pass_class);
+	$pwd2 = new icms_form_elements_Password(_AM_RETYPEPD, 'pass2', 25, 255);
+	if ($isNew) {
+		$form->addElement($pwd, false, false, true);
+		$form->addElement($pwd2, false, false, true);
+	} else {
+		$form->addElement($pwd);
+		$form->addElement($pwd2);
+	}
+
+	// groups: only the groups the acting administrator may assign
+	$current = $isNew ? array(ICMS_GROUP_USERS) : $userObj->getGroupIds();
+	$assignable = $users_handler->getAssignableGroups(icms::$user);
+	if ($assignable === null) {
+		$form->addElement(new icms_form_elements_Label(_US_GROUPS, $isNew ? '' : $userObj->getGroupNames()));
+	} else {
+		$groups = new icms_form_elements_Select(_US_GROUPS, 'groups', array_intersect($current, array_keys($assignable)), 5, true);
+		$groups->addOptionArray($assignable);
+		$form->addElement($groups);
+	}
+
+	$form->display();
+
+	if (!$isNew) {
+		echo '<br /><strong>' . _AM_USERPOST . '</strong><br /><br />'
+			. '<table><tr><td>' . _AM_COMMENTS . '</td><td>' . $userObj->getPostsFormatted() . '</td></tr></table>'
+			. '<br />' . _AM_PTBBTSDIYT . '<br />'
+			. '<form action="admin.php" method="post">'
+			. '<input type="hidden" name="id" value="' . (int) $userObj->getVar('uid') . '" />'
+			. '<input type="hidden" name="type" value="user" />'
+			. '<input type="hidden" name="fct" value="users" />'
+			. '<input type="hidden" name="op" value="synchronize" />'
+			. icms::$security->getTokenHTML()
+			. '<input type="submit" value="' . _AM_SYNCHRONIZE . '" />'
+			. '</form>';
+	}
+}
+
+/**
+ * Ask to confirm the deletion of several users
+ *
+ * @param array $uids
+ */
+function system_users_delete_many_confirm(array $uids) {
+	$member_handler = icms::handler('icms_member');
+	$criteria = new icms_db_criteria_Item('uid', '(' . implode(',', array_map('intval', $uids)) . ')', 'IN');
+	$names = array();
+	$hidden = '';
+	foreach ($member_handler->getUserList($criteria) as $id => $uname) {
+		$names[] = '<a href="' . ICMS_URL . '/userinfo.php?uid=' . (int) $id . '" rel="external">' . $uname . '</a>';
+		$hidden .= '<input type="hidden" name="memberslist_id[]" value="' . (int) $id . '" />';
+	}
+	icms_cp_header();
+	system_users_title();
+	if (count($names) == 0) {
+		echo _AM_NOUSERS;
+	} else {
+		echo '<div class="confirmMsg"><h4>' . sprintf(_AM_AYSYWTDU, ' ' . implode(', ', $names) . ' ') . '</h4>'
+			. _AM_BYTHIS . '<br /><br /><form action="admin.php" method="post">'
+			. '<input type="hidden" name="fct" value="users" />'
+			. '<input type="hidden" name="op" value="delete_many_ok" />'
+			. icms::$security->getTokenHTML()
+			. $hidden
+			. '<input type="submit" value="' . _DELETE . '" /> '
+			. '<input type="button" value="' . _CANCEL . '" onclick="location.href=\'admin.php?fct=users\'" />'
+			. '</form></div>';
+	}
+	icms_cp_footer();
 }

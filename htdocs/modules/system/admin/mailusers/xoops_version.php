@@ -48,7 +48,7 @@ $modversion = array(
 	'license' => "GPL see LICENSE",
 	'official' => 1,
 	'image' => "mailusers.gif",
-	'hasAdmin' => 1,
+	'hasAdmin' => 0,
 	'adminpath' => "admin.php?fct=mailusers",
 	'category' => XOOPS_SYSTEM_MAILU,
 	'group' => _MD_AM_GROUPS_USERSANDGROUPS);
