@@ -493,6 +493,8 @@ function xoops_module_update_system(
 			}
 		}
 		unset($replacedByComposer, $obsoletePath);
+	}
+
 	/* Move the vendor directory of an uploaded release into the trust path */
 	// Every release package carries vendor/ in the web root; step 51 moves it only
 	// once. Runs on every update, and only when the web root holds a vendor
@@ -504,6 +506,30 @@ function xoops_module_update_system(
 		} catch (Throwable $e) {
 			echo '<span style="color:red;">' . htmlspecialchars($e->getMessage(), ENT_QUOTES) . "</span><br />";
 		}
+	}
+
+	/* Remove Find Users and Mail Users from the control panel search */
+	// Since 2.1 both are part of the Users page. Step 42 (update-13.php) added
+	// them to the search, the category with the misspelled fct=finduser. Runs on
+	// every update; deletes nothing once they are gone.
+	if (!$abortUpdate) {
+		$searchTables = [
+			"autosearch_list" => "url",
+			"autosearch_cat" => "cat_url",
+		];
+		foreach ($searchTables as $searchTable => $urlColumn) {
+			$table = new icms_db_legacy_updater_Table($searchTable);
+			if ($table->exists()) {
+				icms::$xoopsDB->queryF(
+					"DELETE FROM " . icms::$xoopsDB->prefix($searchTable) .
+					" WHERE `" . $urlColumn . "` IN (" .
+					"'/modules/system/admin.php?fct=findusers', " .
+					"'/modules/system/admin.php?fct=finduser', " .
+					"'/modules/system/admin.php?fct=mailusers')",
+				);
+			}
+		}
+		unset($searchTables, $searchTable, $urlColumn, $table);
 	}
 
 	/**

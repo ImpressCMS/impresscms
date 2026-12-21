@@ -47,7 +47,7 @@ $modversion = array(
 	'license' => "GPL see LICENSE",
 	'official' => 1,
 	'image' => "users.gif",
-	'hasAdmin' => 1,
+	'hasAdmin' => 0,
 	'adminpath' => "admin.php?fct=findusers",
 	'category' => XOOPS_SYSTEM_FINDU,
 	'group' => _MD_AM_GROUPS_USERSANDGROUPS);

@@ -136,7 +136,13 @@ function disableElement(target){
 	}
 }
 
-function xoopsCheckAll( form, switchId ) {
+/**
+ * Check or uncheck all checkboxes in a form, following the state of one checkbox
+ *
+ * @param {string} form      id (or name) of the form
+ * @param {string} switchId  id (or name) of the checkbox that switches the others
+ */
+function icms_checkall( form, switchId ) {
 	var eltForm = xoopsGetElementById(form);
 	var eltSwitch = xoopsGetElementById(switchId);
 	// You MUST NOT specify names, it's just kept for BC with the old lame crappy code
@@ -149,6 +155,15 @@ function xoopsCheckAll( form, switchId ) {
 			eltForm.elements[i].checked = eltSwitch.checked;
 		}
 	}
+}
+
+/**
+ * Alias of icms_checkall(), for backward compatibility
+ *
+ * @deprecated 2.1 use icms_checkall()
+ */
+function xoopsCheckAll( form, switchId ) {
+	return icms_checkall(form, switchId);
 }
 
 function xoopsCheckGroup( form, switchId, groupName ) {

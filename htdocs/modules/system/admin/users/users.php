@@ -29,13 +29,12 @@
 // Project: The XOOPS Project                                                //
 // ------------------------------------------------------------------------- //
 /**
- * Administration of users, main functions file
+ * Administration of users, helper functions: post synchronisation and mailing
  *
  * @copyright	http://www.impresscms.org/ The ImpressCMS Project
  * @license		LICENSE.txt
  * @package		System
  * @subpackage	Users
- * @version		SVN: $Id: users.php 12313 2013-09-15 21:14:35Z skenow $
  */
 if (!is_object(icms::$user)
 	|| !is_object($icmsModule)
@@ -44,303 +43,8 @@ if (!is_object(icms::$user)
 	exit('Access Denied');
 }
 
-/**
- * Displays user information form
- *
- */
-function displayUsers() {
-	global $icmsConfig, $icmsModule, $icmsConfigUser;
-	$userstart = isset($_GET['userstart']) ? (int) $_GET['userstart'] : 0;
-
-	icms_cp_header();
-	echo '<div class="CPbigTitle" style="background-image: url(' . ICMS_MODULES_URL . '/system/admin/users/images/users_big.png)">' . _MD_AM_USER . '</div><br />';
-	$member_handler = icms::handler('icms_member');
-	$usercount = $member_handler->getUserCount(new icms_db_criteria_Item('level', '-1', '!='));
-	$nav = new icms_view_PageNav($usercount, 200, $userstart, 'userstart', 'fct=users');
-	$editform = new icms_form_Theme(_AM_EDEUSER, 'edituser', 'admin.php');
-	$user_select = new icms_form_elements_Select('', 'uid');
-	$criteria = new icms_db_criteria_Compo();
-	$criteria->add(new icms_db_criteria_Item('level', '-1', '!='));
-	$criteria->setSort('uname');
-	$criteria->setOrder('ASC');
-	$criteria->setLimit(200);
-	$criteria->setStart($userstart);
-	$user_select->addOptionArray($member_handler->getUserList($criteria));
-	$user_select_tray = new icms_form_elements_Tray(_AM_NICKNAME, '<br />');
-	$user_select_tray->addElement($user_select);
-	$user_select_nav = new icms_form_elements_Label('', $nav->renderNav(4));
-	$user_select_tray->addElement($user_select_nav);
-
-	$op_select = new icms_form_elements_Select('', 'op');
-	$op_select->addOptionArray(array('modifyUser'=>_AM_MODIFYUSER, 'delUser'=>_AM_DELUSER));
-
-	$submit_button = new icms_form_elements_Button('', 'submit', _AM_GO, 'submit');
-	$fct_hidden = new icms_form_elements_Hidden('fct', 'users');
-	$editform->addElement($user_select_tray);
-	$editform->addElement($op_select);
-	$editform->addElement($submit_button);
-	$editform->addElement($fct_hidden);
-	$editform->display();
-
-	echo "<br />\n";
-	$usercount = $member_handler->getUserCount(new icms_db_criteria_Item('level', '-1'));
-	$nav = new icms_view_PageNav($usercount, 200, $userstart, 'userstart', 'fct=users');
-	$editform = new icms_form_Theme(_AM_REMOVED_USERS, 'edituser', 'admin.php');
-	$user_select = new icms_form_elements_Select('', 'uid');
-	$criteria = new icms_db_criteria_Compo();
-	$criteria->add(new icms_db_criteria_Item('level', '-1'));
-	$criteria->setSort('uname');
-	$criteria->setOrder('ASC');
-	$criteria->setLimit(200);
-	$criteria->setStart($userstart);
-	$user_select->addOptionArray($member_handler->getUserList($criteria));
-	$user_select_tray = new icms_form_elements_Tray(_AM_NICKNAME, '<br />');
-	$user_select_tray->addElement($user_select);
-	$user_select_nav = new icms_form_elements_Label('', $nav->renderNav(4));
-	$user_select_tray->addElement($user_select_nav);
-
-	$op_select = new icms_form_elements_Select('', 'op');
-	$op_select->addOptionArray(array('modifyUser'=>_AM_MODIFYUSER));
-
-	$submit_button = new icms_form_elements_Button('', 'submit', _AM_GO, 'submit');
-	$fct_hidden = new icms_form_elements_Hidden('fct', 'users');
-	$editform->addElement($user_select_tray);
-	$editform->addElement($op_select);
-	$editform->addElement($submit_button);
-	$editform->addElement($fct_hidden);
-	$editform->display();
-
-	echo "<br />\n";
-	$uid_value = '';
-	$uname_value = '';
-	$login_name_value = '';
-	$name_value = '';
-	$email_value = '';
-	$email_cbox_value = 0;
-	$url_value = '';
-	$timezone_value = $icmsConfig['default_TZ'];
-	$icq_value = '';
-	$aim_value = '';
-	$yim_value = '';
-	$msnm_value = '';
-	$location_value = '';
-	$occ_value = '';
-	$interest_value = '';
-	$sig_value = '';
-	$sig_cbox_value = 0;
-	$umode_value = $icmsConfig['com_mode'];
-	$uorder_value = $icmsConfig['com_order'];
-
-	include_once ICMS_INCLUDE_PATH .'/notification_constants.php';
-	$notify_method_value = XOOPS_NOTIFICATION_METHOD_PM;
-	$notify_mode_value = XOOPS_NOTIFICATION_MODE_SENDALWAYS;
-	$bio_value = '';
-	$rank_value = 0;
-	$mailok_value = 0;
-	$pass_expired_value = 0;
-	$op_value = 'addUser';
-	$form_title = _AM_ADDUSER;
-	$form_isedit = FALSE;
-	$language_value = $icmsConfig['language'];
-	$groups = array(XOOPS_GROUP_USERS);
-	include ICMS_MODULES_PATH . '/system/admin/users/userform.php';
-	icms_cp_footer();
-}
-
-/**
- * Logic and rendering for modifying a member profile
- *
- * @param object $user
- */
-function modifyUser($user) {
-	global $icmsConfig, $icmsModule;
-	icms_cp_header();
-	echo '<div class="CPbigTitle" style="background-image: url(' . ICMS_MODULES_URL . '/system/admin/users/images/users_big.png)">' . _MD_AM_USER . '</div><br />';
-	$member_handler = icms::handler('icms_member');
-	$user =& $member_handler->getUser($user);
-	if (is_object($user)) {
-		if (!$user->isActive()) {
-			icms_core_Message::confirm(array('fct' => 'users', 'op' => 'reactivate', 'uid' => $user->getVar('uid')), 'admin.php', _AM_NOTACTIVE);
-			icms_cp_footer();
-			exit();
-		}
-
-		$uid_value = $user->getVar('uid');
-		$uname_value = $user->getVar('uname', 'E');
-		$login_name_value = $user->getVar('login_name', 'E');
-		$name_value = $user->getVar('name', 'E');
-		$email_value = $user->getVar('email', 'E');
-		$email_cbox_value = $user->getVar('user_viewemail') ? 1 : 0;
-		$url_value = $user->getVar('url', 'E');
-		$temp = $user->getVar('theme');
-		$timezone_value = $user->getVar('timezone_offset');
-		$icq_value = $user->getVar('user_icq', 'E');
-		$aim_value = $user->getVar('user_aim', "E");
-		$yim_value = $user->getVar('user_yim', "E");
-		$msnm_value = $user->getVar('user_msnm', 'E');
-		$location_value = $user->getVar('user_from', 'E');
-		$occ_value = $user->getVar('user_occ', 'E');
-		$interest_value = $user->getVar('user_intrest', 'E');
-		$sig_value = $user->getVar('user_sig', 'E');
-		$sig_cbox_value = ($user->getVar('attachsig') == 1) ? 1 : 0;
-		$umode_value = $user->getVar('umode');
-		$uorder_value = $user->getVar('uorder');
-		$notify_method_value = $user->getVar('notify_method');
-		$notify_mode_value = $user->getVar('notify_mode');
-		$bio_value = $user->getVar('bio', 'E');
-		$rank_value = $user->rank(FALSE);
-		$mailok_value = $user->getVar('user_mailok', 'E');
-		$pass_expired_value = $user->getVar('pass_expired') ? 1 : 0;
-		$op_value = 'updateUser';
-		$form_title = _AM_UPDATEUSER . ': ' . $user->getVar('uname');
-		$language_value = $user->getVar('language');
-		$form_isedit = TRUE;
-		$groups = array_values($user->getGroups());
-		include ICMS_MODULES_PATH . '/system/admin/users/userform.php';
-		echo "<br /><strong>" . _AM_USERPOST . "</strong><br /><br />\n"
-			. "<table>\n"
-			. "<tr><td>" . _AM_COMMENTS . "</td><td>" . icms_conv_nr2local($user->getVar('posts')) . "</td></tr>\n"
-			. "</table>\n"
-			. "<br />" . _AM_PTBBTSDIYT . "<br />\n"
-			. "<form action=\"admin.php\" method=\"post\">\n"
-			. "<input type=\"hidden\" name=\"id\" value=\"" . $user->getVar('uid') . "\">"
-			. "<input type=\"hidden\" name=\"type\" value=\"user\">\n"
-			. "<input type=\"hidden\" name=\"fct\" value=\"users\">\n"
-			. "<input type=\"hidden\" name=\"op\" value=\"synchronize\">\n"
-			. icms::$security->getTokenHTML() . "\n"
-			. "<input type=\"submit\" value=\"" . _AM_SYNCHRONIZE . "\">\n"
-			. "</form>\n";
-	} else {
-		echo "<h4 style='text-align:" . _GLOBAL_LEFT . ";'>" . _AM_USERDONEXIT . "</h4>";
-	}
-	icms_cp_footer();
-}
-
-/**
- * Updates the member profile, saving the changes to the database
- *
- * @param $uid
- * @param $uname
- * @param $login_name
- * @param $name
- * @param $url
- * @param $email
- * @param $user_icq
- * @param $user_aim
- * @param $user_yim
- * @param $user_msnm
- * @param $user_from
- * @param $user_occ
- * @param $user_intrest
- * @param $user_viewemail
- * @param $user_avatar
- * @param $user_sig
- * @param $attachsig
- * @param $theme
- * @param $pass
- * @param $pass2
- * @param $rank
- * @param $bio
- * @param $uorder
- * @param $umode
- * @param $notify_method
- * @param $notify_mode
- * @param $timezone_offset
- * @param $user_mailok
- * @param $language
- * @param $pass_expired
- * @param $groups
- */
-function updateUser($uid, $uname, $login_name, $name, $url, $email, $user_icq, $user_aim, $user_yim,
-					$user_msnm, $user_from, $user_occ, $user_intrest, $user_viewemail, $user_avatar,
-					$user_sig, $attachsig, $theme, $pass, $pass2, $rank, $bio, $uorder, $umode, $notify_method,
-					$notify_mode, $timezone_offset, $user_mailok, $language,
-					$pass_expired, $groups = array()
-					) {
-	global $icmsConfig, $icmsModule, $icmsConfigUser;
-	$member_handler = icms::handler('icms_member');
-	$edituser =& $member_handler->getUser($uid);
-	if ($edituser->getVar('uname') != $uname && $member_handler->getUserCount(new icms_db_criteria_Item('uname', $uname)) > 0 || $edituser->getVar('login_name') != $login_name && $member_handler->getUserCount(new icms_db_criteria_Item('login_name', $login_name)) > 0) {
-		icms_cp_header();
-		echo '<div class="CPbigTitle" style="background-image: url(' . ICMS_MODULES_URL . '/system/admin/users/images/users_big.png)">' . _MD_AM_USER . '</div><br />';
-		echo _AM_UNAME . ' ' . $uname . ' ' . _AM_ALREADY_EXISTS;
-		icms_cp_footer();
-	} else {
-		$edituser->setVar('name', $name);
-		$edituser->setVar('uname', $uname);
-		$edituser->setVar('login_name', $login_name);
-		$edituser->setVar('email', $email);
-		$url = isset($url) ? formatURL($url) : '';
-		$edituser->setVar('url', $url);
-		$edituser->setVar('user_icq', $user_icq);
-		$edituser->setVar('user_from', $user_from);
-		if ($icmsConfigUser['allow_htsig'] == 0) {
-			$signature = strip_tags(icms_core_DataFilter::codeDecode($user_sig, 1));
-			$edituser->setVar('user_sig', icms_core_DataFilter::icms_substr($signature, 0, (int) $icmsConfigUser['sig_max_length']));
-		} else {
-			$signature = icms_core_DataFilter::checkVar($user_sig, 'html', 'input');
-			$edituser->setVar('user_sig', $signature);
-		}
-		$user_viewemail = (isset($user_viewemail) && $user_viewemail == 1) ? 1 : 0;
-		$edituser->setVar('user_viewemail', $user_viewemail);
-		$edituser->setVar('user_aim', $user_aim);
-		$edituser->setVar('user_yim', $user_yim);
-		$edituser->setVar('user_msnm', $user_msnm);
-		$attachsig = (isset($attachsig) && $attachsig == 1) ? 1 : 0;
-		$edituser->setVar('attachsig', $attachsig);
-		$edituser->setVar('timezone_offset', $timezone_offset);
-		$edituser->setVar('uorder', $uorder);
-		$edituser->setVar('umode', $umode);
-		$edituser->setVar('notify_method', $notify_method);
-		$edituser->setVar('notify_mode', $notify_mode);
-		$edituser->setVar('bio', $bio);
-		$edituser->setVar('rank', $rank);
-		$edituser->setVar('user_occ', $user_occ);
-		$edituser->setVar('user_intrest', $user_intrest);
-		$edituser->setVar('user_mailok', $user_mailok);
-		$edituser->setVar('language', $language);
-		if ($pass2 != '') {
-			if ($pass != $pass2) {
-				icms_cp_header();
-				echo "<strong>" . _AM_STNPDNM . "</strong>";
-				icms_cp_footer();
-				exit();
-			}
-
-			$icmspass = new icms_core_Password();
-			$edituser->setVar('pass_expired', $pass_expired);
-			$pass = $icmspass->encryptPass($pass);
-			$edituser->setVar('pass', $pass);
-		}
-		if (!$member_handler->insertUser($edituser)) {
-			icms_cp_header();
-			echo $edituser->getHtmlErrors();
-			icms_cp_footer();
-		} else {
-			if ($pass2 != '') {
-				// password changed: invalidate all remember-me tokens
-				icms_auth_Autologin::revokeAll($edituser->getVar('uid'));
-			}
-			if ($groups != array()) {
-				$oldgroups = $edituser->getGroups();
-				//If the edited user is the current user and the current user WAS in the webmaster's group and is NOT in the new groups array
-				if ($edituser->getVar('uid') == icms::$user->getVar('uid') && (in_array(XOOPS_GROUP_ADMIN, $oldgroups)) && !(in_array(XOOPS_GROUP_ADMIN, $groups))) {
-					//Add the webmaster's group to the groups array to prevent accidentally removing oneself from the webmaster's group
-					$groups[] = XOOPS_GROUP_ADMIN;
-				}
-				$member_handler = icms::handler('icms_member');
-				foreach ($oldgroups as $groupid) {
-					$member_handler->removeUsersFromGroup($groupid, array($edituser->getVar('uid')));
-				}
-				foreach (
-					$groups as $groupid) {$member_handler->addUserToGroup($groupid, $edituser->getVar('uid'));
-				}
-			}
-			redirect_header('admin.php?fct=users', 1, _AM_DBUPDATED);
-		}
-	}
-	exit();
-}
+/** number of recipients per mailing batch */
+define('SYSTEM_USERS_MAIL_BATCH', 100);
 
 /**
  * Update count of posts in comments and bb_posts (old forums)
@@ -369,7 +73,7 @@ function synchronize($id, $type) {
 				}
 			}
 			$sql = "UPDATE " . icms::$xoopsDB->prefix("users") . " SET posts = '". (int) $total_posts . "' WHERE uid = '". (int) $id . "'";
-			if (!$result = icms::$xoopsDB->query($sql)) {exit(sprintf(_AM_CNUUSER %s , $id));}
+			if (!$result = icms::$xoopsDB->query($sql)) {exit(sprintf(_AM_CNUUSER . ' %s', (int) $id));}
 			break;
 
 		case 'all users':
@@ -384,6 +88,234 @@ function synchronize($id, $type) {
 		default:
 			break;
 	}
-	redirect_header('admin.php?fct=users&amp;op=modifyUser&amp;uid=' . $id, 1, _AM_DBUPDATED);
+	redirect_header('admin.php?fct=users&amp;op=mod&amp;uid=' . (int) $id, 1, _AM_DBUPDATED);
 	exit();
+}
+
+/**
+ * Read the mailing parameters from the posted data
+ *
+ * @return array
+ */
+function system_users_mail_params() {
+	global $icmsConfig;
+	$scope = (isset($_POST['mail_scope']) && $_POST['mail_scope'] === 'filter') ? 'filter' : 'selected';
+
+	$uids = array();
+	foreach (array('mail_to_user', 'selected_icms_persistableobjects') as $key) {
+		if (isset($_POST[$key]) && is_array($_POST[$key])) {
+			$uids = array_merge($uids, $_POST[$key]);
+		}
+	}
+	$uids = array_values(array_unique(array_filter(array_map('intval', $uids), function ($uid) {
+		return $uid > 0;
+	})));
+
+	$send_to = array();
+	if (isset($_POST['mail_send_to']) && is_array($_POST['mail_send_to'])) {
+		$send_to = array_values(array_intersect(array('mail', 'pm'), $_POST['mail_send_to']));
+	}
+
+	$text = function ($key, $default = '') {
+		return (isset($_POST[$key]) && is_scalar($_POST[$key])) ? trim((string) $_POST[$key]) : $default;
+	};
+	$fromemail = !empty($icmsConfig['adminmail']) ? $icmsConfig['adminmail'] : icms::$user->getVar('email', 'n');
+
+	return array(
+		'scope' => $scope,
+		'uids' => $uids,
+		'send_to' => $send_to,
+		'fromname' => $text('mail_fromname', $icmsConfig['sitename']),
+		'fromemail' => $text('mail_fromemail', $fromemail),
+		'subject' => $text('mail_subject'),
+		'body' => $text('mail_body'),
+		'include_nomail' => !empty($_POST['mail_include_nomail']) ? 1 : 0,
+		'start' => isset($_POST['mail_start']) ? max(0, (int) $_POST['mail_start']) : 0,
+	);
+}
+
+/**
+ * Criteria for the recipients of a mailing
+ *
+ * Removed users never get mail. Users who do not accept mail are skipped,
+ * unless the administrator chose to include them.
+ *
+ * @param array $params see system_users_mail_params()
+ * @return icms_db_criteria_Compo
+ */
+function system_users_mail_criteria(array $params) {
+	include_once ICMS_MODULES_PATH . '/system/admin/users/class/filter.php';
+	if ($params['scope'] == 'filter') {
+		$criteria = SystemUsersFilter::fromSession()->getCriteria();
+	} else {
+		$criteria = new icms_db_criteria_Compo();
+		$uids = count($params['uids']) > 0 ? $params['uids'] : array(0);
+		$criteria->add(new icms_db_criteria_Item('uid', '(' . implode(',', array_map('intval', $uids)) . ')', 'IN'));
+	}
+	$criteria->add(new icms_db_criteria_Item('level', 0, '>='));
+	if (!$params['include_nomail']) {
+		$criteria->add(new icms_db_criteria_Item('user_mailok', 1));
+	}
+	return $criteria;
+}
+
+/**
+ * Hidden fields that carry the mailing to the next step
+ *
+ * @param icms_form_Theme $form
+ * @param array $params
+ * @param bool $withMessage also carry from-name, subject, body etc.
+ */
+function system_users_mail_hidden(&$form, array $params, $withMessage) {
+	$esc = function ($value) {
+		return htmlspecialchars((string) $value, ENT_QUOTES, _CHARSET);
+	};
+	$form->addElement(new icms_form_elements_Hidden('mail_scope', $params['scope']));
+	foreach ($params['uids'] as $uid) {
+		$form->addElement(new icms_form_elements_Hidden('mail_to_user[]', (int) $uid));
+	}
+	if ($withMessage) {
+		foreach (array('fromname', 'fromemail', 'subject', 'body') as $key) {
+			$form->addElement(new icms_form_elements_Hidden('mail_' . $key, $esc($params[$key])));
+		}
+		foreach ($params['send_to'] as $v) {
+			$form->addElement(new icms_form_elements_Hidden('mail_send_to[]', $esc($v)));
+		}
+		$form->addElement(new icms_form_elements_Hidden('mail_include_nomail', (int) $params['include_nomail']));
+	}
+}
+
+/**
+ * Show the form to mail the selected users, or all users matching the filter
+ *
+ * @param array $params see system_users_mail_params()
+ */
+function system_users_mail_form(array $params) {
+	global $icmsConfig;
+	$member_handler = icms::handler('icms_member');
+
+	$form = new icms_form_Theme(_AM_USERS_MAIL_TITLE, 'mailusers', 'admin.php?fct=users', 'post', true);
+	system_users_mail_hidden($form, $params, false);
+
+	if ($params['scope'] == 'filter') {
+		$count = $member_handler->getUserCount(system_users_mail_criteria(array_merge($params, array('include_nomail' => 1))));
+		$form->addElement(new icms_form_elements_Label(_AM_USERS_MAIL_TO, sprintf(_AM_USERS_MAIL_FILTERED, icms_conv_nr2local($count))));
+	} else {
+		if (count($params['uids']) == 0) {
+			redirect_header('admin.php?fct=users', 3, _AM_NOUSERS);
+		}
+		$names = array();
+		$criteria = new icms_db_criteria_Item('uid', '(' . implode(',', $params['uids']) . ')', 'IN');
+		foreach ($member_handler->getUserList($criteria) as $uid => $uname) {
+			$names[] = '<a href="' . ICMS_URL . '/userinfo.php?uid=' . (int) $uid . '" rel="external">' . $uname . '</a>';
+		}
+		$form->addElement(new icms_form_elements_Label(_AM_USERS_MAIL_TO, implode(', ', $names)));
+	}
+
+	$form->addElement(new icms_form_elements_Text(_AM_USERS_MAIL_FROMNAME, 'mail_fromname', 30, 255, htmlspecialchars($icmsConfig['sitename'], ENT_QUOTES, _CHARSET)));
+	$form->addElement(new icms_form_elements_Text(_AM_USERS_MAIL_FROMEMAIL, 'mail_fromemail', 30, 255, htmlspecialchars($params['fromemail'], ENT_QUOTES, _CHARSET)));
+	$subject_caption = _AM_USERS_MAIL_SUBJECT . "<br /><br /><span style='font-size:x-small;font-weight:bold;'>" . _AM_USERS_MAIL_TAGS
+		. "</span><br /><span style='font-size:x-small;font-weight:normal;'>" . _AM_USERS_MAIL_TAGS2 . "</span>";
+	$subject = new icms_form_elements_Text($subject_caption, 'mail_subject', 50, 255);
+	$form->addElement($subject, true);
+	$body_caption = _AM_USERS_MAIL_BODY . "<br /><br /><span style='font-size:x-small;font-weight:bold;'>" . _AM_USERS_MAIL_TAGS
+		. "</span><br /><span style='font-size:x-small;font-weight:normal;'>" . _AM_USERS_MAIL_TAGS1 . "<br />" . _AM_USERS_MAIL_TAGS2
+		. "<br />" . _AM_USERS_MAIL_TAGS3 . "<br />" . _AM_USERS_MAIL_TAGS4 . "</span>";
+	$form->addElement(new icms_form_elements_Textarea($body_caption, 'mail_body', '', 10), true);
+	$to = new icms_form_elements_Checkbox(_AM_USERS_MAIL_SENDTO, 'mail_send_to', 'mail');
+	$to->addOption('mail', _AM_EMAIL);
+	$to->addOption('pm', _AM_USERS_PM);
+	$form->addElement($to);
+	$include = new icms_form_elements_Checkbox('', 'mail_include_nomail', 0);
+	$include->addOption(1, _AM_USERS_MAIL_INCLUDE_NOMAIL);
+	$form->addElement($include);
+	$form->addElement(new icms_form_elements_Hidden('mail_start', 0));
+	$form->addElement(new icms_form_elements_Hidden('op', 'mailsend'));
+	$form->addElement(new icms_form_elements_Button('', 'mail_submit', _SEND, 'submit'));
+
+	icms_cp_header();
+	system_users_title();
+	$form->display();
+	icms_cp_footer();
+}
+
+/**
+ * Send one batch of a mailing, and offer the next batch
+ *
+ * E-mail goes to every recipient; private messages only to active users.
+ *
+ * @param array $params see system_users_mail_params()
+ */
+function system_users_mail_send(array $params) {
+	$member_handler = icms::handler('icms_member');
+	$criteria = system_users_mail_criteria($params);
+	$total = $member_handler->getUserCount($criteria);
+	$criteria->setSort('uid');
+	$criteria->setOrder('ASC');
+	$criteria->setStart($params['start']);
+	$criteria->setLimit(SYSTEM_USERS_MAIL_BATCH);
+	$recipients = $member_handler->getUsers($criteria);
+
+	icms_cp_header();
+	system_users_title();
+	if ($params['subject'] === '' || $params['body'] === '' || count($params['send_to']) == 0) {
+		icms_core_Message::error(_AM_YMCACF);
+		icms_cp_footer();
+		return;
+	}
+	if (count($recipients) == 0) {
+		echo '<h4>' . _AM_USERS_MAIL_NOMATCH . '</h4>';
+		icms_cp_footer();
+		return;
+	}
+
+	foreach ($params['send_to'] as $method) {
+		$mailer = new icms_messaging_Handler();
+		$count = 0;
+		foreach ($recipients as $recipient) {
+			if ($method == 'pm' && (int) $recipient->getVar('level') < 1) {
+				continue;
+			}
+			$mailer->setToUsers($recipient);
+			$count++;
+		}
+		if ($count == 0) {
+			continue;
+		}
+		if ($method == 'mail') {
+			$mailer->useMail();
+			$mailer->setFromName($params['fromname']);
+			$mailer->setFromEmail($params['fromemail']);
+		} else {
+			$mailer->usePM();
+		}
+		$mailer->setSubject($params['subject']);
+		$mailer->setBody($params['body']);
+		$mailer->send(true);
+		echo $mailer->getSuccess();
+		echo $mailer->getErrors();
+		unset($mailer);
+	}
+
+	$next = $params['start'] + SYSTEM_USERS_MAIL_BATCH;
+	if ($total > $next) {
+		$form = new icms_form_Theme(_AM_USERS_MAIL_TITLE, 'mailusers', 'admin.php?fct=users', 'post', true);
+		system_users_mail_hidden($form, $params, true);
+		$form->addElement(new icms_form_elements_Label(_AM_USERS_MAIL_SENT, sprintf(_AM_USERS_MAIL_SENTNUM, $params['start'] + 1, $next, $total)));
+		$form->addElement(new icms_form_elements_Hidden('mail_start', $next));
+		$form->addElement(new icms_form_elements_Hidden('op', 'mailsend'));
+		$form->addElement(new icms_form_elements_Button('', 'mail_submit', _AM_USERS_MAIL_NEXT, 'submit'));
+		$form->display();
+	} else {
+		echo '<h4>' . _AM_USERS_MAIL_DONE . '</h4>';
+	}
+	icms_cp_footer();
+}
+
+/**
+ * The title of the users admin pages
+ */
+function system_users_title() {
+	echo '<div class="CPbigTitle" style="background-image: url(' . ICMS_MODULES_URL
+		. '/system/admin/users/images/users_big.png)">' . _MD_AM_USER . '</div><br />';
 }
