@@ -253,7 +253,7 @@ define( "_TRUST_PATH_HELP", "Attenzione: il sistema non riesce a raggiungere la 
 define( "_PROTECTOR_NOT_FOUND", "Attenzione: il sistema non &egrave; in grado di trovare se Protector &egrave; installato o attivo sul tuo sito.<br />Raccomandiamo caldamente che tu installi o attivi il modulo Protector per migliorare le condizioni di sicurezza del tuo sito.<br />Un ringraziamento a GIJOE per questo utilissimo strumento.<br /><a target='_blank' href='http://wiki.impresscms.org/index.php?title=Protector'>Clicca qui per avere maggiori informazioni su protector. (in inglese)</a><br /><a target='_blank' href='http://xoops.peak.ne.jp/modules/mydownloads/singlefile.php?lid=105&cid=1'>Clicca qui per scaricare l'ultima versione di Protector.</a>" );
 
 define('_MODABOUT_ABOUT', 'Info');
-// if you have troubles with this font on your language or it is not working, download tcpdf from: http://www.tecnick.com/public/code/cp_dpage.php?aiocp_dp=tcpdf and add the required font in libraries/tcpdf/fonts then write down the font name here. system will then load this font for your language.
+// if you have troubles with this font on your language or it is not working, convert a font with tools/tcpdf_addfont.php of TCPDF (tecnickcom/tcpdf), put it in libraries/tcpdf/fonts (see README.md there) and write down the font name here. system will then load this font for your language.
 define('_PDF_LOCAL_FONT', '');
 define('_CALENDAR_TYPE',''); // this value is for the local java calendar used in this system, if you're not sure about this leave this value as it is!
 define('_CALENDAR','Calendario');

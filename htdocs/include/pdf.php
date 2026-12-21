@@ -47,16 +47,26 @@ function Generate_PDF ($content, $doc_title, $doc_keywords) {
 	$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
 	$pdf->setImageScale(PDF_IMAGE_SCALE_RATIO); //set image scale factor
 
-	$pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
-	$pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
-
 	$pdf->setLanguageArray($l); //set language items
-	// set font
-	$TextFont = (@_PDF_LOCAL_FONT && file_exists(ICMS_PDF_LIB_PATH.'/fonts/'._PDF_LOCAL_FONT.'.php')) ? _PDF_LOCAL_FONT : 'dejavusans';
-	$pdf -> SetFont($TextFont);
 
-	//initialize document
-	$pdf->AliasNbPages();
+	// A font of the language from libraries/tcpdf/fonts has to be added first, in every
+	// style: TCPDF only looks for <name>b.php, <name>i.php and <name>bi.php next to the
+	// given file, and otherwise uses <name>.php with a simulated style.
+	$localFont = icms_pdf_local_font();
+	$mainFont = PDF_FONT_NAME_MAIN;
+	$dataFont = PDF_FONT_NAME_DATA;
+	if ($localFont !== null && $localFont[1] !== null) {
+		$fontDir = dirname($localFont[1]) . '/';
+		foreach (array('', 'B', 'I', 'BI') as $fontStyle) {
+			$pdf->AddFont($localFont[0], $fontStyle, $fontDir . $localFont[0] . strtolower($fontStyle) . '.php');
+		}
+		$mainFont = $dataFont = $localFont[0];
+	}
+	$pdf->setHeaderFont(Array($mainFont, '', PDF_FONT_SIZE_MAIN));
+	$pdf->setFooterFont(Array($dataFont, '', PDF_FONT_SIZE_DATA));
+	$pdf->SetFont($mainFont);
+
+	//initialize document (TCPDF replaces the page number aliases itself)
 	$pdf->AddPage();
 	$pdf->writeHTML($content, true, 0);
 	return $pdf->Output();
