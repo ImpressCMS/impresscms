@@ -136,7 +136,7 @@ switch ($op) {
 			$count = 0;
 			if ($email) {
 				$sql = sprintf('SELECT COUNT(*) FROM %s WHERE email = %s',
-						icms::$xoopsDB->prefix('users'), icms::$xoopsDB->quoteString(addslashes($email)));
+						icms::$xoopsDB->prefix('users'), icms::$xoopsDB->quoteString($email));
 				$result = icms::$xoopsDB->query($sql);
 				list($count) = icms::$xoopsDB->fetchRow($result);
 				if ($count > 1) {
@@ -171,7 +171,7 @@ switch ($op) {
 			$count = 0;
 			if ($uname) {
 				$sql = sprintf('SELECT COUNT(*) FROM %s WHERE uname = %s',
-						icms::$xoopsDB->prefix('users'), icms::$xoopsDB->quoteString(addslashes($uname)));
+						icms::$xoopsDB->prefix('users'), icms::$xoopsDB->quoteString($uname));
 				$result = icms::$xoopsDB->query($sql);
 				list($count) = icms::$xoopsDB->fetchRow($result);
 				if ($count > 1) {
@@ -187,8 +187,8 @@ switch ($op) {
 				: '';
 
 			$member_handler = icms::handler('icms_member');
-			$username = $member_handler->getUser($uid)->getVar('login_name');
-			if (!$member_handler->loginUser(addslashes($username), $oldpass)) {
+			$username = $member_handler->getUser($uid)->getVar('login_name', 'n');
+			if (!$member_handler->loginUser($username, $oldpass)) {
 				$errors[] = _US_SORRYINCORRECTPASS;
 			}
 
@@ -286,6 +286,15 @@ switch ($op) {
 				/** Include the footer file to complete page rendering */
 				include ICMS_ROOT_PATH . '/footer.php';
 			} else {
+				if ($password != '') {
+					// password changed: invalidate all remember-me tokens, keep this device remembered
+					$hadToken = icms_auth_Autologin::hasCookie();
+					icms_auth_Autologin::revokeAll($edituser->getVar('uid'));
+					icms_auth_Autologin::clearCookie();
+					if ($hadToken && $edituser->getVar('uid') == icms::$user->getVar('uid')) {
+						icms_auth_Autologin::issue($edituser);
+					}
+				}
 				redirect_header('userinfo.php?uid=' . $uid, 1, _US_PROFUPDATED);
 			}
 			exit();

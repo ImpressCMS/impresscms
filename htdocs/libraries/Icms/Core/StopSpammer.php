@@ -43,7 +43,7 @@ class StopSpammer {
 	 * @param string $value value to validate
 	 * @return true if spammer was found with passed info
 	 */
-	public function checkForField(string $field, string $value): bool {
+	public function checkForField(string $field, string $value) {
 		$spam = false;
 
 		$url = $this->api_url . $field . '=' . urlencode($value);
@@ -87,7 +87,7 @@ class StopSpammer {
 	 * @param string $username username to check
 	 * @return true if spammer was found with this username
 	 */
-	public function badUsername(string $username): bool {
+	public function badUsername(string $username) {
 		return $this->checkForField('username', $username);
 	}
 
@@ -97,7 +97,7 @@ class StopSpammer {
 	 * @param string $email email to check
 	 * @return true if spammer was found with this email
 	 */
-	public function badEmail(string $email): bool {
+	public function badEmail(string $email) {
 		return $this->checkForField('email', $email);
 	}
 
@@ -107,7 +107,7 @@ class StopSpammer {
 	 * @param string $ip ip to check
 	 * @return true if spammer was found with this IP
 	 */
-	public function badIP(string $ip): bool {
+	public function badIP(string $ip) {
 	    // return TRUE if it's not a valid IP
 	    if (!filter_var($ip, FILTER_VALIDATE_IP)) return TRUE;
 	    // return FALSE if it is a valid IPv6 address - only until IPv6 can be checked without error

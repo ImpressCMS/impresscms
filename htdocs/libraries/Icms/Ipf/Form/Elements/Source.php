@@ -48,7 +48,7 @@ class Source extends \Icms\Form\Elements\Textarea {
 	 * Renders the editor
 	 * @return	string  the constructed html string for the editor
 	 */
-	public function render(): string {
+	public function render() {
 		if ($this->_editor) {
 			return $this->_editor->render();
 		} else {

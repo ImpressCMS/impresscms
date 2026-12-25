@@ -121,7 +121,7 @@ class Select extends Element
      *
      * @return bool
      */
-    public function isMultiple(): bool
+    public function isMultiple()
     {
         return $this->_multiple;
     }
@@ -131,7 +131,7 @@ class Select extends Element
      *
      * @return int
      */
-    public function getSize(): int
+    public function getSize()
     {
         return $this->_size;
     }
@@ -142,7 +142,7 @@ class Select extends Element
      * @param bool $encode To sanitize the text?
      * @return array<string>
      */
-    public function getValue(bool $encode = false): array
+    public function getValue(bool $encode = false)
     {
         if (!$encode) {
             return $this->_value;
@@ -159,7 +159,7 @@ class Select extends Element
      *
      * @param mixed $value
      */
-    public function setValue($value): void
+    public function setValue($value)
     {
         if (is_array($value)) {
             foreach ($value as $v) {
@@ -176,7 +176,7 @@ class Select extends Element
      * @param string $value "value" attribute
      * @param string $name "name" attribute
      */
-    public function addOption(string $value, string $name = ''): void
+    public function addOption(string $value, string $name = '')
     {
         if ($name !== '') {
             $this->_options[$value] = $name;
@@ -190,7 +190,7 @@ class Select extends Element
      *
      * @param array<string,string> $options Associative array of value->name pairs
      */
-    public function addOptionArray(array $options): void
+    public function addOptionArray(array $options)
     {
         if (is_array($options)) {
             foreach ($options as $k => $v) {
@@ -207,7 +207,7 @@ class Select extends Element
      * @param int $encode To sanitize the text? potential values: 0 - skip; 1 - only for value; 2 - for both value and name
      * @return array<string,string> Associative array of value->name pairs
      */
-    public function getOptions(int $encode = 0): array
+    public function getOptions(int $encode = 0)
     {
         if ($encode === 0) {
             return $this->_options;
@@ -226,7 +226,7 @@ class Select extends Element
      *
      * @return string HTML
      */
-    public function render(): string
+    public function render()
     {
         $eleName = $this->getName();
         $eleValue = $this->getValue();

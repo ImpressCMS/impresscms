@@ -116,7 +116,7 @@ class Button extends \Icms\Form\Element {
 	 *
 	 * @return	string
 	 */
-		public function render(): string {
+		public function render() {
 	$this->tpl = new \Icms\View\Tpl();
 	$this->tpl->assign('type', $this->getType());
 	$this->tpl->assign('name', $this->getName());

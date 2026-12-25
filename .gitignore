@@ -6,3 +6,8 @@
 
 # Build output
 /var/
+
+# Composer dependencies, installed from htdocs/composer.lock
+/htdocs/vendor/
+/htdocs/var/
+/htdocs/.phpunit.result.cache

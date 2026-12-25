@@ -169,7 +169,7 @@ class Radio extends \Icms\Form\Element {
 	 *
 	 * @return	string	HTML
 	 */
-		public function render(): string {
+		public function render() {
 		$ret = "";
 		$ele_name = $this->getName();
 		$ele_value = $this->getValue();

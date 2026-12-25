@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace File;
+namespace Icms\Tests\Unit\File;
 
 use Icms\Tests\Support\LegacyAliasAssertions;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,6 +34,7 @@ final class AliasesTest extends TestCase
         ];
     }
 
+    /** @dataProvider aliasProvider */
     #[DataProvider('aliasProvider')]
     public function testLegacyAliasResolvesToModernClass(string $modern, string $legacy): void
     {

@@ -98,10 +98,75 @@ class Protector {
 		return $instance;
 	}
 
+	/**
+	 * Runs a query with bound parameters on the PDO connection
+	 *
+	 * @param string $sql
+	 * @param array<int, mixed> $params
+	 * @return PDOStatement|false false when the query could not be executed
+	 */
+	protected function executePrepared(string $sql, array $params = array())
+	{
+		$statement = icms::$db->prepare($sql);
+		if (! $statement) {
+			return false;
+		}
+
+		if (! $statement->execute($params)) {
+			return false;
+		}
+
+		return $statement;
+	}
+
+	/**
+	 * Returns a server variable as an unfiltered string, capped to the column length (255)
+	 * The value is only ever passed as a bound parameter and escaped on output.
+	 */
+	protected function serverValue(string $name): string
+	{
+		return $this->asciiValue((string) ($_SERVER[$name] ?? ''), 255);
+	}
+
+	/**
+	 * Makes a request value safe to store in a text column of any character set
+	 *
+	 * In strict SQL mode the database refuses a row with invalid or unsupported characters,
+	 * and a refused row is not counted. Bytes outside ASCII are therefore percent-encoded.
+	 *
+	 * @param string $value     raw request value
+	 * @param int    $maxLength maximum length of the result
+	 */
+	protected function asciiValue(string $value, int $maxLength): string
+	{
+		$encoded = preg_replace_callback(
+			'/[\x80-\xFF]/',
+			static function (array $match): string {
+				return rawurlencode($match[0]);
+			},
+			substr($value, 0, $maxLength)
+		);
+
+		return substr((string) $encoded, 0, $maxLength);
+	}
+
+	/**
+	 * Returns the IP address of the client, or an empty string when there is no valid one
+	 *
+	 * Reads $_SERVER, because filter_input(INPUT_SERVER) can return null under (Fast)CGI.
+	 */
+	protected function remoteAddress(): string
+	{
+		return (string) filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP);
+	}
+
 	function updateConfIntoDb($name, $value) {
 		$constpref = '_MI_' . strtoupper($this->mydirname);
 
-		icms::$xoopsDB->queryF("UPDATE `" . icms::$xoopsDB->prefix("config") . "` SET `conf_value`='" . addslashes($value) . "' WHERE `conf_title` like '" . $constpref . "%' AND `conf_name`='" . addslashes($name) . "' LIMIT 1");
+		$this->executePrepared(
+			'UPDATE `' . icms::$xoopsDB->prefix('config') . '` SET `conf_value` = ? WHERE `conf_title` LIKE ? AND `conf_name` = ? LIMIT 1',
+			array((string) $value, $constpref . '%', (string) $name)
+		);
 		$this->updateConfFromDB();
 	}
 
@@ -152,11 +217,8 @@ class Protector {
 				setcookie(session_name(), '', time() - 3600, '/', '', 0);
 			}
 
-			// clear autologin cookie
-			$xoops_cookie_path = defined('ICMS_COOKIE_PATH') ? ICMS_COOKIE_PATH : preg_replace('?http://[^/]+(/.*)$?', "$1", ICMS_URL);
-			if ($xoops_cookie_path == ICMS_URL) $xoops_cookie_path = '/';
-			setcookie('autologin_uname', '', time() - 3600, $xoops_cookie_path, '', 0);
-			setcookie('autologin_pass', '', time() - 3600, $xoops_cookie_path, '', 0);
+			// clear autologin (remember me) cookie
+			setcookie('icms_autologin', '', time() - 3600, '/', '', 0);
 		}
 
 		if ($redirect_to_top) {
@@ -187,8 +249,8 @@ class Protector {
 		// --
 
 		// this is not reliable - and we need to filter
-		$ip = filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP);
-		$agent = filter_input(INPUT_SERVER, 'HTTP_USER_AGENT', FILTER_SANITIZE_STRING);
+		$ip = $this->remoteAddress();
+		$agent = $this->serverValue('HTTP_USER_AGENT');
 		// --
 
 		if ($unique_check) {
@@ -200,7 +262,12 @@ class Protector {
 			}
 		}
 
-		icms::$xoopsDB->queryF("INSERT INTO " . XOOPS_DB_PREFIX . "_" . $this->mydirname . "_log SET ip='" . $ip . "',agent='" . $agent . "',type='" . addslashes($type) . "',description='" . addslashes($this->message) . "',uid='" . (int) $uid . "',timestamp=NOW()");
+		$sql4insertlog = 'INSERT INTO `' . XOOPS_DB_PREFIX . '_' . $this->mydirname . '_log` SET ip = ?, agent = ?, type = ?, description = ?, uid = ?, timestamp = NOW()';
+		$message = (string) $this->message;
+		if (! $this->executePrepared($sql4insertlog, array((string) $ip, $agent, (string) $type, $message, (int) $uid))) {
+			// the message holds request data that the column cannot store as it is
+			$this->executePrepared($sql4insertlog, array((string) $ip, $agent, (string) $type, $this->asciiValue($message, 65535), (int) $uid));
+		}
 		$this->_logged = true;
 		return true;
 	}
@@ -247,7 +314,7 @@ class Protector {
 	}
 
 	function register_bad_ips($jailed_time = 0, $ip = null) {
-		if (empty($ip)) $ip = filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP);
+		if (empty($ip)) $ip = $this->remoteAddress();
 		if (empty($ip)) return false;
 
 		$bad_ips = $this->get_bad_ips(true);
@@ -306,7 +373,7 @@ class Protector {
 				switch (substr($ip, -1)) {
 					case '.':
 						// foward match
-						if (substr(filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP), 0, strlen($ip)) == $ip) {
+						if (substr($this->remoteAddress(), 0, strlen($ip)) == $ip) {
 							$this->ip_matched_info = $info;
 							return true;
 						}
@@ -322,14 +389,14 @@ class Protector {
 					case '8':
 					case '9':
 						// full match
-						if (filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP) == $ip) {
+						if ($this->remoteAddress() == $ip) {
 							$this->ip_matched_info = $info;
 							return true;
 						}
 						break;
 					default:
 						// perl regex
-						if (@preg_match($ip, filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP))) {
+						if (@preg_match($ip, $this->remoteAddress())) {
 							$this->ip_matched_info = $info;
 							return true;
 						}
@@ -342,7 +409,7 @@ class Protector {
 	}
 
 	function deny_by_htaccess($ip = null) {
-		if (empty($ip)) $ip = filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP);
+		if (empty($ip)) $ip = $this->remoteAddress();
 		if (empty($ip)) return false;
 		if (!function_exists('file_get_contents')) return false;
 
@@ -714,12 +781,14 @@ class Protector {
 	function check_dos_attack($uid = 0, $can_ban = false) {
 		if ($this->_done_dos) return true;
 
-		$ip4sql = filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP);
-		$uri4sql = filter_input(INPUT_SERVER, 'REQUEST_URI', FILTER_SANITIZE_STRING);
+		$ip4sql = $this->remoteAddress();
+		$uri4sql = $this->serverValue('REQUEST_URI');
 		if (empty($ip4sql) || $ip4sql == '') return true;
 
+		$accessTable = XOOPS_DB_PREFIX . '_' . $this->mydirname . '_access';
+
 		// gargage collection
-		$result = icms::$xoopsDB->queryF("DELETE FROM " . icms::$xoopsDB->prefix($this->mydirname . "_access") . " WHERE expire < UNIX_TIMESTAMP()");
+		$result = icms::$db->exec('DELETE FROM `' . $accessTable . '` WHERE expire < UNIX_TIMESTAMP()');
 
 		// for older versions before updating this module
 		if ($result === false) {
@@ -728,24 +797,25 @@ class Protector {
 		}
 
 		// sql for recording access log (INSERT should be placed after SELECT)
-		$sql4insertlog = "INSERT INTO " . icms::$xoopsDB->prefix($this->mydirname . "_access") . " SET ip='$ip4sql',request_uri='$uri4sql',expire=UNIX_TIMESTAMP()+'" . (int) $this->_conf['dos_expire'] . "'";
+		$sql4insertlog = 'INSERT INTO `' . $accessTable . '` SET ip = ?, request_uri = ?, expire = UNIX_TIMESTAMP() + ?';
+		$params4insertlog = array($ip4sql, $uri4sql, (int) $this->_conf['dos_expire']);
 
 		// bandwidth limitation
 		if (@$this->_conf['bwlimit_count'] >= 10) {
-			$result = icms::$xoopsDB->query("SELECT COUNT(*) FROM " . icms::$xoopsDB->prefix($this->mydirname . "_access"));
-			list($bw_count) = icms::$xoopsDB->fetchRow($result);
+			$result = $this->executePrepared('SELECT COUNT(*) FROM `' . $accessTable . '`');
+			$bw_count = $result ? (int) $result->fetchColumn() : 0;
 			if ($bw_count > $this->_conf['bwlimit_count']) {
 				$this->write_file_bwlimit(time() + $this->_conf['dos_expire']);
 			}
 		}
 
 		// F5 attack check (High load & same URI)
-		$result = icms::$xoopsDB->query("SELECT COUNT(*) FROM " . icms::$xoopsDB->prefix($this->mydirname . "_access") . " WHERE ip='$ip4sql' AND request_uri='$uri4sql'");
-		list($f5_count) = icms::$xoopsDB->fetchRow($result);
+		$result = $this->executePrepared('SELECT COUNT(*) FROM `' . $accessTable . '` WHERE ip = ? AND request_uri = ?', array($ip4sql, $uri4sql));
+		$f5_count = $result ? (int) $result->fetchColumn() : 0;
 		if ($f5_count > $this->_conf['dos_f5count']) {
 
 			// delayed insert
-			icms::$xoopsDB->queryF($sql4insertlog);
+			$this->executePrepared($sql4insertlog, $params4insertlog);
 
 			// extends the expires of the IP with 5 minutes at least (pending)
 			// $result = icms::$xoopsDB->queryF( "UPDATE ".icms::$xoopsDB->prefix($this->mydirname."_access")." SET expire=UNIX_TIMESTAMP()+300 WHERE ip='$ip4sql' AND expire<UNIX_TIMESTAMP()+300" ) ;
@@ -788,11 +858,11 @@ class Protector {
 		}
 
 		// Crawler check (High load & different URI)
-		$result = icms::$xoopsDB->query("SELECT COUNT(*) FROM " . icms::$xoopsDB->prefix($this->mydirname . "_access") . " WHERE ip='$ip4sql'");
-		list($crawler_count) = icms::$xoopsDB->fetchRow($result);
+		$result = $this->executePrepared('SELECT COUNT(*) FROM `' . $accessTable . '` WHERE ip = ?', array($ip4sql));
+		$crawler_count = $result ? (int) $result->fetchColumn() : 0;
 
 		// delayed insert
-		icms::$xoopsDB->queryF($sql4insertlog);
+		$this->executePrepared($sql4insertlog, $params4insertlog);
 
 		if ($crawler_count > $this->_conf['dos_crcount']) {
 
@@ -829,36 +899,58 @@ class Protector {
 		return true;
 	}
 
+	/**
+	 * Determines which login name an attempt has to be counted for
+	 *
+	 * A submitted login form always counts, whatever the autologin cookie contains.
+	 *
+	 * @return string|null null when there is no attempt to count
+	 */
+	protected function bruteForceTarget(bool $isFormLogin, string $postedName, string $cookieName): ?string
+	{
+		if ($isFormLogin) {
+			return $postedName;
+		}
+
+		// some UA send 'deleted' as a value of the deleted cookie.
+		return $cookieName === 'deleted' ? null : $cookieName;
+	}
+
 	//
 	function check_brute_force() {
-		$ip4sql = filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP);
-		$uri4sql = filter_input(INPUT_SERVER, 'REQUEST_URI', FILTER_SANITIZE_STRING);
+		$ip4sql = $this->remoteAddress();
+		$uri4sql = $this->serverValue('REQUEST_URI');
 		if (empty($ip4sql) || $ip4sql == '') return true;
 
-		$victim_uname = empty($_COOKIE['autologin_uname']) ? filter_input(INPUT_POST, 'uname', FILTER_SANITIZE_STRING) : filter_input(INPUT_COOKIE, 'autologin_uname', FILTER_SANITIZE_STRING);
-		// some UA send 'deleted' as a value of the deleted cookie.
-		if ($victim_uname == 'deleted') return;
-		$mal4sql = addslashes("BRUTE FORCE: $victim_uname");
+		$victim_uname = $this->bruteForceTarget(
+			!empty($_POST['uname']) && !empty($_POST['pass']),
+			(string) filter_input(INPUT_POST, 'uname', FILTER_UNSAFE_RAW),
+			(string) filter_input(INPUT_COOKIE, 'autologin_uname', FILTER_UNSAFE_RAW)
+		);
+		if ($victim_uname === null) return;
+		$mal4sql = $this->asciiValue("BRUTE FORCE: $victim_uname", 255);
+
+		$accessTable = XOOPS_DB_PREFIX . '_' . $this->mydirname . '_access';
 
 		// gargage collection
-		$result = icms::$xoopsDB->queryF("DELETE FROM " . icms::$xoopsDB->prefix($this->mydirname . "_access") . " WHERE expire < UNIX_TIMESTAMP()");
-
-		// sql for recording access log (INSERT should be placed after SELECT)
-		$sql4insertlog = "INSERT INTO " . icms::$xoopsDB->prefix($this->mydirname . "_access") . " SET ip='$ip4sql',request_uri='$uri4sql',malicious_actions='$mal4sql',expire=UNIX_TIMESTAMP()+600";
+		icms::$db->exec('DELETE FROM `' . $accessTable . '` WHERE expire < UNIX_TIMESTAMP()');
 
 		// count check
-		$result = icms::$xoopsDB->query("SELECT COUNT(*) FROM " . icms::$xoopsDB->prefix($this->mydirname . "_access") . " WHERE ip='$ip4sql' AND malicious_actions like 'BRUTE FORCE:%'");
-		list($bf_count) = icms::$xoopsDB->fetchRow($result);
+		$result = $this->executePrepared('SELECT COUNT(*) FROM `' . $accessTable . '` WHERE ip = ? AND malicious_actions LIKE ?', array($ip4sql, 'BRUTE FORCE:%'));
+		$bf_count = $result ? (int) $result->fetchColumn() : 0;
 		if ($bf_count > $this->_conf['bf_count']) {
 			$this->register_bad_ips(time() + $this->_conf['banip_time0']);
 			$this->last_error_type = 'BruteForce';
-			$this->message .= "Trying to login as '" . addslashes($victim_uname) . "' found.\n";
+			$this->message .= "Trying to login as '" . $victim_uname . "' found.\n";
 			$this->output_log('BRUTE FORCE', 0, true, 1);
 			$ret = $this->call_filter('bruteforce_overrun');
 			if ($ret == false) exit();
 		}
 		// delayed insert
-		icms::$xoopsDB->queryF($sql4insertlog);
+		$this->executePrepared(
+			'INSERT INTO `' . $accessTable . '` SET ip = ?, request_uri = ?, malicious_actions = ?, expire = UNIX_TIMESTAMP() + 600',
+			array($ip4sql, $uri4sql, $mal4sql)
+		);
 	}
 
 	function _spam_check_point_recursive($val) {
@@ -890,7 +982,7 @@ class Protector {
 		$this->_spam_check_point_recursive($_POST);
 
 		if ($this->_spamcount_uri >= $points4deny) {
-			$this->message .= filter_input(INPUT_SERVER, 'REQUEST_URI', FILTER_SANITIZE_STRING) . " SPAM POINT: $this->_spamcount_uri\n";
+			$this->message .= $this->serverValue('REQUEST_URI') . " SPAM POINT: $this->_spamcount_uri\n";
 			$this->output_log('URI SPAM', $uid, false, 128);
 			$ret = $this->call_filter('spamcheck_overrun');
 			if ($ret == false) exit();
@@ -930,7 +1022,7 @@ class Protector {
 			}
 
 			// security bug of class/criteria.php 2005/6/27
-			if ($_POST['uname'] === '0' || $_COOKIE['autologin_pass'] === '0') {
+			if (isset($_POST['uname']) && $_POST['uname'] === '0') {
 				$this->output_log('CRITERIA');
 				exit();
 			}

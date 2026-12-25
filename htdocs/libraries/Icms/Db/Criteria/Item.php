@@ -108,7 +108,7 @@ class Item extends Element
 	 *
 	 * @return string
 	 */
-	public function render(): string
+	public function render()
 	{
 		$clause = (!empty($this->_prefix) ? "{$this->_prefix}." : '') . $this->_column;
 		if (!empty($this->_function)) {
@@ -122,7 +122,7 @@ class Item extends Element
 			}
 			if (!\in_array(\strtoupper($this->_operator), ['IN', 'NOT IN'], true)) {
 				if ((\substr($value, 0, 1) != '`') && (\substr($value, -1) != '`')) {
-					$value = "'$value'";
+					$value = "'" . $this->escapeValue($value) . "'";
 				} elseif (!\preg_match('/^[a-zA-Z0-9_\.\-`]*$/', $value)) {
 					$value = '``';
 				}
@@ -133,12 +133,26 @@ class Item extends Element
 	}
 
 	/**
+	 * Escape a value so it can be placed safely between single quotes in a query.
+	 *
+	 * Values are passed in raw: callers must not escape them first, or they get escaped twice.
+	 * Uses the database connection when it is available and falls back to strtr().
+	 */
+	private function escapeValue(string $value): string
+	{
+		if (\class_exists('icms', false) && \is_object(\icms::$xoopsDB) && \method_exists(\icms::$xoopsDB, 'escape')) {
+			return \icms::$xoopsDB->escape($value);
+		}
+		return \strtr($value, ["\\" => "\\\\", "'" => "\\'", '"' => '\\"', "\0" => "\\0", "\n" => "\\n", "\r" => "\\r", "\x1a" => "\\Z"]);
+	}
+
+	/**
 	 * Generate an LDAP filter from criteria
 	 *
 	 * @return string
 	 * @author Nathan Dial ndial@trillion21.com, improved by Pierre-Eric MENUET pemen@sourceforge.net
 	 */
-	public function renderLdap(): string
+	public function renderLdap()
 	{
 		$operator = $this->_operator;
 		if ($operator === '>') {
@@ -171,7 +185,7 @@ class Item extends Element
 	 *
 	 * @return string
 	 */
-	public function renderWhere(): string
+	public function renderWhere()
 	{
 		$cond = $this->render();
 		return $cond === '' ? '' : 'WHERE ' . $cond;

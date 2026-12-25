@@ -75,7 +75,7 @@ class Editor extends Textarea {
 	 * Renders the editor
 	 * @return	string  the constructed html string for the editor
 	 */
-	function render(): string
+	function render()
 	{
 		return $this->editor->render();
 	}

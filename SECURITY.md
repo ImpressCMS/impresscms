@@ -9,4 +9,4 @@ To facilitate upgrades we almost never make backwards-incompatible changes withi
 
 ## Reporting a Vulnerability
 
-Please report vulnerabilities on our website at https://www.impresscms.org/modules/ccenter/?form=5
+Please report vulnerabilities on github : https://github.com/ImpressCMS/impresscms/security/advisories/new

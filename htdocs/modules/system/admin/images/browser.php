@@ -18,6 +18,8 @@ if (!icms::$user) {
 	redirect_header(ICMS_URL . '/', 6, _NOPERM);
 }
 
+require_once ICMS_LIBRARIES_PATH . '/image-editor/include/functions.php';
+
 use WideImage\WideImage;
 
 $icmsTpl = new icms_view_Tpl();
@@ -84,6 +86,65 @@ if (!empty($_POST)) {
 global $icmsConfig;
 // Adding language files
 icms_loadLanguageFile('system', 'images', TRUE);
+
+/*
+ * Authorization.
+ * The CSRF token only proves the request came from the user's own session, it does not authorize anything.
+ * - addcat (creates categories and server folders) is restricted to image admins, as in main.php
+ * - listimg requires read or write permission on the image category
+ * - image operations require write permission on every image category involved
+ */
+switch ($op) {
+	case 'listimg':
+		/* without a category, imanager_listimg() redirects to the category list */
+		if ($imgcat_id > 0 && !imanager_canWriteCategory($imgcat_id, 'imgcat_read') && !imanager_canWriteCategory($imgcat_id)) {
+			redirect_header(ICMS_URL . '/', 3, _NOPERM);
+		}
+		break;
+
+	case 'addcat':
+		if (!icms_imageeditor_isImageAdmin()) {
+			redirect_header(ICMS_URL . '/', 3, _NOPERM);
+		}
+		break;
+
+	case 'addfile':
+		if (!imanager_canWriteCategory($imgcat_id)) {
+			redirect_header(ICMS_URL . '/', 3, _NOPERM);
+		}
+		break;
+
+	case 'delfile':
+	case 'delfileok':
+		if (!imanager_canWriteImage($image_id)) {
+			redirect_header(ICMS_URL . '/', 3, _NOPERM);
+		}
+		break;
+
+	case 'cloneimg':
+		if (!imanager_canReadImage($image_id) || !imanager_canWriteCategory($imgcat_id)) {
+			redirect_header(ICMS_URL . '/', 3, _NOPERM);
+		}
+		break;
+
+	case 'save':
+		$ids = is_array($image_id) ? $image_id : array($image_id);
+		$cats = is_array($imgcat_id) ? $imgcat_id : array($imgcat_id);
+		if (count($ids) === 0) {
+			redirect_header(ICMS_URL . '/', 3, _NOPERM);
+		}
+		foreach ($ids as $i => $id) {
+			if (!imanager_canWriteImage($id) || !isset($cats[$i]) || !imanager_canWriteCategory($cats[$i])) {
+				redirect_header(ICMS_URL . '/', 3, _NOPERM);
+			}
+		}
+		unset($ids, $cats, $i, $id);
+		break;
+
+	default:
+		break;
+}
+
 switch ($op) {
 	case 'list':
 		icmsPopupHeader();
@@ -139,6 +200,55 @@ switch ($op) {
 }
 
 /**
+ * Check whether the current user may write to an image category
+ *
+ * @param int $imgcat_id
+ * @param string $perm gperm_name to check (imgcat_write or imgcat_read)
+ * @return bool
+ */
+function imanager_canWriteCategory($imgcat_id, $perm = 'imgcat_write') {
+	if (!is_object(icms::$user) || is_array($imgcat_id)) {
+		return FALSE;
+	}
+	$imgcat_id = (int) $imgcat_id;
+	if ($imgcat_id <= 0 || !is_object(icms::handler('icms_image_category')->get($imgcat_id))) {
+		return FALSE;
+	}
+	if (icms_imageeditor_isImageAdmin()) {
+		return TRUE;
+	}
+	return (bool) icms::handler('icms_member_groupperm')->checkRight($perm, $imgcat_id, icms::$user->getGroups(), 1);
+}
+
+/**
+ * Check whether the current user may modify or delete an image
+ *
+ * @param int $image_id
+ * @param string $perm gperm_name to check on the image's category
+ * @return bool
+ */
+function imanager_canWriteImage($image_id, $perm = 'imgcat_write') {
+	if (is_array($image_id) || (int) $image_id <= 0) {
+		return FALSE;
+	}
+	$image = icms::handler('icms_image')->get((int) $image_id);
+	if (!is_object($image)) {
+		return FALSE;
+	}
+	return imanager_canWriteCategory($image->getVar('imgcat_id'), $perm);
+}
+
+/**
+ * Check whether the current user may read an image
+ *
+ * @param int $image_id
+ * @return bool
+ */
+function imanager_canReadImage($image_id) {
+	return imanager_canWriteImage($image_id, 'imgcat_read');
+}
+
+/**
  * index for the image manager
  *
  * @return string the fetched and constructed template
@@ -151,7 +261,7 @@ function imanager_index($imgcat_id = NULL) {
 		$admin = FALSE;
 	} else {
 		$groups = &icms::$user->getGroups();
-		$admin = (!icms::$user->isAdmin(1)) ? FALSE : TRUE;
+		$admin = icms_imageeditor_isImageAdmin();
 	}
 
 	if (!is_writable(ICMS_IMANAGER_FOLDER_PATH)) {
@@ -343,7 +453,7 @@ function imanager_listimg($imgcat_id, $start = 0) {
 		$admin = FALSE;
 	} else {
 		$groups = &icms::$user->getGroups();
-		$admin = (!icms::$user->isAdmin(1)) ? FALSE : TRUE;
+		$admin = icms_imageeditor_isImageAdmin();
 	}
 
 	$query = !empty($query) ? $query : NULL;

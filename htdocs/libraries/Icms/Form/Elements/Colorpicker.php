@@ -73,7 +73,7 @@ class Colorpicker extends \Icms\Form\Elements\Text {
 	 * Render the color picker
 	 * @return  string	rendered color picker HTML
 	 */
-		public function render(): string {
+		public function render() {
 		if (isset($GLOBALS ['xoTheme'])) {
 			$GLOBALS ['xoTheme']->addScript('include/color-picker.js');
 		} else {
@@ -88,7 +88,7 @@ class Colorpicker extends \Icms\Form\Elements\Text {
 	 *
 	 * @return	string	Element validation Javascript
 	 */
-	public function renderValidationJS(): string {
+	public function renderValidationJS() {
 		$eltname = $this->getName();
 		$eltcaption = $this->getCaption();
 		$eltmsg = empty($eltcaption) ? sprintf(_FORM_ENTER, $eltname) : sprintf(_FORM_ENTER, $eltcaption);

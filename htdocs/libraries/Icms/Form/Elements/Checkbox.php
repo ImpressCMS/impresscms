@@ -229,7 +229,7 @@ class Checkbox extends \Icms\Form\Element {
 	 *
 	 * @return    string
 	 */
-	public function render(): string
+	public function render()
 	{
 		$ele_name = $this->getName();
 		$ele_value = $this->getValue();

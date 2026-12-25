@@ -386,7 +386,7 @@ class Handler extends \Icms\Core\EntityHandler
 	 * @param   boolean $id_as_key  Use the ID as key into the array
 	 * @return  array	Array of objects - installed module
 	 */
-	public function getObjects($criteria = null, $id_as_key = false): array
+	public function getObjects($criteria = null, $id_as_key = false)
 	{
 		$ret = [];
 		$limit = $start = 0;
@@ -428,7 +428,7 @@ class Handler extends \Icms\Core\EntityHandler
 	 * @param   object  $criteria   {@link icms_db_criteria_Element}
 	 * @return  int
 	 */
-	public function getCount($criteria = null): int
+	public function getCount($criteria = null)
 	{
 		$sql = "SELECT COUNT(*) FROM " . $this->db->prefix("modules");
 		if (
@@ -441,7 +441,7 @@ class Handler extends \Icms\Core\EntityHandler
 			return 0;
 		}
 		[$count] = $this->db->fetchRow($result);
-		return $count;
+		return (int) $count;
 	}
 
 	/**
@@ -453,7 +453,7 @@ class Handler extends \Icms\Core\EntityHandler
 	 *      if FALSE, array keys will be module id
 	 * @return  array
 	 */
-	public function getList($criteria = null, $dirname_as_key = false): array
+	public function getList($criteria = null, $dirname_as_key = false)
 	{
 		$ret = [];
 		$modules = $this->getObjects($criteria, true);

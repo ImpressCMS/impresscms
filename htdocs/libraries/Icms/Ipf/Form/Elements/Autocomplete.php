@@ -61,7 +61,7 @@ class Autocomplete extends \Icms\Form\Elements\Text {
 	 * @global	\icms_view_theme_Object	$xoTheme	theme object
 	 * @return	string					$ret		the constructed HTML
 	 */
-	public function render(): string {
+	public function render() {
 		global $xoTheme;
 
 		if (!is_file(ICMS_ROOT_PATH . "/" . $this->_file)) return parent::render();

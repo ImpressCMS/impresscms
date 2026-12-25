@@ -90,7 +90,7 @@ class Tray extends \Icms\Form\Element {
 	 *
 	 * @return	bool true
 	 */
-	public function isContainer(): bool
+	public function isContainer()
 	{
 		return true;
 	}
@@ -100,7 +100,7 @@ class Tray extends \Icms\Form\Element {
 	 *
 	 * @return	bool
 	 */
-	public function isRequired(): bool
+	public function isRequired()
 	{
 		return !empty($this->_required);
 	}
@@ -178,7 +178,7 @@ class Tray extends \Icms\Form\Element {
 	 *
 	 * @return	string  HTML output
 	 */
-	public function render(): string
+	public function render()
 	{
 		$count = 0;
 		$ret = "";

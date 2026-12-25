@@ -68,7 +68,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param bool $selectdb select the database now?
 	 * @return bool successful?
 	 */
-	public function connect(bool $selectdb = true): bool
+	public function connect(bool $selectdb = true)
 	{
 		defined('_CORE_MYSQL_DEPRECATED') || define('_CORE_MYSQL_DEPRECATED', 'The mysql extension is being deprecated as of PHP 5.5.0 (<a href="http://php.net/mysql_connect">PHP MySQL Extenstion</a>). Switch to PDO, instead');
 		\Icms\Core\Debug::setDeprecated("PDO", _CORE_MYSQL_DEPRECATED);
@@ -115,7 +115,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param string $sequence name of the sequence from which to get the next ID
 	 * @return int always 0, because mysql has support for autoincrement
 	 */
-	public function genId(string $sequence): int
+	public function genId(string $sequence)
 	{
 		return 0; // will use auto_increment
 	}
@@ -126,7 +126,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param resource $result
 	 * @return array the fetched rows
 	 */
-	public function fetchRow($result): array {
+	public function fetchRow($result) {
 		return @ mysql_fetch_row($result);
 	}
 
@@ -135,7 +135,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 *
 	 * @return array the fetched associative array
 	 */
-	public function fetchArray($result): array {
+	public function fetchArray($result) {
 		return @ mysql_fetch_assoc($result);
 	}
 
@@ -144,7 +144,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 *
 	 * @return array the associative and numerical array
 	 */
-	public function fetchBoth($result): array {
+	public function fetchBoth($result) {
 		return @ mysql_fetch_array($result, MYSQL_BOTH);
 	}
 
@@ -153,7 +153,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 *
 	 * @return int
 	 */
-	public function getInsertId(): int {
+	public function getInsertId() {
 		return mysql_insert_id($this->conn);
 	}
 
@@ -163,7 +163,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param resource query result
 	 * @return int the number of rows in the resultset
 	 */
-	public function getRowsNum($result): int {
+	public function getRowsNum($result) {
 		return @ mysql_num_rows($result);
 	}
 
@@ -172,7 +172,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 *
 	 * @return int number of affected rows
 	 */
-	public function getAffectedRows(): int {
+	public function getAffectedRows() {
 		return mysql_affected_rows($this->conn);
 	}
 
@@ -180,7 +180,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * Closes MySQL connection
 	 *
 	 */
-	public function close(): void {
+	public function close() {
 		mysql_close($this->conn);
 	}
 
@@ -190,7 +190,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param resource query result
 	 * @return bool TRUE on success or FALSE on failure.
 	 */
-	public function freeRecordSet($result): bool {
+	public function freeRecordSet($result) {
 		return mysql_free_result($result);
 	}
 
@@ -199,7 +199,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 *
 	 * @return string Returns the error text from the last MySQL function, or '' (the empty string) if no error occurred.
 	 */
-	public function error(): string {
+	public function error() {
 		return @ mysql_error();
 	}
 
@@ -208,7 +208,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 *
 	 * @return int Returns the error number from the last MySQL function, or 0 (zero) if no error occurred.
 	 */
-	public function errno(): int {
+	public function errno() {
 		return @ mysql_errno();
 	}
 
@@ -218,7 +218,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param string $str unescaped string text
 	 * @return string escaped string text with single quotes around
 	 */
-	public function quoteString($str): string
+	public function quoteString($str)
 	{
 		return $this->quote($str);
 		$str = "'" . str_replace('\\"', '"', addslashes($str)) . "'";
@@ -231,11 +231,11 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param string $str unescaped string text
 	 * @return string escaped string text using mysql_real_escape_string
 	 */
-	public function quote($string): string
+	public function quote($string)
 	{
 		return "'" . mysql_real_escape_string($string, $this->conn) . "'";
 	}
-	public function escape($string): string {
+	public function escape($string) {
 		return mysql_real_escape_string($string, $this->conn);
 	}
 	/**
@@ -296,7 +296,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param int numerical field index
 	 * @return string the fieldname
 	 */
-	public function getFieldName($result, $offset): string
+	public function getFieldName($result, $offset)
 	{
 		return mysql_field_name($result, $offset);
 	}
@@ -308,7 +308,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param int $offset numerical field index
 	 * @return string the fieldtype
 	 */
-	public function getFieldType($result, int $offset): string {
+	public function getFieldType($result, int $offset) {
 		return mysql_field_type($result, $offset);
 	}
 
@@ -318,7 +318,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param resource $result query result
 	 * @return int number of fields in the resultset
 	 */
-	public function getFieldsNum($result): int {
+	public function getFieldsNum($result) {
 		return mysql_num_fields($result);
 	}
 
@@ -328,7 +328,7 @@ abstract class Database extends \Icms\Db\Legacy\Database {
 	 * @param obj $connecton	A MySQL database connection link
 	 * @return string
 	 */
-	public function getServerVersion($connection = NULL): string {
+	public function getServerVersion($connection = NULL) {
 		if (NULL === $connection) $connection = $this->conn;
 		return mysql_get_server_info($connection);
 	}

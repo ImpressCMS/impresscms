@@ -130,7 +130,7 @@ class Textarea extends \Icms\Form\Element {
 	 *
 	 * @return string HTML
 	 */
-	public function render(): string
+	public function render()
 	{
 		return "<textarea name='" . $this->getName()
 			. "' id='" . $this->getName() . '_tarea'

@@ -277,9 +277,9 @@ class Handler extends \Icms\Core\EntityHandler {
 	public function &getNotification($module_id, $category, $item_id, $event, $user_id) {
 		$criteria = new \Icms\Db\Criteria\Compo();
 		$criteria->add(new \Icms\Db\Criteria\Item('not_modid', (int)$module_id));
-		$criteria->add(new \Icms\Db\Criteria\Item('not_category', \icms::$xoopsDB->escape($category)));
+		$criteria->add(new \Icms\Db\Criteria\Item('not_category', $category));
 		$criteria->add(new \Icms\Db\Criteria\Item('not_itemid', (int)$item_id));
-		$criteria->add(new \Icms\Db\Criteria\Item('not_event', \icms::$xoopsDB->escape($event)));
+		$criteria->add(new \Icms\Db\Criteria\Item('not_event', $event));
 		$criteria->add(new \Icms\Db\Criteria\Item('not_uid', (int)$user_id));
 		$objects = $this->getObjects($criteria);
 		if (count($objects) == 1) {
@@ -303,9 +303,9 @@ class Handler extends \Icms\Core\EntityHandler {
 	public function isSubscribed($category, $item_id, $event, $module_id, $user_id) {
 		$criteria = new \Icms\Db\Criteria\Compo();
 		$criteria->add(new \Icms\Db\Criteria\Item('not_modid', (int)$module_id));
-		$criteria->add(new \Icms\Db\Criteria\Item('not_category', \icms::$xoopsDB->escape($category)));
+		$criteria->add(new \Icms\Db\Criteria\Item('not_category', $category));
 		$criteria->add(new \Icms\Db\Criteria\Item('not_itemid', (int)$item_id));
-		$criteria->add(new \Icms\Db\Criteria\Item('not_event', \icms::$xoopsDB->escape($event)));
+		$criteria->add(new \Icms\Db\Criteria\Item('not_event', $event));
 		$criteria->add(new \Icms\Db\Criteria\Item('not_uid', (int)$user_id));
 		return $this->getCount($criteria);
 	}
@@ -389,7 +389,7 @@ class Handler extends \Icms\Core\EntityHandler {
 	public function getSubscribedEvents($category, $item_id, $module_id, $user_id) {
 		$criteria = new \Icms\Db\Criteria\Compo();
 		$criteria->add(new \Icms\Db\Criteria\Item('not_modid', (int) $module_id));
-		$criteria->add(new \Icms\Db\Criteria\Item('not_category', \icms::$xoopsDB->escape($category)));
+		$criteria->add(new \Icms\Db\Criteria\Item('not_category', $category));
 		if ($item_id) {
 			$criteria->add(new \Icms\Db\Criteria\Item('not_itemid', (int) $item_id));
 		}
@@ -493,9 +493,9 @@ class Handler extends \Icms\Core\EntityHandler {
 		}
 		$criteria = new \Icms\Db\Criteria\Compo();
 		$criteria->add(new \Icms\Db\Criteria\Item('not_modid', (int) $module_id));
-		$criteria->add(new \Icms\Db\Criteria\Item('not_category', \icms::$xoopsDB->escape($category)));
+		$criteria->add(new \Icms\Db\Criteria\Item('not_category', $category));
 		$criteria->add(new \Icms\Db\Criteria\Item('not_itemid', (int) $item_id));
-		$criteria->add(new \Icms\Db\Criteria\Item('not_event', \icms::$xoopsDB->escape($event)));
+		$criteria->add(new \Icms\Db\Criteria\Item('not_event', $event));
 		$mode_criteria = new \Icms\Db\Criteria\Compo();
 		$mode_criteria->add(new \Icms\Db\Criteria\Item('not_mode', XOOPS_NOTIFICATION_MODE_SENDALWAYS), 'OR');
 		$mode_criteria->add(new \Icms\Db\Criteria\Item('not_mode', XOOPS_NOTIFICATION_MODE_SENDONCETHENDELETE), 'OR');
@@ -607,7 +607,7 @@ class Handler extends \Icms\Core\EntityHandler {
 
 		$criteria = new \Icms\Db\Criteria\Compo();
 		$criteria->add(new \Icms\Db\Criteria\Item('not_modid', (int) $module_id));
-		$criteria->add(new \Icms\Db\Criteria\Item('not_category', \icms::$xoopsDB->escape($category)));
+		$criteria->add(new \Icms\Db\Criteria\Item('not_category', $category));
 		$criteria->add(new \Icms\Db\Criteria\Item('not_itemid', (int) $item_id));
 		$criteria->add(new \Icms\Db\Criteria\Item('not_uid', (int) $user_id));
 		if (!is_array($events)) {
@@ -615,7 +615,7 @@ class Handler extends \Icms\Core\EntityHandler {
 		}
 		$event_criteria = new \Icms\Db\Criteria\Compo();
 		foreach ($events as $event) {
-			$event_criteria->add(new \Icms\Db\Criteria\Item('not_event', \icms::$xoopsDB->escape($event)), 'OR');
+			$event_criteria->add(new \Icms\Db\Criteria\Item('not_event', $event), 'OR');
 		}
 		$criteria->add($event_criteria);
 		return $this->deleteAll($criteria);
@@ -647,7 +647,7 @@ class Handler extends \Icms\Core\EntityHandler {
 	public function unsubscribeByItem($module_id, $category, $item_id) {
 		$criteria = new \Icms\Db\Criteria\Compo();
 		$criteria->add(new \Icms\Db\Criteria\Item('not_modid', (int) $module_id));
-		$criteria->add(new \Icms\Db\Criteria\Item('not_category', \icms::$xoopsDB->escape($category)));
+		$criteria->add(new \Icms\Db\Criteria\Item('not_category', $category));
 		$criteria->add(new \Icms\Db\Criteria\Item('not_itemid', (int) $item_id));
 		return $this->deleteAll($criteria);
 	}

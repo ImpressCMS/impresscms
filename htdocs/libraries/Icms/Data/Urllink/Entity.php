@@ -70,7 +70,7 @@ class Entity extends \Icms\Ipf\Entity
     /**
      * Generate html for clickable link.
      */
-    public function render(): string
+    public function render()
     {
         $ret  = "<a href='" . $this->getVar("url") . "' target='" . $this->getVar("target") . "' ";
         $ret .= "title='" . $this->getVar("description") . "'>";

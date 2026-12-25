@@ -10,21 +10,21 @@ class XoopsMailerLocal extends icms_messaging_EmailHandler {
 
 	public function __construct() {
 		parent::__construct();
-		// You MUST specify the language code value so that the file exists: ICMS_ROOT_PATH/libraries/phpmailer/language/phpmailer.lang-["your-language-code"].php
+		// The PHPMailer translation for this language code must exist in vendor/phpmailer/phpmailer/language/phpmailer.lang-<code>.php
 		$this->SetLanguage("en");
 	}
 
 	// Multibyte languages are encouraged to make their proper method for encoding FromName
 	public function encodeFromName($text) {
 		// Activate the following line if needed
-		// $text = "=?{$this->charSet}?B?".base64_encode($text)."?=";
+		// $text = "=?{$this->CharSet}?B?".base64_encode($text)."?=";
 		return $text;
 	}
 
 	// Multibyte languages are encouraged to make their proper method for encoding Subject
 	public function encodeSubject($text) {
 		// Activate the following line if needed
-		// $text = "=?{$this->charSet}?B?".base64_encode($text)."?=";
+		// $text = "=?{$this->CharSet}?B?".base64_encode($text)."?=";
 		return $text;
 	}
 }

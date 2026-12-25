@@ -112,7 +112,7 @@ class Compo extends Element
 	 *
 	 * @return string
 	 */
-	public function render(): string
+	public function render()
 	{
 		$ret = '';
 		$count = count($this->criteriaElements);
@@ -131,7 +131,7 @@ class Compo extends Element
 	 *
 	 * @return string
 	 */
-	public function renderWhere(): string
+	public function renderWhere()
 	{
 		$ret = $this->render();
 		$ret = ($ret !== '') ? 'WHERE ' . $ret : $ret;
@@ -144,7 +144,7 @@ class Compo extends Element
 	 * @return string
 	 * @author Nathan Dial ndial@trillion21.com
 	 */
-	public function renderLdap(): string
+	public function renderLdap()
 	{
 		$retval = '';
 		$count = count($this->criteriaElements);

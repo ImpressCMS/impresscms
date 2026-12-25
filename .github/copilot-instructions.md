@@ -132,8 +132,8 @@ There is **no PHPUnit or automated test suite** in this repository. Validation i
 5. **Excluded paths**: Code Climate and Scrutinizer exclude many paths (see config files). Changes to excluded paths won't trigger CI issues.
 
 ## Branch Strategy
-- Active development branches: `MAJOR.MINOR.x` format (e.g., `2.0.x`)
-- Branch from the most similar version branch for fixes/features
+- `main`: active development of the next release (currently 2.1); branch from it for features and 2.1 fixes
+- `MAJOR.MINOR.x` (e.g., `2.0.x`): maintenance of released versions; branch from it for fixes to that version and port them to `main` afterwards
 
 ## Trust These Instructions
 These instructions are accurate for the current state of the repository. Only search for additional information if you encounter errors or find the instructions incomplete.

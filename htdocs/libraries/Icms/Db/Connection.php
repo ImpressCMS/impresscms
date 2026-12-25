@@ -29,7 +29,7 @@ class Connection extends \PDO implements IConnection
 	 * @param  string $string
 	 * @return string
 	 */
-	public function escape(string $string): string
+	public function escape(string $string)
 	{
 		return substr($this->quote($string), 1, -1);
 	}
@@ -43,7 +43,8 @@ class Connection extends \PDO implements IConnection
 	 * @param mixed $fetchModeArgs
 	 * @return \PDOStatement|false
 	 */
-	public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): \PDOStatement|false
+	#[\ReturnTypeWillChange]
+	public function query(string $query, ?int $fetchMode = null, ...$fetchModeArgs)
 	{
 		if ($fetchMode === null) {
 			$result = parent::query($query);

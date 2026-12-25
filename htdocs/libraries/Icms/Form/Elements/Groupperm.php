@@ -87,7 +87,7 @@ class Groupperm extends \Icms\Form\Element {
 	 * @param mixed $value A group ID or an array of group IDs
 	 * @access public
 	 */
-	public function setValue($value): void {
+	public function setValue($value) {
 		if (is_array($value)) {
 			foreach ($value as $v) {
 				$this->setValue($v);
@@ -113,7 +113,7 @@ class Groupperm extends \Icms\Form\Element {
 	 * @return string
 	 * @access public
 	 */
-	public function render(): string
+	public function render()
 	{
 		$ele_name = $this->getName();
 		$ret = '<table class="outer"><tr><td class="odd"><table><tr>';

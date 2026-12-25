@@ -74,7 +74,7 @@ class Rss
     /**
      * Render the feed and display it directly.
      */
-    public function render(): void
+    public function render()
     {
         \icms::$logger->disableLogger();
 

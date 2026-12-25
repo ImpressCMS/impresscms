@@ -154,6 +154,7 @@ class Handler {
 	public function deleteUser(&$user) {
 		$this->_uHandler->delete($user);
 		$this->_mHandler->deleteAll(new \Icms\Db\Criteria\Item('uid', $user->getVar('uid')));
+		\Icms\Auth\Autologin::revokeAll($user->getVar('uid'));
 		return true;
 	}
 
@@ -315,10 +316,10 @@ class Handler {
 		if ($email !== '') {
 			if ($table->fieldExists('loginname')) {
 				$sql = \icms::$xoopsDB->query("SELECT loginname, email FROM " . \icms::$xoopsDB->prefix('users')
-					. " WHERE email = '" . @htmlspecialchars($email, ENT_QUOTES, _CHARSET) . "'");
+					. " WHERE email = " . \icms::$xoopsDB->quoteString($email));
 			} elseif ($table->fieldExists('login_name')) {
 				$sql = \icms::$xoopsDB->query("SELECT login_name, email FROM " . \icms::$xoopsDB->prefix('users')
-					 . " WHERE email = '" . @htmlspecialchars($email, ENT_QUOTES, _CHARSET) . "'");
+					 . " WHERE email = " . \icms::$xoopsDB->quoteString($email));
 			}
 			list($uname, $email) = \icms::$xoopsDB->fetchRow($sql);
 		} else {

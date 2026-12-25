@@ -72,7 +72,7 @@ class Factory extends \Icms\Db\Factory
 	 * @static
 	 * @staticvar   object  The only instance of database class
 	 */
-	public static function instance(): PdoDatabase
+	public static function instance()
 	{
 		static $instance;
 		if (!isset($instance)) {
@@ -88,7 +88,7 @@ class Factory extends \Icms\Db\Factory
 	 * @static
 	 * @staticvar   object  The only instance of database class
 	 */
-	public static function getDatabase(): PdoDatabase
+	public static function getDatabase()
 	{
 		static $database;
 		if (!isset($database)) {
@@ -105,7 +105,7 @@ class Factory extends \Icms\Db\Factory
 	 * @return    icms_db_legacy_updater_Handler
 	 * @static
 	 */
-	public static function getDatabaseUpdater(): \Icms\Db\Legacy\Updater\Handler
+	public static function getDatabaseUpdater()
 	{
 		return new \Icms\Db\Legacy\Updater\Handler();
 	}

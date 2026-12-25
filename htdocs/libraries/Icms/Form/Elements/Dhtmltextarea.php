@@ -97,8 +97,21 @@ class Dhtmltextarea extends \Icms\Form\Elements\Textarea {
 		}
 
 		$gperm_handler = \icms::handler('icms_member_groupperm');
-		if (file_exists(ICMS_EDITOR_PATH . "/" . $editor_default . "/xoops_version.php") && $gperm_handler->checkRight('use_wysiwygeditor', $moduleid, $groups, 1, false)) {
-			include ICMS_EDITOR_PATH . "/" . $editor_default . "/xoops_version.php";
+		$editorDir = ICMS_EDITOR_PATH . "/" . $editor_default;
+		$versionFile = '';
+		if (file_exists($editorDir . "/icms_version.php")) {
+			$versionFile = $editorDir . "/icms_version.php";
+		} elseif (file_exists($editorDir . "/xoops_version.php")) {
+			$versionFile = $editorDir . "/xoops_version.php";
+			icms_loadLanguageFile('core', 'core');
+			\Icms\Core\Debug::setDeprecated(
+				"editors/{$editor_default}/icms_version.php",
+				sprintf(_CORE_REMOVE_IN_VERSION, '3.0')
+			);
+		}
+
+		if ($versionFile !== '' && $gperm_handler->checkRight('use_wysiwygeditor', $moduleid, $groups, 1, false)) {
+			include $versionFile;
 			$this->htmlEditor = array($editorversion['class'], ICMS_EDITOR_PATH . "/" . $editorversion['dirname'] . "/" . $editorversion['file']);
 		}
 
@@ -121,7 +134,7 @@ class Dhtmltextarea extends \Icms\Form\Elements\Textarea {
 	 *
 	 * @return	string  HTML
 	 */
-		public function render(): string {
+		public function render() {
 		global $icmsConfigPlugins, $icmsConfigMultilang;
 		$editor = false;
 		if ($this->htmlEditor && is_object($this->htmlEditor)) {
@@ -238,7 +251,7 @@ class Dhtmltextarea extends \Icms\Form\Elements\Textarea {
 	 *
 	 * @return	mixed  rendered validation javascript or empty string
 	 */
-	public function renderValidationJS(): string
+	public function renderValidationJS()
 	{
 		if ($this->htmlEditor && is_object($this->htmlEditor) && method_exists($this->htmlEditor, "renderValidationJS")) {
 			if (!isset($this->htmlEditor->isEnabled) || $this->htmlEditor->isEnabled) {
