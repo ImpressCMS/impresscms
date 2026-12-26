@@ -80,7 +80,7 @@ $member_handler = icms::handler('icms_member');
 icms_loadLanguageFile('core', 'auth');
 $icmsAuth =& icms_auth_Factory::getAuthConnection(icms_core_DataFilter::addSlashes($uname));
 
-$uname4sql = addslashes(icms_core_DataFilter::stripSlashesGPC($uname));
+$uname4sql = icms_core_DataFilter::stripSlashesGPC($uname);
 $pass4sql = icms_core_DataFilter::stripSlashesGPC($pass);
 
 /* Check to see if being access by a user - if not, attempt to authenticate */

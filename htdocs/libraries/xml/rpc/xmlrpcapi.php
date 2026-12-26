@@ -85,7 +85,7 @@ class XoopsXmlRpcApi
 			return true;
 		}
 		$member_handler = icms::handler('icms_member');
-		$this->user =& $member_handler->loginUser(addslashes($username), addslashes($password));
+		$this->user =& $member_handler->loginUser($username, $password);
 		if (!is_object($this->user)) {
 			unset($this->user);
 			return false;
