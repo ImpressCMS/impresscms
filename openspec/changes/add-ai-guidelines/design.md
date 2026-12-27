@@ -27,7 +27,7 @@ See proposal.md for the motivation. Constraints that shape the approach:
 *Alternatives:* a flat folder, which is fine for 12 topics but gets hard to browse once modules and more topics arrive; a deep hierarchy, where a topic such as `security-tokens` (forms, admin pages, AJAX) has no single natural place; version subfolders, which duplicate per branch; a single large file, which is hard to review per topic and to link to.
 
 ### 2. Frontmatter plus three fixed sections
-The frontmatter (`topic`, `status`, `since`, `summary`, `applies_to`, `decision`) is machine-readable. The sections `Rule`, `Do / Don't` and `Why` give a fixed split: the first two are short and meant for agents, the last one is for people. A tool extracts sections by their level-2 headings, which is why the heading names and their order are fixed in the spec.
+The frontmatter (`topic`, `status`, `since`, `summary`, `applies_to`, `decisions`, `deprecates`) is machine-readable. The sections `Rule`, `Do / Don't` and `Why` give a fixed split: the first two are short and meant for agents, the last one is for people. A tool extracts sections by their level-2 headings, which is why the heading names and their order are fixed in the spec.
 *Alternatives:* a pure YAML or JSON file per topic, which is easy to parse but poor to read and to link from the wiki; free-form Markdown, which a tool cannot cut into an agent part and a human part.
 
 ### 2a. Segmentation by metadata, not by folder
@@ -52,15 +52,27 @@ Every major agent has a way to load by path or on demand: Copilot `.github/instr
 The globs are relative to the contents of `htdocs/` (for example `modules/*/admin/**`, `**/*.php`, `themes/**/*.html`), not to the repository root. The same rule then applies unchanged to the core repository (where the web root is `htdocs/`), to an installed site (where it is the document root) and to a module repository (where the module is mounted at `modules/<dirname>/`). The tool that consumes the guidelines maps the globs onto the layout of the project it works in.
 *Alternative:* globs relative to the repository that holds the guidelines, which would make core rules useless inside a module repository and vice versa.
 
-### 3. Status lives in the file, and a decision is a link
+### 3. Status lives in the file, and decisions are links
 The status is part of the file, so that the branch history shows when a rule became binding. The decision itself stays where the core team discusses things (a GitHub issue or discussion). The file only links to it, so there are no meeting notes in the repository.
 *Alternative:* a separate index file with the statuses, which is one more place to keep in sync.
+
+### 3a. Decisions can be revised, so `decisions` is a list
+The core evolves with the PHP ecosystem, and a best practice decided today can be wrong after the next PHP version or PHPStan level. A revised rule is changed in place (one topic, one file, one name that agents and the wiki keep using), and its new decision link goes at the top of `decisions`. The list keeps the history readable in the file itself, without digging through git. The field replaces the single-value `decision`, which could only hold the latest decision; the format is not released yet, so there are no files to migrate.
+*Alternatives:* a status `superseded` with a pointer to a new topic, which would change topic names that agents, the wiki and `@deprecated` tags refer to; relying on git history alone, which a tool reading a release snapshot cannot see.
+
+### 3b. Lazy consensus with a 7-day objection period
+The core team has three members, and in practice one of them drives most decisions. Requiring an explicit vote from everyone would stall the 12 initial topics. Instead, a member proposes the decision in the issue and the others have 7 days to object. The recording pull request waits for that period. This keeps decisions fast while every member keeps a veto.
+*Alternative:* explicit approval by every member, which is slower and gives the same result when nobody disagrees.
+
+### 3c. `deprecates` and `@deprecated` tags tie code and guidelines together
+Deprecation notices are what steer existing code towards the decided pattern, so they should point to the rule. The topic lists the legacy symbols in `deprecates`, and each symbol's `@deprecated` tag names the topic (`Guideline: <topic>`). Both directions can then be checked by a tool. The runtime call `icms_core_Debug::setDeprecated()` keeps its signature: its second parameter already carries the removal version, and a tool finds the topic through the docblock around the call. Adding the tags to `htdocs/` happens topic by topic, when each topic is decided, outside this change.
+*Alternatives:* a third parameter on `setDeprecated()` (a change to `htdocs/` and to every call site, for information a tool can already find in the docblock); a separate deprecation map file (one more place to keep in sync).
 
 ### 4. Every initial topic starts as a `proposed` draft
 For each initial topic we write a draft with: the current state in the core (which patterns occur, with numbers), the options, and a proposed rule. The core team decides per topic in an issue. Then a pull request sets `status: decided` (or `legacy-allowed`) with the link. Agents get nothing until that happens.
 
 ```
- draft (proposed) ──▶ core-team issue ──▶ PR: status=decided + decision link ──▶ Slingshot
+ draft (proposed) ──▶ core-team issue ──▶ 7 days, no objection ──▶ PR: status=decided + link in decisions ──▶ Slingshot
        ▲                    │                       (CODEOWNERS review)
        └── revise ◀─────────┘
 ```
@@ -95,4 +107,4 @@ Additive only: new files and a new workflow, with no change to `htdocs/` or to `
 ## Open Questions
 
 - The GitHub handle of the core team for CODEOWNERS (for example `@ImpressCMS/core`). It only fills in decision 6.
-- Whether decisions go in GitHub Issues or in Discussions. Either works with the `decision` link.
+- Whether decisions go in GitHub Issues or in Discussions. Either works with the links in `decisions`.

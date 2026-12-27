@@ -5,7 +5,12 @@ since: 2.0
 summary: Use prepared statements on the PDO connection for all new database code.
 applies_to:
   - "**/*.php"   # every PHP file
-decision: https://github.com/ImpressCMS/impresscms/issues/1
+decisions:
+  - https://github.com/ImpressCMS/impresscms/issues/3   # revision, newest first
+  - https://github.com/ImpressCMS/impresscms/issues/1
+deprecates:
+  - icms::$xoopsDB
+  - "xoops_gethandler()"
 ---
 
 ## Rule

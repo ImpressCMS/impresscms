@@ -1,0 +1,1 @@
+deprecates must be a non-empty list

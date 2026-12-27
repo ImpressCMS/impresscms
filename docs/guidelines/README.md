@@ -36,7 +36,10 @@ since: 2.0
 summary: One sentence (max 160 characters) that states the rule on its own.
 applies_to:
   - "**/*.php"
-decision: https://github.com/ImpressCMS/impresscms/issues/1234
+decisions:
+  - https://github.com/ImpressCMS/impresscms/issues/1234
+deprecates:
+  - icms::$xoopsDB
 ---
 
 ## Rule
@@ -57,7 +60,8 @@ The reasoning behind the rule, and the history behind it where that helps.
 | `since` | yes | The first ImpressCMS version the rule applies to, for example `2.0`. |
 | `summary` | yes | One sentence of at most 160 characters that states the rule. It must be correct and actionable on its own, because for most tasks it is all an AI agent sees. |
 | `applies_to` | no | A list of glob patterns relative to the web root (the contents of `htdocs/`), naming the files the topic is relevant for, for example `modules/*/admin/**`. Leave it out when the topic applies to all code. |
-| `decision` | for `decided` and `legacy-allowed` | A link to the core-team decision (an issue or a discussion). |
+| `decisions` | for `decided` and `legacy-allowed` | A list of links to the core-team decisions (issues or discussions), newest first. A revision adds its link at the top; earlier links stay. |
+| `deprecates` | no | A list of the legacy symbols the topic replaces, for example `icms::$xoopsDB` or `xoops_gethandler()`. Each of them carries a `@deprecated` tag that names the topic (see "Deprecations" below). |
 
 The three sections must appear in this order, as level-2 headings with exactly these names, and there are no other level-2 sections (use `###` for subsections):
 
@@ -78,7 +82,7 @@ Agents get the guidelines in two layers, to keep their context small:
 1. **Always**: the `summary` of every topic, as a one-line index.
 2. **When relevant**: the `Rule` and `Do / Don't` sections, loaded only when the agent works on files that match `applies_to` (or always, if a topic has no `applies_to`), or when the agent asks for the topic.
 
-`Why` is for people and is not given to agents. `proposed` topics are never given to agents. ImpressCMS Slingshot (`impresscms/slingshot`) turns these files into the instruction files of each agent.
+`Why` is for people and is not given to agents. `proposed` topics are never given to agents. ImpressCMS Slingshot (`fiammybe/slingshot`) turns these files into the instruction files of each agent.
 
 ## Status
 
@@ -92,10 +96,29 @@ Agents get the guidelines in two layers, to keep their context small:
 
 1. **Open an issue** for the core team that describes the problem or the change, and link to the topic file if it exists.
 2. **Draft or update the topic** with `status: proposed` in a pull request. Describe the current state and the options in `Why`, and the proposed rule in `Rule`, `Do / Don't` and `summary`.
-3. **The core team decides** in the issue.
-4. **A pull request records the decision**: it sets `status: decided` (or `legacy-allowed`), adds the `decision` link to the issue, and adjusts the text to what was decided.
+3. **Propose the decision in the issue.** A core-team member writes down the rule to be decided and mentions the other members of the core team. They have **7 days** to object in the issue. Without an objection the decision stands; with one, it is discussed in the issue, and a changed proposal starts a new 7-day period.
+4. **A pull request records the decision**: it sets `status: decided` (or `legacy-allowed`), adds the link to the issue at the top of `decisions`, and adjusts the text to what was decided. It is merged only after the 7 days, and not while an objection is open.
 
-Changes to this folder are reviewed by the core team. A topic moves to `decided` or `legacy-allowed` only through step 4. Once a topic is decided, the matching wiki page is replaced by a short summary and a link to the file on GitHub.
+Changes to this folder are reviewed by the core team. A topic moves to `decided` or `legacy-allowed` only through step 4.
+
+### Revising a decided rule
+
+Decisions are not final: best practices change as PHP and its ecosystem evolve (a new minimum PHP version, a stricter PHPStan level, new OWASP guidance). A decided topic is revised in place, through the same four steps. The pull request adds the new decision link at the top of `decisions` and keeps the earlier links, so the file shows the history of the rule. Fixing wording, examples or counts in `Why` without changing what the rule asks needs no new decision.
+
+### Deprecations
+
+Code and guidelines evolve together. When a decided topic replaces a legacy API:
+
+- the topic lists the legacy symbols in `deprecates`;
+- each of those symbols carries a docblock tag in this form, naming the replacement and the topic:
+
+  ```php
+  /**
+   * @deprecated 2.1 Use icms::$db. Guideline: database-access
+   */
+  ```
+
+Runtime notices from `icms_core_Debug::setDeprecated()` inside such a symbol need nothing extra: tools find the topic through the docblock around the call. An agent that reads deprecated code can then load the topic by name, and tools can report a symbol in `deprecates` without a matching tag, or a tag that names an unknown topic. Once a topic is decided, the matching wiki page is replaced by a short summary and a link to the file on GitHub.
 
 ## Modules
 

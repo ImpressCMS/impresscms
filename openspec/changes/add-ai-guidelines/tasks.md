@@ -43,3 +43,11 @@ For each topic: status `proposed`, a `summary` with the proposed rule, `applies_
 - [x] 5.2 Open one core-team issue per topic (or one tracking issue), linking to its draft, so that decisions can start (tracking issue: https://github.com/ImpressCMS/impresscms/issues/1803)
 - [x] 5.3 In `.github/copilot-instructions.md`, add a pointer to `docs/guidelines/` for coding conventions, without removing anything yet
 - [x] 5.4 Remove the outdated `docs/impresscms-boost-plan.md`, or move it out of the repository (it is superseded by this change and the Slingshot change)
+
+## 6. Revisable decisions and deprecation links
+
+- [x] 6.1 Replace the single-value `decision` field by the list `decisions` (links, newest first, unique) in the spec, the README and the design
+- [x] 6.2 Add the optional field `deprecates` (legacy symbols the topic replaces) and the `@deprecated <version> Use <replacement>. Guideline: <topic>` convention to the spec and the README
+- [x] 6.3 Describe revising a decided topic in place, and the lazy-consensus decision with a 7-day objection period, in the spec and the README
+- [x] 6.4 Update `bin/check-guidelines`: accept `decisions` and `deprecates`, require `decisions` for `decided` and `legacy-allowed`, report the old `decision` field with a pointer to `decisions`
+- [x] 6.5 Update the fixtures (valid set with two decisions and `deprecates`; invalid cases `decision-field-renamed`, `decisions-not-list`, `decisions-duplicate`, `deprecates-not-list`) and run `bin/fixtures/guidelines/run.sh`

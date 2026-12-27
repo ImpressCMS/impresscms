@@ -40,7 +40,7 @@ if (!is_dir($base)) {
 }
 
 const STATUSES = ['proposed', 'decided', 'legacy-allowed'];
-const FIELDS = ['topic', 'status', 'since', 'summary', 'applies_to', 'decision'];
+const FIELDS = ['topic', 'status', 'since', 'summary', 'applies_to', 'decisions', 'deprecates'];
 const SECTIONS = ['Rule', 'Do / Don\'t', 'Why'];
 const KEBAB = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
 
@@ -189,7 +189,9 @@ $checkTopic = static function (string $file, string $display, string $name) use 
     }
 
     foreach (array_keys($fields) as $key) {
-        if (!in_array($key, FIELDS, true)) {
+        if ($key === 'decision') {
+            $report($display, 'field "decision" was replaced by "decisions": a list of links to the core-team decisions, newest first');
+        } elseif (!in_array($key, FIELDS, true)) {
             $report($display, "unknown field \"{$key}\" (allowed: " . implode(', ', FIELDS) . ')');
         }
     }
@@ -198,7 +200,7 @@ $checkTopic = static function (string $file, string $display, string $name) use 
             $report($display, "missing required field \"{$required}\"");
         }
     }
-    foreach (['topic', 'status', 'since', 'summary', 'decision'] as $scalarField) {
+    foreach (['topic', 'status', 'since', 'summary'] as $scalarField) {
         if (isset($fields[$scalarField]) && is_array($fields[$scalarField]) && $fields[$scalarField] !== []) {
             $report($display, "field \"{$scalarField}\" must be a single value, not a list");
         }
@@ -244,12 +246,33 @@ $checkTopic = static function (string $file, string $display, string $name) use 
         }
     }
 
-    $decision = isset($fields['decision']) && is_string($fields['decision']) ? $fields['decision'] : '';
-    if (in_array($status, ['decided', 'legacy-allowed'], true) && $decision === '') {
-        $report($display, "status \"{$status}\" requires a \"decision\" field that links to the core-team decision");
+    $decisions = [];
+    if (array_key_exists('decisions', $fields)) {
+        if (!is_array($fields['decisions']) || $fields['decisions'] === []) {
+            $report($display, 'decisions must be a non-empty list of links, newest first');
+        } else {
+            $decisions = $fields['decisions'];
+            foreach ($decisions as $link) {
+                if (!preg_match('#^https?://\S+$#', $link)) {
+                    $report($display, "decision \"{$link}\" is not a link");
+                }
+            }
+            if (count($decisions) !== count(array_unique($decisions))) {
+                $report($display, 'decisions lists the same link more than once');
+            }
+        }
     }
-    if ($decision !== '' && !preg_match('#^https?://\S+$#', $decision)) {
-        $report($display, "decision \"{$decision}\" is not a link");
+    if (in_array($status, ['decided', 'legacy-allowed'], true) && $decisions === [] && !array_key_exists('decisions', $fields)) {
+        $report($display, "status \"{$status}\" requires a \"decisions\" field that links to the core-team decision");
+    }
+
+    if (array_key_exists('deprecates', $fields)) {
+        $symbols = $fields['deprecates'];
+        if (!is_array($symbols) || $symbols === []) {
+            $report($display, 'deprecates must be a non-empty list of the legacy symbols the topic replaces');
+        } elseif (in_array('', $symbols, true)) {
+            $report($display, 'deprecates contains an empty symbol');
+        }
     }
 
     $found = sections($body);

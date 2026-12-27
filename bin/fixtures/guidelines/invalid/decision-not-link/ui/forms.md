@@ -2,7 +2,8 @@
 topic: forms
 status: proposed
 since: 2.0
-decision: see the issue
+decisions:
+  - see the issue
 summary: Use the form classes for all new forms.
 ---
 
