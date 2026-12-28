@@ -493,6 +493,8 @@ function xoops_module_update_system(
 			}
 		}
 		unset($replacedByComposer, $obsoletePath);
+	}
+
 	/* Move the vendor directory of an uploaded release into the trust path */
 	// Every release package carries vendor/ in the web root; step 51 moves it only
 	// once. Runs on every update, and only when the web root holds a vendor
