@@ -75,7 +75,8 @@ class Connection extends \PDO implements IConnection
 	 * @param string $statement
 	 * @return int|false
 	 */
-	public function exec(string $statement): int|false
+	#[\ReturnTypeWillChange]
+	public function exec($statement)
 	{
 		$result = parent::exec($statement);
 		if ($result === false) {
@@ -92,12 +93,13 @@ class Connection extends \PDO implements IConnection
 	 *
 	 * @see \PDO::prepare()
 	 * @param string $query
-	 * @param array $options
+	 * @param array|null $options
 	 * @return \PDOStatement|false
 	 */
-	public function prepare(string $query, array $options = []): \PDOStatement|false
+	#[\ReturnTypeWillChange]
+	public function prepare($query, $options = null)
 	{
-		$result = parent::prepare($query, $options);
+		$result = parent::prepare($query, $options ?? []);
 		if ($result === false) {
 			\Icms\Core\EventLog::logDatabaseFailure('db.prepare', $this->errorInfo());
 		}
