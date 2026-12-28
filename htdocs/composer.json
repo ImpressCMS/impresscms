@@ -81,7 +81,12 @@
 		"platform": {
 			"php": "7.4.33"
 		},
-		"vendor-dir": "vendor"
+		"vendor-dir": "vendor",
+		"policy": {
+			"advisories": {
+				"ignore-id": ["PKSA-2q83-1815-s24b"]
+			}
+		}
 	},
 	"scripts": {
 		"test": "phpunit",
