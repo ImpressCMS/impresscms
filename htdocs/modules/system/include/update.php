@@ -505,6 +505,7 @@ function xoops_module_update_system(
 	//   sites never ran the 2.0.4 step 49 that adds keepalive_enable.
 	// - upload permissions per module, context and group.
 	// - online module updates: the trusted owners preference.
+	// - installed versions of the themes (system_themes).
 	if (!$abortUpdate) {
 		$newDbVersion = 52;
 	}
@@ -568,29 +569,7 @@ function xoops_module_update_system(
 			// created by moduleUpgrade() above; the modules admin fills it from GitHub.
 			// Trusted owners of GitHub modules:
 
-			/* Finish up this portion of the db update */
-			if (!$abortUpdate) {
-				$icmsDatabaseUpdater->updateModuleDBVersion(
-					$newDbVersion,
-					"system",
-				);
-				echo sprintf(
-					_DATABASEUPDATER_UPDATE_OK,
-					icms_conv_nr2local($newDbVersion),
-				) . "<br />";
-			}
-		}
-	} catch (Throwable $e) {
-		$abortUpdate = true;
-		echo $e->getMessage();
-	}
-
-	/* Begin upgrade to version 2.1.0 (installed versions of the themes) */
-	if (!$abortUpdate) {
-		$newDbVersion = 52;
-	}
-	try {
-		if ($dbVersion < $newDbVersion) {
+			// installed versions of the themes
 			// the table of the IPF object "themes" is created from its definition, no SQL needed
 			$icmsDatabaseUpdater->automaticUpgrade('system', 'themes');
 			$themesHandler = icms_getModuleHandler('themes', 'system');
@@ -604,8 +583,14 @@ function xoops_module_update_system(
 
 			/* Finish up this portion of the db update */
 			if (!$abortUpdate) {
-				$icmsDatabaseUpdater->updateModuleDBVersion($newDbVersion, 'system');
-				echo sprintf(_DATABASEUPDATER_UPDATE_OK, icms_conv_nr2local($newDbVersion)) . '<br />';
+				$icmsDatabaseUpdater->updateModuleDBVersion(
+					$newDbVersion,
+					"system",
+				);
+				echo sprintf(
+					_DATABASEUPDATER_UPDATE_OK,
+					icms_conv_nr2local($newDbVersion),
+				) . "<br />";
 			}
 		}
 	} catch (Throwable $e) {
