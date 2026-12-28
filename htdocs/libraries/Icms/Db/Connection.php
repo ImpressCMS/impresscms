@@ -29,7 +29,7 @@ class Connection extends \PDO implements IConnection
 	 * @param  string $string
 	 * @return string
 	 */
-	public function escape(string $string): string
+	public function escape(string $string)
 	{
 		return substr($this->quote($string), 1, -1);
 	}
@@ -43,7 +43,8 @@ class Connection extends \PDO implements IConnection
 	 * @param mixed $fetchModeArgs
 	 * @return \PDOStatement|false
 	 */
-	public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): \PDOStatement|false
+	#[\ReturnTypeWillChange]
+	public function query(string $query, ?int $fetchMode = null, ...$fetchModeArgs)
 	{
 		if ($fetchMode === null) {
 			$result = parent::query($query);
@@ -57,9 +58,49 @@ class Connection extends \PDO implements IConnection
 		} else {
 			$errorinfo = $this->errorInfo();
 			\Icms\Event::trigger('icms_db_IConnection', 'execute', $this, array('sql' => $query, 'errorno' => $errorinfo[1], 'error' => $errorinfo[2]));
+			// durable record of the failure without the SQL, see \Icms\Core\EventLog
+			\Icms\Core\EventLog::logDatabaseFailure('db.query', $errorinfo);
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Executes an SQL statement and returns the number of affected rows, logging a failure
+	 *
+	 * @see \PDO::exec()
+	 * @param string $statement
+	 * @return int|false
+	 */
+	#[\ReturnTypeWillChange]
+	public function exec($statement)
+	{
+		$result = parent::exec($statement);
+		if ($result === false) {
+			\Icms\Core\EventLog::logDatabaseFailure('db.exec', $this->errorInfo());
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Prepares a statement, logging a failure
+	 *
+	 * Failures of PDOStatement::execute() are not reported here.
+	 *
+	 * @see \PDO::prepare()
+	 * @param string $query
+	 * @param array|null $options
+	 * @return \PDOStatement|false
+	 */
+	#[\ReturnTypeWillChange]
+	public function prepare($query, $options = null)
+	{
+		$result = parent::prepare($query, $options ?? []);
+		if ($result === false) {
+			\Icms\Core\EventLog::logDatabaseFailure('db.prepare', $this->errorInfo());
 		}
 
 		return $result;
 	}
 }
-

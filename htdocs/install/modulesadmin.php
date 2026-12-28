@@ -25,7 +25,7 @@ icms_loadLanguageFile('system', 'modulesadmin', true);
 function xoops_module_install($dirname) {
 	$dirname = trim($dirname);
 	$db =& icms_db_Factory::instance();
-	$reservedTables = array('avatar', 'avatar_users_link', 'block_module_link', 'xoopscomments', 'config', 'configcategory', 'configoption', 'image', 'imagebody', 'imagecategory', 'imgset', 'imgset_tplset_link', 'imgsetimg', 'groups','groups_users_link','group_permission', 'online', 'priv_msgs', 'ranks', 'session', 'smiles', 'users', 'newblocks', 'modules', 'tplfile', 'tplset', 'tplsource', 'xoopsnotifications');
+	$reservedTables = array('avatar', 'avatar_users_link', 'block_module_link', 'xoopscomments', 'config', 'configcategory', 'configoption', 'image', 'imagebody', 'imagecategory', 'imgset', 'imgset_tplset_link', 'imgsetimg', 'groups','groups_users_link','group_permission', 'online', 'priv_msgs', 'ranks', 'session', 'autologin_tokens', 'smiles', 'users', 'newblocks', 'modules', 'tplfile', 'tplset', 'tplsource', 'xoopsnotifications');
 	$module_handler = icms::handler('icms_module');
 	if ($module_handler->getCount(new icms_db_criteria_Item('dirname', $dirname)) == 0) {
 		$module =& $module_handler->create();
@@ -427,6 +427,10 @@ function xoops_module_install($dirname) {
 					}
 				}
 			}
+
+			// create the upload contexts declared by the module
+			$contextSynchronizer = new \Icms\File\Mimetype\ContextSynchronizer();
+			$msgs = array_merge($msgs, $contextSynchronizer->install($module));
 
 			$ret = '<p><code>';
 			foreach ($msgs as $m) {
@@ -897,6 +901,10 @@ function icms_module_update($dirname) {
 				}
 			}
 		}
+
+		// synchronise the upload contexts with the module declaration
+		$contextSynchronizer = new \Icms\File\Mimetype\ContextSynchronizer();
+		$msgs = array_merge($msgs, $contextSynchronizer->update($module));
 
 		$msgs[] = '</code><p>'.sprintf(_MD_AM_OKUPD, '<b>'.$module->getVar('name').'</b>').'</p>';
 	}

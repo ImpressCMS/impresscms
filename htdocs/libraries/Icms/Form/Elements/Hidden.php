@@ -95,7 +95,7 @@ class Hidden extends \Icms\Form\Element {
 	 *
 	 * @return	string	HTML
 	 */
-	public function render(): string {
+	public function render() {
 		if (is_array($this->getValue())) {
 			$ret = '';
 			foreach ($this->getValue() as $value){

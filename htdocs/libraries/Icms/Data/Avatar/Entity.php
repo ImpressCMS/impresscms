@@ -47,7 +47,7 @@ class Entity extends \Icms\Core\Entity
     /**
      * Sets the value for the number of users.
      */
-    public function setUserCount(int $value): void
+    public function setUserCount(int $value)
     {
         $this->_userCount = $value;
     }
@@ -55,7 +55,7 @@ class Entity extends \Icms\Core\Entity
     /**
      * Gets the value for the number of users.
      */
-    public function getUserCount(): int
+    public function getUserCount()
     {
         return (int) $this->_userCount;
     }

@@ -225,3 +225,11 @@ define('_MD_AM_REMOVE_INSTALLED', '%s is installed. Uninstall it first.');
 
 // trusted owners of GitHub modules
 define('_MD_AM_GITHUB_OWNERS', 'Only modules from these GitHub owners are shown: %s. <a href="%s">Change</a>');
+define('_MD_AM_UPLOADCONTEXT_CREATED', 'Contesto di caricamento %s creato.');
+define('_MD_AM_UPLOADCONTEXT_RESTORED', 'Il contesto di caricamento %s &egrave; di nuovo dichiarato.');
+define('_MD_AM_UPLOADCONTEXT_ORPHANED', 'Il contesto di caricamento %s non &egrave; pi&ugrave; dichiarato dal modulo ed &egrave; ora orfano. I suoi permessi sono conservati.');
+define('_MD_AM_UPLOADCONTEXT_INVALID', 'Contesto di caricamento %s ignorato: nome non valido.');
+define('_MD_AM_UPLOADCONTEXT_UNKNOWNTYPE', 'Contesto di caricamento %1$s: il tipo %2$s non &egrave; nell\'elenco dei mimetype ed &egrave; stato ignorato.');
+define('_MD_AM_UPLOADCONTEXT_FAILED', 'Il contesto di caricamento %s non ha potuto essere creato.');
+define('_MD_AM_UPLOADCONTEXT_ERROR', 'Impossibile sincronizzare i contesti di caricamento:');
+define('_MD_AM_UPLOADCONTEXTS_DELETED', 'Contesti di caricamento eliminati.');

@@ -62,7 +62,7 @@ class Theme extends Base
 	 * @param string $extra    HTML to be displayed in the empty row.
 	 * @param string $class    CSS class name for <td> tag
 	 */
-	public function insertBreak(string|null $extra = '', string $class = ''): void
+	public function insertBreak(?string $extra = '', string $class = '')
 	{
 		$class = ($class !== '') ? " class='$class'" : '';
 		// Fix for $extra tag not showing
@@ -79,7 +79,7 @@ class Theme extends Base
 	 *
 	 * @return string
 	 */
-	public function render(): string
+	public function render()
 	{
 		$ele_name = $this->getName();
 		$ret = "<form id='" . $ele_name
@@ -100,9 +100,9 @@ class Theme extends Base
 				$ret .= "<tr valign='top' align='" . _GLOBAL_LEFT . "'><td class='head'>";
 				if (($caption = $ele->getCaption()) !== '') {
 					$ret .=
-				      "<div class='xoops-form-element-caption" . ($ele->isRequired() ? "-required" : "" ) . "'>"
+				      "<div class='form-element-caption'>"
 					. "<span class='caption-text'>{$caption}</span>"
-					. "<span class='caption-marker'>*</span>"
+					. ($ele->isRequired() ? "<span style='color:#f00'>*</span>" : "" )
 					. "</div>";
 				}
 				if (($desc = $ele->getDescription()) !== '') {

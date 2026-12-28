@@ -132,7 +132,7 @@ class GroupPermission extends Base {
 	 * @return string
 	 * @access public
 	 */
-	public function render(): string {
+	public function render() {
 		// load all child ids for javascript codes
 		foreach (array_keys($this->_itemTree) as $item_id) {
 			$this->_itemTree[$item_id]['allchild'] = array ();

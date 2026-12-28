@@ -54,7 +54,7 @@ class Simple extends Base
 	/**
 	 * This method is required - this method in the parent (abstract) class is also abstract
 	 */
-	public function insertBreak(?string $extra = null): void
+	public function insertBreak(?string $extra = null)
 	{
 	}
 
@@ -63,7 +63,7 @@ class Simple extends Base
 	 *
 	 * @return string
 	 */
-	public function render(): string
+	public function render()
 	{
 		$ret = $this->getTitle() . "\n<form name='" . $this->getName()
 			. "' id='" . $this->getName()

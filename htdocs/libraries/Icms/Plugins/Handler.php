@@ -48,7 +48,7 @@ class Handler
     /**
      * Get an array of plugins.
      */
-    public function getPluginsArray(string $path): array
+    public function getPluginsArray(string $path)
     {
         $module_handler = \icms::handler('icms_module');
         $criteria = new \Icms\Db\Criteria\Compo();

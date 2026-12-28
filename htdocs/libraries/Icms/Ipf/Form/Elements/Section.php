@@ -67,7 +67,7 @@ class Section extends \Icms\Form\Element {
 	 *
 	 * @return	string
 	 */
-	public function render(): string {
+	public function render() {
 		if ($this->_close) return '';
 		return $this->getValue();
 	}

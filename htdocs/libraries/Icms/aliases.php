@@ -10,6 +10,7 @@
 
 return [
     'icms_auth_Ads' => 'Icms\\Auth\\Ads',
+    'icms_auth_Autologin' => 'Icms\\Auth\\Autologin',
     'icms_auth_Factory' => 'Icms\\Auth\\Factory',
     'icms_auth_Ldap' => 'Icms\\Auth\\Ldap',
     'icms_auth_Object' => 'Icms\\Auth\\Entity',
@@ -80,6 +81,10 @@ return [
     'icms_feeds_Simplerss' => 'Icms\\Feeds\\Simplerss',
     'icms_file_DownloadHandler' => 'Icms\\File\\DownloadHandler',
     'icms_file_MediaUploadHandler' => 'Icms\\File\\MediaUploadHandler',
+    'icms_file_mimetype_ContextSynchronizer' => 'Icms\\File\\Mimetype\\ContextSynchronizer',
+    'icms_file_mimetype_DatabaseRepository' => 'Icms\\File\\Mimetype\\DatabaseRepository',
+    'icms_file_mimetype_RepositoryInterface' => 'Icms\\File\\Mimetype\\RepositoryInterface',
+    'icms_file_mimetype_Service' => 'Icms\\File\\Mimetype\\Service',
     'icms_file_TarDownloader' => 'Icms\\File\\TarDownloader',
     'icms_file_TarFileHandler' => 'Icms\\File\\TarFileHandler',
     'icms_file_ZipDownloader' => 'Icms\\File\\ZipDownloader',

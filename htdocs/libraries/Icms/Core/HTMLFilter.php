@@ -45,7 +45,7 @@ class HTMLFilter extends DataFilter {
 	 * @static      $instance
 	 * @staticvar   object
 	 **/
-	public static function getInstance(): self {
+	public static function getInstance() {
 		static $instance;
 		if (!isset($instance)) {
 			$instance = new self();
@@ -62,7 +62,7 @@ class HTMLFilter extends DataFilter {
 	 *			HTMLPurifier, HTMLLawed etc, for now we just have HTMLPurifier.
 	 * @return   string
 	 **/
-	public static function filterHTML(string $html): string {
+	public static function filterHTML(string $html) {
 		$icmsConfigPurifier = \icms::$config->getConfigsByCat(ICMS_CONF_PURIFIER);
 
         $fcomment = '<!-- filtered with htmlpurifier -->';
@@ -99,7 +99,7 @@ class HTMLFilter extends DataFilter {
 	 *
 	 * @return	object	array list of filter objects
 	 */
-	private static function getCustomFilterList(): array|string {
+	private static function getCustomFilterList() {
 		// Check bundled location first for backward compatibility
 		$dirPath = ICMS_LIBRARIES_PATH . '/htmlpurifier/standalone/HTMLPurifier/Filter/';
 
@@ -132,7 +132,7 @@ class HTMLFilter extends DataFilter {
 	 * Gets Custom Purifier configurations ** this function will improve in time **
 	 * @return  array    $icmsPurifierConf
 	 **/
-	protected static function getHTMLFilterConfig(): array {
+	protected static function getHTMLFilterConfig() {
 		$icmsConfigPurifier = \icms::$config->getConfigsByCat(ICMS_CONF_PURIFIER);
 
         $IframeRegExp = $icmsConfigPurifier['purifier_URI_SafeIframeRegexp'];

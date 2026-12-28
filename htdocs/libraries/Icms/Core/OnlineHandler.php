@@ -78,7 +78,7 @@ class OnlineHandler {
 	 *
 	 * @return	bool    TRUE on success
 	 */
-	public function write($uid, string $uname, int $time, $module, string $ip): bool {
+	public function write($uid, string $uname, int $time, $module, string $ip) {
 		$uid = (int) $uid;
 		if ($uid > 0) {
 			$sql = "SELECT COUNT(*) FROM " . $this->db->prefix('online')
@@ -120,7 +120,7 @@ class OnlineHandler {
 	 *
 	 * @return	bool    TRUE on success
 	 */
-	public function destroy($uid): bool {
+	public function destroy($uid) {
 		$sql = sprintf("DELETE FROM %s WHERE online_uid = '%u'", $this->db->prefix('online'), (int) ($uid));
 		if (!$result = $this->db->queryF($sql)) {
 			return false;
@@ -135,7 +135,7 @@ class OnlineHandler {
 	 *
 	 * @param	int $expire Expiration time in seconds
 	 */
-	public function gc(int $expire): void {
+	public function gc(int $expire) {
 		$sql = sprintf("DELETE FROM %s WHERE online_updated < '%u'", $this->db->prefix('online'), time() - (int) ($expire));
 		$this->db->queryF($sql);
 	}

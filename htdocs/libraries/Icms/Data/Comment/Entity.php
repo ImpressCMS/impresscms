@@ -55,7 +55,7 @@ class Entity extends \Icms\Core\Entity
     /**
      * Is this comment on the root level?
      */
-    public function isRoot(): bool
+    public function isRoot()
     {
         return ($this->getVar('com_id') == $this->getVar('com_rootid'));
     }

@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace File;
+namespace Icms\Tests\Unit\File;
 
 use Icms\Tests\Support\LegacyAliasAssertions;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -30,10 +30,14 @@ final class AliasesTest extends TestCase
             'TarFileHandler'       => ['Icms\\File\\TarFileHandler', 'icms_file_TarFileHandler'],
             'ZipDownloader'       => ['Icms\\File\\ZipDownloader', 'icms_file_ZipDownloader'],
             'ZipFileHandler'       => ['Icms\\File\\ZipFileHandler', 'icms_file_ZipFileHandler'],
+            'Mimetype\\ContextSynchronizer' => ['Icms\\File\\Mimetype\\ContextSynchronizer', 'icms_file_mimetype_ContextSynchronizer'],
+            'Mimetype\\DatabaseRepository' => ['Icms\\File\\Mimetype\\DatabaseRepository', 'icms_file_mimetype_DatabaseRepository'],
+            'Mimetype\\Service'    => ['Icms\\File\\Mimetype\\Service', 'icms_file_mimetype_Service'],
 
         ];
     }
 
+    /** @dataProvider aliasProvider */
     #[DataProvider('aliasProvider')]
     public function testLegacyAliasResolvesToModernClass(string $modern, string $legacy): void
     {

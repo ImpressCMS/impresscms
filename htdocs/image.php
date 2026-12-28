@@ -47,12 +47,38 @@ if (empty($image_id)) {
 include "mainfile.php";
 icms::$logger->disableLogger();
 
+require_once ICMS_LIBRARIES_PATH . "/image-editor/include/functions.php";
+
+/**
+ * Check whether the current visitor may view the images of a category
+ *
+ * Requires read or write permission on the category, as listimg in the image manager does.
+ *
+ * @param int $imgcat_id
+ * @return bool
+ */
+function icms_image_canView($imgcat_id) {
+	$imgcat_id = (int) $imgcat_id;
+	if ($imgcat_id <= 0) {
+		return FALSE;
+	}
+	if (icms_imageeditor_isImageAdmin()) {
+		return TRUE;
+	}
+	$groups = is_object(icms::$user) ? icms::$user->getGroups() : array(ICMS_GROUP_ANONYMOUS);
+	$gperm_handler = icms::handler("icms_member_groupperm");
+
+	return $gperm_handler->checkRight("imgcat_read", $imgcat_id, $groups, 1)
+		|| $gperm_handler->checkRight("imgcat_write", $imgcat_id, $groups, 1);
+}
+
 $criteria = icms_buildCriteria(array("i.image_display" => 1, "i.image_id" => $image_id));
 $images = icms::handler("icms_image")->getObjects($criteria, FALSE, TRUE);
 
-if (count($images) == 1 && $images[0]->getVar("image_body") !== NULL) {
+if (count($images) == 1 && $images[0]->getVar("image_body") !== NULL && icms_image_canView($images[0]->getVar("imgcat_id"))) {
 	header("Content-type: ".$images[0]->getVar("image_mimetype"));
-	header("Cache-control: max-age=31536000");
+	/* the response depends on the visitor's permissions: keep it out of shared caches */
+	header("Cache-control: private, max-age=31536000");
 	header("Expires: " . gmdate("D, d M Y H:i:s", time() + 31536000) . "GMT");
 	header("Content-disposition: filename=" . $images[0]->getVar("image_name"));
 	header("Content-Length: " . strlen($images[0]->getVar("image_body")));

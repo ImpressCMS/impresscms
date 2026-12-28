@@ -85,7 +85,7 @@ class File extends \Icms\Form\Element {
 	 *
 	 * @return	string	HTML
 	 */
-	public function render(): string
+	public function render()
 	{
 		$ele_name = $this->getName();
 		$ret  = "<input type='hidden' name='MAX_FILE_SIZE' value='" . $this->getMaxFileSize() . "' />";

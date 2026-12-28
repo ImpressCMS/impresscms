@@ -179,3 +179,11 @@ define('_MD_AM_REMOVE_INSTALLED', '%s is geïnstalleerd. Verwijder de installati
 
 // trusted owners of GitHub modules
 define('_MD_AM_GITHUB_OWNERS', 'Alleen modules van deze GitHub-eigenaars worden getoond: %s. <a href="%s">Wijzigen</a>');
+define('_MD_AM_UPLOADCONTEXT_CREATED', 'Uploadcontext %s aangemaakt.');
+define('_MD_AM_UPLOADCONTEXT_RESTORED', 'Uploadcontext %s wordt opnieuw gedeclareerd.');
+define('_MD_AM_UPLOADCONTEXT_ORPHANED', 'Uploadcontext %s wordt niet meer door de module gedeclareerd en is nu verweesd. De rechten blijven bewaard.');
+define('_MD_AM_UPLOADCONTEXT_INVALID', 'Uploadcontext %s overgeslagen: ongeldige naam.');
+define('_MD_AM_UPLOADCONTEXT_UNKNOWNTYPE', 'Uploadcontext %1$s: type %2$s staat niet in de mimetype-lijst en is overgeslagen.');
+define('_MD_AM_UPLOADCONTEXT_FAILED', 'Uploadcontext %s kon niet aangemaakt worden.');
+define('_MD_AM_UPLOADCONTEXT_ERROR', 'Uploadcontexts konden niet gesynchroniseerd worden:');
+define('_MD_AM_UPLOADCONTEXTS_DELETED', 'Uploadcontexts verwijderd.');

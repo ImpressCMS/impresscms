@@ -75,7 +75,7 @@ class LibrariesHandler
      * - startOutputInit: this event is triggered when starting to output the content,
      *   in include/header.php after instantiation of $xoopsTpl
      */
-    public function triggerEvent(string $event, $array = false): void
+    public function triggerEvent(string $event, $array = false)
     {
         foreach ($this->_librariesArray as $library) {
             $functionName = $this->getFunctionName($event, $library);
@@ -88,7 +88,7 @@ class LibrariesHandler
     /**
      * Construct the path of the boot file a specified library.
      */
-    public function getLibraryBootFilePath(string $library): string
+    public function getLibraryBootFilePath(string $library)
     {
         return ICMS_LIBRARIES_PATH . '/' . $library . '/icms.library.' . $library . '.php';
     }
@@ -96,7 +96,7 @@ class LibrariesHandler
     /**
      * Construct the name of the function which would be call on a specific event for a specific library.
      */
-    public function getFunctionName(string $event, string $library): string
+    public function getFunctionName(string $event, string $library)
     {
         return 'icmsLibrary' . ucfirst($library) . '_' . $event;
     }

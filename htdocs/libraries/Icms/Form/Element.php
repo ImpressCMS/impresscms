@@ -61,21 +61,21 @@ abstract class Element
 	 *
 	 * @var array<string>
 	 */
-	public array $customValidationCode = [];
+	public $customValidationCode = [];
 
 	/**
 	 * Template used to render this element, overriding the default one
 	 *
-	 * @var ?string
+	 * @var string
 	 */
-	public ?string $customTemplate = null;
+	protected string $customTemplate = '';
 
 	/**
 	 * Template engine instance used while rendering this element
 	 *
-	 * @var ?\Icms\View\Tpl
+	 * @var \Icms\View\Tpl
 	 */
-	protected ?\Icms\View\Tpl $tpl = null;
+	protected \Icms\View\Tpl $tpl;
 
 	/**#@+
 	 * @access private
@@ -86,14 +86,14 @@ abstract class Element
 	 *
 	 * @var string
 	 */
-	protected string $_name = '';
+	protected $_name = '';
 
 	/**
 	 * caption of the element
 	 *
 	 * @var string
 	 */
-	protected string $_caption = '';
+	protected $_caption = '';
 
 	/**
 	 * Accesskey for this element
@@ -154,7 +154,7 @@ abstract class Element
 	 *
 	 * @return bool
 	 */
-	public function isContainer(): bool
+	public function isContainer()
 	{
 		return false;
 	}
@@ -164,7 +164,7 @@ abstract class Element
 	 *
 	 * @param string $name "name" attribute for the element
 	 */
-	public function setName($name): void
+	public function setName($name)
 	{
 		$this->_name = trim((string) $name);
 	}
@@ -175,12 +175,12 @@ abstract class Element
 	 * @param bool $encode encode?
 	 * @return string "name" attribute
 	 */
-	public function getName(bool $encode = true): string
+	public function getName(bool $encode = true)
 	{
 		if (false !== $encode) {
 			return str_replace('&amp;', '&', htmlspecialchars((string) $this->_name, ENT_QUOTES));
 		}
-		return $this->_name;
+		return (string) $this->_name;
 	}
 
 	/**
@@ -188,7 +188,7 @@ abstract class Element
 	 *
 	 * @param string $key "accesskey" attribute for the element
 	 */
-	public function setAccessKey($key): void
+	public function setAccessKey($key)
 	{
 		$this->_accesskey = trim((string) $key);
 	}
@@ -198,7 +198,7 @@ abstract class Element
 	 *
 	 * @return string "accesskey" attribute value
 	 */
-	public function getAccessKey(): string
+	public function getAccessKey()
 	{
 		return $this->_accesskey;
 	}
@@ -209,7 +209,7 @@ abstract class Element
 	 * @param string $str String where to search the accesskey occurence
 	 * @return string Enhanced string with the 1st occurence of accesskey underlined
 	 */
-	public function getAccessString(string $str): string
+	public function getAccessString(string $str)
 	{
 		$access = $this->getAccessKey();
 		if (!empty($access) && (false !== ($pos = strpos($str, $access)))) {
@@ -226,7 +226,7 @@ abstract class Element
 	 *
 	 * @param string $key "class" attribute for the element
 	 */
-	public function setClass($key): void
+	public function setClass($key)
 	{
 		$class = trim((string) $key);
 		if (!empty($class)) {
@@ -239,7 +239,7 @@ abstract class Element
 	 *
 	 * @return string "class" attribute value
 	 */
-	public function getClass(): string
+	public function getClass()
 	{
 		if (empty($this->_class)) {
 			return '';
@@ -256,7 +256,7 @@ abstract class Element
 	 *
 	 * @param string $caption
 	 */
-	public function setCaption($caption): void
+	public function setCaption($caption)
 	{
 		$this->_caption = trim((string) $caption);
 	}
@@ -267,9 +267,9 @@ abstract class Element
 	 * @param bool $encode To sanitizer the text?
 	 * @return string
 	 */
-	public function getCaption(bool $encode = false): string
+	public function getCaption(bool $encode = false)
 	{
-		return $encode ? htmlspecialchars((string) $this->_caption, ENT_QUOTES) : $this->_caption;
+		return $encode ? htmlspecialchars((string) $this->_caption, ENT_QUOTES) : (string) $this->_caption;
 	}
 
 	/**
@@ -277,7 +277,7 @@ abstract class Element
 	 *
 	 * @param string $description
 	 */
-	public function setDescription($description): void
+	public function setDescription($description)
 	{
 		$this->_description = trim((string) $description);
 	}
@@ -288,7 +288,7 @@ abstract class Element
 	 * @param bool $encode To sanitizer the text?
 	 * @return string
 	 */
-	public function getDescription(bool $encode = false): string
+	public function getDescription(bool $encode = false)
 	{
 		return $encode
 			? htmlspecialchars((string) $this->_description, ENT_QUOTES)
@@ -299,7 +299,7 @@ abstract class Element
 	 * flag the element as "hidden"
 	 *
 	 */
-	public function setHidden(): void
+	public function setHidden()
 	{
 		$this->_hidden = true;
 	}
@@ -309,7 +309,7 @@ abstract class Element
 	 *
 	 * @return bool
 	 */
-	public function isHidden(): bool
+	public function isHidden()
 	{
 		return $this->_hidden;
 	}
@@ -319,7 +319,7 @@ abstract class Element
 	 *
 	 * @return bool
 	 */
-	public function isRequired(): bool
+	public function isRequired()
 	{
 		return $this->_required;
 	}
@@ -327,7 +327,7 @@ abstract class Element
 	/**
 	 * @return void
 	 */
-	public function setRequired(): void
+	public function setRequired()
 	{
 		$this->_required = true;
 	}
@@ -342,7 +342,7 @@ abstract class Element
 	 * @param bool    $replace If true, passed string will replace current content otherwise it will be appended to it
 	 * @return array<string> New content of the extra string
 	 */
-	public function setExtra(string $extra, bool $replace = false): array
+	public function setExtra(string $extra, bool $replace = false)
 	{
 		if ($replace) {
 			$this->_extra = [trim($extra)];
@@ -358,7 +358,7 @@ abstract class Element
 	 * @param bool $encode To sanitizer the text?
 	 * @return string
 	 */
-	public function getExtra(bool $encode = false): string
+	public function getExtra(bool $encode = false)
 	{
 		if (!$encode) {
 			return ' ' . implode(' ', $this->_extra);
@@ -375,7 +375,7 @@ abstract class Element
 	 *
 	 * @see Base::renderValidationJS
 	 */
-	public function renderValidationJS(): string
+	public function renderValidationJS()
 	{
 		// render custom validation code if any
 		if (!empty($this->customValidationCode)) {
@@ -401,5 +401,5 @@ abstract class Element
 	 *
 	 * This method is abstract and must be overwritten by the child classes.
 	 */
-	abstract public function render(): string;
+	abstract public function render();
 }

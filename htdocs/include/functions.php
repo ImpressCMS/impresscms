@@ -524,38 +524,40 @@ function &icms_getModuleInfo($moduleName = false)
 function &icms_getModuleConfig($moduleName = false)
 {
 	static $icmsConfigs;
-	if(isset ($icmsConfigs[$moduleName]))
-	{
-		$ret = & $icmsConfigs[$moduleName];
-		return $ret;
-	}
-	global  $icmsModuleConfig;
-	if(!$moduleName)
-	{
-		if(isset(icms::$module) && is_object(icms::$module))
-		{
-			$icmsConfigs[icms::$module->getVar('dirname')] = & $icmsModuleConfig;
-			return $icmsConfigs[icms::$module->getVar('dirname')];
-		}
-	}
-	// if we still did not found the icmsModule, this is because there is none
-	if(!$moduleName)
-	{
-		$ret = false;
-		return $ret;
-	}
-	if(isset(icms::$module) && is_object(icms::$module) && icms::$module->getVar('dirname') == $moduleName) {$icmsConfigs[$moduleName] = & $icmsModuleConfig;}
-	else
-	{
-		$module = & icms_getModuleInfo($moduleName);
-		if(!is_object($module))
-		{
+	$currentModule = (isset(icms::$module) && is_object(icms::$module)) ? icms::$module : null;
+	if (!$moduleName) {
+		// if there is no current module, there is no config to return
+		if ($currentModule === null) {
 			$ret = false;
 			return $ret;
 		}
-		$hModConfig = icms::handler('icms_config');
-		$icmsConfigs[$moduleName] = & $hModConfig->getConfigsByCat(0, $module->getVar('mid'));
+		$moduleName = $currentModule->getVar('dirname');
 	}
+	if (isset($icmsConfigs[$moduleName])) {
+		$ret = & $icmsConfigs[$moduleName];
+		return $ret;
+	}
+	if ($currentModule !== null && $currentModule->getVar('dirname') == $moduleName) {
+		global $icmsModuleConfig;
+		// ImpressCMS 2 no longer sets the global $icmsModuleConfig, fall back to the module's own config
+		if (is_array($icmsModuleConfig)) {
+			$icmsConfigs[$moduleName] = & $icmsModuleConfig;
+			return $icmsConfigs[$moduleName];
+		}
+		if (is_array($currentModule->config)) {
+			$icmsConfigs[$moduleName] = & $currentModule->config;
+			return $icmsConfigs[$moduleName];
+		}
+		$module = $currentModule;
+	} else {
+		$module = & icms_getModuleInfo($moduleName);
+		if (!is_object($module)) {
+			$ret = false;
+			return $ret;
+		}
+	}
+	$hModConfig = icms::handler('icms_config');
+	$icmsConfigs[$moduleName] = $hModConfig->getConfigsByCat(0, $module->getVar('mid'));
 	return $icmsConfigs[$moduleName];
 }
 
@@ -851,7 +853,7 @@ function icms_cleanTags($sSource, $aAllowedTags = array('<h1>','<b>','<u>','<a>'
 function icms_setCookieVar($name, $value, $time = 0)
 {
 	if($time === 0) {$time = time() + 3600 * 24 * 365;}
-	setcookie($name, $value, ['expires' => $time, 'path' => '/' ,'secure' => strpos(ICMS_URL, 'https') === 0, 'httponly' => true]);
+	setcookie($name, $value, ['expires' => $time, 'path' => '/' ,'secure' => strpos(ICMS_URL, 'https') === 0, 'httponly' => true, 'samesite' => 'Lax']);
 
 }
 
@@ -2153,9 +2155,24 @@ function icms_need_do_br($moduleName=false) {
 
 	$editor_default = $icmsConfig['editor_default'];
 	$gperm_handler = icms::handler('icms_member_groupperm');
-	if (file_exists(ICMS_EDITOR_PATH . "/" . $editor_default . "/xoops_version.php") && $gperm_handler->checkRight('use_wysiwygeditor', $theModule->getVar('mid'), $groups)) {
+	$editorDir = ICMS_EDITOR_PATH . "/" . $editor_default;
+	$hasVersionFile = file_exists($editorDir . "/icms_version.php") || file_exists($editorDir . "/xoops_version.php");
+	if ($hasVersionFile && $gperm_handler->checkRight('use_wysiwygeditor', $theModule->getVar('mid'), $groups)) {
 		return false;
 	} else {
 		return true;
 	}
+}
+
+/**
+ * Show a redirect message with icms.notify (libraries/notify)
+ *
+ * Kept for code written against 2.0.5, which added this function.
+ *
+ * @deprecated use \Icms\View\RedirectMessage::addToTheme() instead, will be removed in 3.0
+ * @param icms_view_theme_Factory|object $xoTheme the theme the assets are added to
+ * @param string $message the message (may contain simple markup)
+ */
+function icms_addRedirectMessage($xoTheme, $message) {
+	\Icms\View\RedirectMessage::addToTheme($xoTheme, $message);
 }

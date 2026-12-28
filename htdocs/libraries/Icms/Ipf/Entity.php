@@ -116,7 +116,7 @@ class Entity extends \Icms\Core\Entity {
 	 * @param bool $persistent set to FALSE if this field is not to be saved in the database
 	 * @param bool $displayOnForm to be displayed on the form or not
 	 */
-	public function initVar($key, $data_type, $value = null, $required = false, $maxlength = null, $options = '', $multilingual = false, $form_caption = '', $form_dsc = '', $sortby = false, $persistent = true, $displayOnForm = true): void {
+	public function initVar($key, $data_type, $value = null, $required = false, $maxlength = null, $options = '', $multilingual = false, $form_caption = '', $form_dsc = '', $sortby = false, $persistent = true, $displayOnForm = true) {
 		// url_ is reserved for files.
 		if (substr($key, 0, 4) == 'url_') {
 			trigger_error("Cannot use variable starting with 'url_'.");
@@ -218,15 +218,17 @@ class Entity extends \Icms\Core\Entity {
 				$this->setControl($varname, "yesno");
 				break;
 
-			case "meta_keywords": // should this be textsarea instead of textarea???
+			case "meta_keywords":
+				// Plain text, not HTML: as a TXTAREA the HTMLPurifier marker would be appended on every save
 				$value = $default != 'notdefined' ? $default : '';
-				$this->initVar($varname, XOBJ_DTYPE_TXTAREA, $value, false, null, '', false, _CO_ICMS_META_KEYWORDS, _CO_ICMS_META_KEYWORDS_DSC, false, true, $displayOnForm);
+				$this->initVar($varname, XOBJ_DTYPE_TXTBOX, $value, false, 255, '', false, _CO_ICMS_META_KEYWORDS, _CO_ICMS_META_KEYWORDS_DSC, false, true, $displayOnForm);
 				$this->setControl('meta_keywords', array('name' => 'textarea', 'form_editor' => 'textarea'));
 				break;
 
-			case "meta_description": // should this be textsarea instead of textarea???
+			case "meta_description":
+				// Plain text, not HTML: as a TXTAREA the HTMLPurifier marker would be appended on every save
 				$value = $default != 'notdefined' ? $default : '';
-				$this->initVar($varname, XOBJ_DTYPE_TXTAREA, $value, false, null, '', false, _CO_ICMS_META_DESCRIPTION, _CO_ICMS_META_DESCRIPTION_DSC, false, true, $displayOnForm);
+				$this->initVar($varname, XOBJ_DTYPE_TXTBOX, $value, false, 255, '', false, _CO_ICMS_META_DESCRIPTION, _CO_ICMS_META_DESCRIPTION_DSC, false, true, $displayOnForm);
 				$this->setControl('meta_description', array('name' => 'textarea', 'form_editor' => 'textarea'));
 				break;
 
@@ -437,7 +439,7 @@ class Entity extends \Icms\Core\Entity {
 	 * @param string $value error to add
 	 * @access public
 	 */
-	public function setErrors($err_str, $prefix = false): void {
+	public function setErrors($err_str, $prefix = false) {
 		if (is_array($err_str)) {
 			foreach ($err_str as $str) {
 				$this->setErrors($str, $prefix);

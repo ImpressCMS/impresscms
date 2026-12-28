@@ -75,9 +75,9 @@ Also, help could be found on [our official forums](https://www.impresscms.org/mo
 ### Code contribution
 Open an [issue](https://github.com/ImpressCMS/impresscms/issues/new) or send us a [pull request](https://github.com/ImpressCMS/impresscms/pulls). If you plan on working on more than just a simple bugfix, discuss your plans first on the forums.
 
-All active development branches are named in format `MAJOR.MINOR.x`. So if you want to fix or add something new, you should branch from most similar looking branch.
+New development happens on `main`, which holds the next release (currently **2.1**). Branch from `main` for new features and for fixes that only concern 2.1.
 
-E.g.: if you want to do with latest **2.0** code, you need to branch from `2.0.x` branch.
+Released versions are maintained in branches named `MAJOR.MINOR.x`. For a fix to **2.0**, branch from `2.0.x`; once it is merged, the fix is ported to `main` as well.
 
 If you not sure how can be possible to work with Git or/and GitHub, try [interactive GitHub tutorial](https://skills.github.com).
 ### Translation
@@ -88,11 +88,12 @@ We use Crowdin to manage our translations, please check out [https://impresscms.
 `bin/build-package` builds a release zip with the contents of `htdocs/` in the root of the archive, ready to be uploaded to a web root.
 
 ```bash
-php bin/build-package [--from=<git ref>] [--to=<git ref>] [--output=<zip>]
+php bin/build-package [--from=<git ref>] [--to=<git ref>] [--output=<zip>] [--composer=<command>]
 ```
 
 - `--to` is the revision to package (`--ref` is an alias). It defaults to `HEAD`, the commit your working directory is currently on.
 - `--from` is an optional base revision. When given, the zip only contains the files added or modified between `--from` and `--to`, for example `php bin/build-package --from=v2.0.2 --to=v2.0.4`. Files deleted in that range are not packaged but listed in `DELETED-FILES.txt` in the root of the zip and printed by the script.
+- `--composer` is the command that runs Composer, for example `--composer="php composer.phar"`. It defaults to `composer`.
 - `--output` is the zip file to write. It defaults to `var/dist/<version>-<commit>.zip`, for example `var/dist/impresscms-2.0.4-beta-ec86ae111.zip`, or `var/dist/<version>-<from>-to-<commit>.zip` with `--from`. The version comes from `htdocs/include/version.php`.
 
 The script selects a **revision**, not a branch. The ref is resolved to a commit with `git rev-parse`, so a branch name, a tag or a commit hash all work (for example `--to=2.0.x` or `--to=v2.0.4_beta`). Only what is committed in that revision ends up in the package: uncommitted changes and files ignored by Git are never included. The short commit hash is part of the file name, so you can always see which commit a package was built from.
@@ -100,6 +101,10 @@ The script selects a **revision**, not a branch. The ref is resolved to a commit
 Without `--to` the script packages whatever branch is checked out. For a release, pass a tag or an explicit branch so the result does not depend on the current checkout.
 
 The PHP `zip` extension is required.
+
+The `vendor/` directory is not in Git. The script installs it with `composer install --no-dev` from `htdocs/composer.lock` of the packaged revision and puts it in the zip, so Composer has to be available. A package built with `--from` holds the whole `vendor/` directory when `htdocs/composer.json` or `htdocs/composer.lock` changed in the range, and no `vendor/` otherwise.
+
+On a site, `vendor/` does not stay in the web root: the installer moves it into the trust path, and so does every update of the system module when the uploaded package brought a new `vendor/`. Until that update has run, the site uses the `vendor/` in the web root when it differs from the one in the trust path, so the new code runs with the libraries it was built with.
 
 ## License
 <a href="https://app.fossa.io/projects/git%2Bgithub.com%2FImpressCMS%2Fimpresscms?ref=badge_large"><img src="https://app.fossa.io/api/projects/git%2Bgithub.com%2FImpressCMS%2Fimpresscms.svg?type=large" alt="FOSSA Status" align="right" /></a>

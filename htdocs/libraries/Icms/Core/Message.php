@@ -104,7 +104,7 @@ class Message
 	 * @param		string $title
 	 * @return		void
 	 */
-	public static function result($msg, string $title = ''): void {
+	public static function result($msg, string $title = '') {
 		echo '<div class="resultMsg">';
 		if ($title != '') {
 			echo '<h4>' . $title . '</h4>';
@@ -136,7 +136,7 @@ class Message
 	 * @param		boolean $addtoken Whether or not to add a security token
 	 * @return		void
 	 */
-	public static function confirm(array $hiddens, string $action, string $msg, string $submit = '', bool $addtoken = true): void {
+	public static function confirm(array $hiddens, string $action, string $msg, string $submit = '', bool $addtoken = true) {
 	$submit = ($submit != '') ? trim($submit) : _SUBMIT;
 	echo '<div class="confirmMsg">
 			<h4>' . $msg . '</h4>

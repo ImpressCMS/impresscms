@@ -427,6 +427,22 @@ CREATE TABLE session (
 # --------------------------------------------------------
 
 #
+# Table structure for table `autologin_tokens`
+#
+
+CREATE TABLE autologin_tokens (
+  `selector` char(24) NOT NULL default '',
+  `validator_hash` char(64) NOT NULL default '',
+  `uid` mediumint(8) unsigned NOT NULL default '0',
+  `expires` int(10) unsigned NOT NULL default '0',
+  `created` int(10) unsigned NOT NULL default '0',
+  PRIMARY KEY (`selector`),
+  KEY `uid` (`uid`),
+  KEY `expires` (`expires`)
+);
+# --------------------------------------------------------
+
+#
 # Table structure for table `smiles`
 #
 
@@ -572,8 +588,24 @@ CREATE TABLE system_mimetype (
   `extension` varchar(60) NOT NULL default '',
   `types` text NOT NULL,
   `name` varchar(255) NOT NULL default '',
-  `dirname` VARCHAR(255) NOT NULL,
-  KEY `mimetypeid` (`mimetypeid`)
+  `category` varchar(20) NOT NULL default 'other',
+  KEY `mimetypeid` (`mimetypeid`),
+  KEY `extension` (`extension`)
+);
+
+#
+# Table structure for table `system_uploadcontext`
+#
+
+CREATE TABLE system_uploadcontext (
+  `contextid` int(11) NOT NULL auto_increment,
+  `mid` smallint(5) unsigned NOT NULL default '0',
+  `name` varchar(40) NOT NULL default '',
+  `title` varchar(255) NOT NULL default '',
+  `source` varchar(10) NOT NULL default 'module',
+  `orphaned` tinyint(1) unsigned NOT NULL default '0',
+  PRIMARY KEY (`contextid`),
+  UNIQUE KEY `mid_name` (`mid`, `name`)
 );
 
 #

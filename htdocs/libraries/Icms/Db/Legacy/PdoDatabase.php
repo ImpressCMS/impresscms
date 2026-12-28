@@ -52,7 +52,7 @@ class PdoDatabase extends Database
 	 *
 	 * @var int
 	 */
-	protected int $rowCount = 0;
+	protected $rowCount = 0;
 
 	public function __construct($connection, bool $allowWebChanges = false)
 	{
@@ -61,22 +61,22 @@ class PdoDatabase extends Database
 		$this->conn = $this->pdo; // only for legacy support
 	}
 
-	public function connect(bool $selectdb = TRUE): bool
+	public function connect(bool $selectdb = TRUE)
 	{
 		return TRUE;
 	}
 
-	public function close(): bool {
+	public function close() {
 		$this->pdo = NULL;
 		return TRUE;
 	}
 
-	public function quoteString($str): string
+	public function quoteString($str)
 	{
 		return $this->pdo->quote($str);
 	}
 
-	public function quote($string): string
+	public function quote($string)
 	{
 		return $this->pdo->quote($string);
 	}
@@ -85,18 +85,18 @@ class PdoDatabase extends Database
 		return $this->pdo->escape($string);
 	}
 
-	public function error(): string
+	public function error()
 	{
 		$error = $this->pdo->errorInfo();
 		return (string) ($error[2] ?? '');
 	}
 
-	public function errno(): int {
+	public function errno() {
 		$error = $this->pdo->errorInfo ();
 		return (int) ($error[1] ?? 0);
 	}
 
-	public function genId(string $sequence): int
+	public function genId(string $sequence)
 	{
 		return 0; // will use auto_increment
 	}
@@ -157,12 +157,12 @@ class PdoDatabase extends Database
 		return $this->pdo->lastInsertId();
 	}
 
-	public function getAffectedRows(): int
+	public function getAffectedRows()
 	{
 		return $this->rowCount;
 	}
 
-	public function getFieldName($result, $offset): string
+	public function getFieldName($result, $offset)
 	{
 		if ($result) {
 			$column = $result->getColumnMeta($offset);
@@ -172,7 +172,7 @@ class PdoDatabase extends Database
 		}
 	}
 
-	public function getFieldType($result, int $offset): string
+	public function getFieldType($result, int $offset)
 	{
 		if ($result) {
 			$column = $result->getColumnMeta($offset);
@@ -182,7 +182,7 @@ class PdoDatabase extends Database
 		}
 	}
 
-	public function getFieldsNum($result): int
+	public function getFieldsNum($result)
 	{
 		if ($result) {
 			return $result->columnCount();
@@ -224,7 +224,7 @@ class PdoDatabase extends Database
 		}
 	}
 
-	public function freeRecordSet($result): bool
+	public function freeRecordSet($result)
 	{
 		if ($result) {
 			$result->closeCursor();
@@ -248,7 +248,7 @@ class PdoDatabase extends Database
 	 *@todo this can be removed without breaking legacy db functionality
 	 *
 	 */
-	public function exec(string $sql): ?int
+	public function exec(string $sql)
 	{
 
 		/*
@@ -272,7 +272,7 @@ class PdoDatabase extends Database
 	 *
 	 * @return bool FALSE if failed reading SQL file or TRUE if the file has been read and queries executed
 	 */
-	public function queryFromFile(string $file): bool
+	public function queryFromFile(string $file)
 	{
 		if (FALSE !== ($fp = fopen($file, 'r'))) {
 
@@ -292,7 +292,7 @@ class PdoDatabase extends Database
 		return FALSE;
 	}
 
-	function getConnection(): IConnection
+	function getConnection()
 	{
 		return $this->pdo;
 	}
@@ -304,7 +304,7 @@ class PdoDatabase extends Database
 	 *        	MySQL database connection link
 	 * @return string
 	 */
-	public function getServerVersion(IConnection $connection = NULL): string {
+	public function getServerVersion(IConnection $connection = NULL) {
 		if (NULL === $connection)
 			$connection = $this->pdo;
 		return $connection->getAttribute(PDO::ATTR_SERVER_VERSION);

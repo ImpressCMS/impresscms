@@ -91,7 +91,7 @@ class Base extends \Icms\Form\Theme {
 	 * @param	string  $var            some form variables?
 	 * @param	bool    $required       is this a "required" element?
 	 */
-	public function addElement($formElement, $key = FALSE, $var = FALSE, $required = 'notset'): void {
+	public function addElement($formElement, $key = FALSE, $var = FALSE, $required = 'notset') {
 		if ($key) {
 			if ($this->targetObject->vars[$key]['readonly']) {
 				$formElement->setExtra('disabled="disabled"');
@@ -498,7 +498,7 @@ class Base extends \Icms\Form\Theme {
 	 * @copyright	copyright (c) 2000-2003 XOOPS.org
 	 * @return	string  $ret
 	 */
-	public function render(): string {
+	public function render() {
 		$this->createButtons($this->_form_name, $this->_form_caption, $this->_submit_button_caption);
 		$required =& $this->getRequired();
 		$ret = "
@@ -540,7 +540,7 @@ class Base extends \Icms\Form\Theme {
 	 * @see           Smarty
 	 * @param	mixed   $smartyName   if smartyName is passed, assign it to the smarty call else assign the name of the form element
 	 */
-	public function assign($tpl, $smartyName = false): void {
+	public function assign($tpl, $smartyName = false) {
 		$this->createButtons($this->_form_name, $this->_form_caption, $this->_submit_button_caption);
 		$i = 0;
 		$elements = array();
@@ -575,7 +575,7 @@ class Base extends \Icms\Form\Theme {
 	 * @param	  bool  $withtags   whether to add script HTML tag to the $js string
 	 * @return	bool  $js         the constructed javascript validation string
 	 */
-	public function renderValidationJS(bool $withtags = true): string {
+	public function renderValidationJS(bool $withtags = true) {
 		$js = "";
 		if ($withtags) {
 			$js .= "\n<!-- Start Form Validation JavaScript //-->\n<script type='text/javascript'>\n<!--//\n";

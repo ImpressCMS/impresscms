@@ -33,7 +33,7 @@
 		}
 	],
 	"require": {
-		"php": ">=8.2 <8.5",
+		"php": ">=7.4 <8.5",
 		"ext-gd": "*",
 		"ext-json": "*",
 		"ext-mbstring": "*",
@@ -45,18 +45,20 @@
 		"ext-zlib": "*",
 		"composer/composer": "^2.9",
 		"ezyang/htmlpurifier": "^4.19",
+		"phpmailer/phpmailer": "^7.5",
 		"simplepie/simplepie": "^1.9",
-		"smottt/wideimage": "^1.1.4"
+		"smottt/wideimage": "^1.1.4",
+		"tecnickcom/tcpdf": "^6.10"
 	},
 	"require-dev": {
-		"phpunit/phpunit": "~11.5"
+		"phpunit/phpunit": "^9.6"
+	},
+	"suggest": {
+		"ext-fileinfo": "Checks that the content of uploaded files matches their extension; without it, the 'uploads without content detection' preference applies"
 	},
 	"autoload": {
 		"psr-4": {
 			"Icms\\": "libraries/Icms/"
-		},
-		"psr-0": {
-			"icms_": "libraries/icms/"
 		},
 		"classmap": [
 			"libraries/icms.php"
@@ -79,7 +81,15 @@
 			"*": false
 		},
 		"cache-dir": "var/cache/composer",
-		"vendor-dir": "vendor"
+		"platform": {
+			"php": "7.4.33"
+		},
+		"vendor-dir": "vendor",
+		"policy": {
+			"advisories": {
+				"ignore-id": ["PKSA-2q83-1815-s24b"]
+			}
+		}
 	},
 	"scripts": {
 		"test": "phpunit",
