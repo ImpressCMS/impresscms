@@ -504,6 +504,7 @@ function xoops_module_update_system(
 	// - keepalive preference: 2.1 beta 1 used dbversion 49 for its own changes, so those
 	//   sites never ran the 2.0.4 step 49 that adds keepalive_enable.
 	// - upload permissions per module, context and group.
+	// - online module updates: the trusted owners preference.
 	if (!$abortUpdate) {
 		$newDbVersion = 52;
 	}
@@ -562,6 +563,10 @@ function xoops_module_update_system(
 						. " (NULL, '_MD_AM_UPLOAD_CONTENTCHECK_REJECT', 'reject', " . $confId . ")");
 				}
 			}
+
+			// online module updates: the system_modulecatalog table of the modulecatalog object is
+			// created by moduleUpgrade() above; the modules admin fills it from GitHub.
+			// Trusted owners of GitHub modules:
 
 			/* Finish up this portion of the db update */
 			if (!$abortUpdate) {
