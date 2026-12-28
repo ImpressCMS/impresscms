@@ -1,0 +1,1 @@
+applies_to pattern "htdocs/modules/**" must be relative to the web root

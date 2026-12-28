@@ -1,0 +1,1 @@
+section "## Rule" appears more than once
