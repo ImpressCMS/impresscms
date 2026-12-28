@@ -508,6 +508,30 @@ function xoops_module_update_system(
 		}
 	}
 
+	/* Remove Find Users and Mail Users from the control panel search */
+	// Since 2.1 both are part of the Users page. Step 42 (update-13.php) added
+	// them to the search, the category with the misspelled fct=finduser. Runs on
+	// every update; deletes nothing once they are gone.
+	if (!$abortUpdate) {
+		$searchTables = [
+			"autosearch_list" => "url",
+			"autosearch_cat" => "cat_url",
+		];
+		foreach ($searchTables as $searchTable => $urlColumn) {
+			$table = new icms_db_legacy_updater_Table($searchTable);
+			if ($table->exists()) {
+				icms::$xoopsDB->queryF(
+					"DELETE FROM " . icms::$xoopsDB->prefix($searchTable) .
+					" WHERE `" . $urlColumn . "` IN (" .
+					"'/modules/system/admin.php?fct=findusers', " .
+					"'/modules/system/admin.php?fct=finduser', " .
+					"'/modules/system/admin.php?fct=mailusers')",
+				);
+			}
+		}
+		unset($searchTables, $searchTable, $urlColumn, $table);
+	}
+
 	/**
 	 * This portion of the upgrade must remain as the last section of code to execute
 	 * Place all release upgrade steps above this point

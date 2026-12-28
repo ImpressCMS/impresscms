@@ -57,4 +57,56 @@ define("_AM_NOUSERS", "Pas d'utilisateurs s&eacute;lectionn&eacute;s");
 define("_AM_CNRNU2","Le nouvel utilisateur n'a pas pu &ecirc;tre ajout&eacute; &agrave; des groupes: %s.");
 define('_AM_BADPWD','&Eacute;rreur ! dans le mot de passe, le mot de passe ne peut pas &ecirc;tre identique au nom d\'utilisateur.');
 
+######################## Added in 2.1 ###################################
+// one Users entry replaces Find Users and Mail Users
+define("_AM_USERS_STATUS", "Status");
+define("_AM_USERS_STATUS_ACTIVE", "Active");
+define("_AM_USERS_STATUS_INACTIVE", "Not activated");
+define("_AM_USERS_STATUS_REMOVED", "Removed");
+define("_AM_USERS_REGDATE", "Joined");
+define("_AM_USERS_LASTLOGIN", "Last login");
+define("_AM_USERS_POSTS", "Posts");
+define("_AM_USERS_CREATED", "The user has been created.");
+define("_AM_USERS_MODIFIED", "The user has been updated.");
+define("_AM_USERS_BACK_TO_LIST", "Back to the users list");
+define("_AM_USERS_ALREADY_REMOVED", "User %s has already been removed.");
+define("_AM_USERS_REACTIVATE", "Reactivate");
+define("_AM_USERS_REACTIVATE_CONFIRM", "Do you want to activate user %s?");
+define("_AM_USERS_INACTIVE_NOTICE", "This user has not been activated yet.");
+define("_AM_USERS_REMOVED_NOTICE", "This user has been removed. After reactivating, set a new password so the user can log in again.");
+define("_AM_USERS_FILTER", "Filter users");
+define("_AM_USERS_FILTER_ON", "filter applied");
+define("_AM_USERS_FILTER_APPLY", "Apply filter");
+define("_AM_USERS_FILTER_RESET", "Reset filter");
+define("_AM_USERS_FILTER_APPLIED", "The filter has been applied.");
+define("_AM_USERS_FILTER_CLEARED", "The filter has been reset.");
+define("_AM_USERS_LASTLOGMORE", "Last login is more than X days ago");
+define("_AM_USERS_LASTLOGLESS", "Last login is less than X days ago");
+define("_AM_USERS_REGMORE", "Joined more than X days ago");
+define("_AM_USERS_REGLESS", "Joined less than X days ago");
+define("_AM_USERS_POSTSMORE", "Number of posts is greater than");
+define("_AM_USERS_POSTSLESS", "Number of posts is less than");
+define("_AM_USERS_MAIL_SELECTED", "Send a message to the selected users");
+define("_AM_USERS_MAIL_FILTERED_BUTTON", "Send a message to all users matching the filter");
+define("_AM_USERS_MAIL_FILTERED", "All %s users matching the current filter");
+define("_AM_USERS_MAIL_INCLUDE_NOMAIL", "Also send to users who do not accept mail from the site");
+define("_AM_USERS_MAIL_TITLE", "Send Message to Users");
+define("_AM_USERS_MAIL_TO", "Send to:");
+define("_AM_USERS_MAIL_FROMNAME", "From Name (email only)");
+define("_AM_USERS_MAIL_FROMEMAIL", "From Email (email only)");
+define("_AM_USERS_MAIL_SUBJECT", "Subject");
+define("_AM_USERS_MAIL_BODY", "Body");
+define("_AM_USERS_MAIL_TAGS", "Useful Tags:");
+define("_AM_USERS_MAIL_TAGS1", "{X_UID} will print user id");
+define("_AM_USERS_MAIL_TAGS2", "{X_UNAME} will print user name");
+define("_AM_USERS_MAIL_TAGS3", "{X_UEMAIL} will print user email");
+define("_AM_USERS_MAIL_TAGS4", "{X_UACTLINK} will print user activation link");
+define("_AM_USERS_MAIL_SENDTO", "Send as");
+define("_AM_USERS_PM", "Private Message");
+define("_AM_USERS_MAIL_SENT", "Sent Users");
+define("_AM_USERS_MAIL_SENTNUM", "%s - %s (total: %s users)");
+define("_AM_USERS_MAIL_NEXT", "Next");
+define("_AM_USERS_MAIL_NOMATCH", "No user matched");
+define("_AM_USERS_MAIL_DONE", "Sending message completed.");
+
 ?>
