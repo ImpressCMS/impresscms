@@ -125,7 +125,39 @@ class Protector {
 	 */
 	protected function serverValue(string $name): string
 	{
-		return substr((string) filter_input(INPUT_SERVER, $name, FILTER_UNSAFE_RAW), 0, 255);
+		return $this->asciiValue((string) ($_SERVER[$name] ?? ''), 255);
+	}
+
+	/**
+	 * Makes a request value safe to store in a text column of any character set
+	 *
+	 * In strict SQL mode the database refuses a row with invalid or unsupported characters,
+	 * and a refused row is not counted. Bytes outside ASCII are therefore percent-encoded.
+	 *
+	 * @param string $value     raw request value
+	 * @param int    $maxLength maximum length of the result
+	 */
+	protected function asciiValue(string $value, int $maxLength): string
+	{
+		$encoded = preg_replace_callback(
+			'/[\x80-\xFF]/',
+			static function (array $match): string {
+				return rawurlencode($match[0]);
+			},
+			substr($value, 0, $maxLength)
+		);
+
+		return substr((string) $encoded, 0, $maxLength);
+	}
+
+	/**
+	 * Returns the IP address of the client, or an empty string when there is no valid one
+	 *
+	 * Reads $_SERVER, because filter_input(INPUT_SERVER) can return null under (Fast)CGI.
+	 */
+	protected function remoteAddress(): string
+	{
+		return (string) filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP);
 	}
 
 	function updateConfIntoDb($name, $value) {
@@ -217,7 +249,7 @@ class Protector {
 		// --
 
 		// this is not reliable - and we need to filter
-		$ip = filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP);
+		$ip = $this->remoteAddress();
 		$agent = $this->serverValue('HTTP_USER_AGENT');
 		// --
 
@@ -230,10 +262,12 @@ class Protector {
 			}
 		}
 
-		$this->executePrepared(
-			'INSERT INTO `' . XOOPS_DB_PREFIX . '_' . $this->mydirname . '_log` SET ip = ?, agent = ?, type = ?, description = ?, uid = ?, timestamp = NOW()',
-			array((string) $ip, $agent, (string) $type, (string) $this->message, (int) $uid)
-		);
+		$sql4insertlog = 'INSERT INTO `' . XOOPS_DB_PREFIX . '_' . $this->mydirname . '_log` SET ip = ?, agent = ?, type = ?, description = ?, uid = ?, timestamp = NOW()';
+		$message = (string) $this->message;
+		if (! $this->executePrepared($sql4insertlog, array((string) $ip, $agent, (string) $type, $message, (int) $uid))) {
+			// the message holds request data that the column cannot store as it is
+			$this->executePrepared($sql4insertlog, array((string) $ip, $agent, (string) $type, $this->asciiValue($message, 65535), (int) $uid));
+		}
 		$this->_logged = true;
 		return true;
 	}
@@ -280,7 +314,7 @@ class Protector {
 	}
 
 	function register_bad_ips($jailed_time = 0, $ip = null) {
-		if (empty($ip)) $ip = filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP);
+		if (empty($ip)) $ip = $this->remoteAddress();
 		if (empty($ip)) return false;
 
 		$bad_ips = $this->get_bad_ips(true);
@@ -339,7 +373,7 @@ class Protector {
 				switch (substr($ip, -1)) {
 					case '.':
 						// foward match
-						if (substr(filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP), 0, strlen($ip)) == $ip) {
+						if (substr($this->remoteAddress(), 0, strlen($ip)) == $ip) {
 							$this->ip_matched_info = $info;
 							return true;
 						}
@@ -355,14 +389,14 @@ class Protector {
 					case '8':
 					case '9':
 						// full match
-						if (filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP) == $ip) {
+						if ($this->remoteAddress() == $ip) {
 							$this->ip_matched_info = $info;
 							return true;
 						}
 						break;
 					default:
 						// perl regex
-						if (@preg_match($ip, filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP))) {
+						if (@preg_match($ip, $this->remoteAddress())) {
 							$this->ip_matched_info = $info;
 							return true;
 						}
@@ -375,7 +409,7 @@ class Protector {
 	}
 
 	function deny_by_htaccess($ip = null) {
-		if (empty($ip)) $ip = filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP);
+		if (empty($ip)) $ip = $this->remoteAddress();
 		if (empty($ip)) return false;
 		if (!function_exists('file_get_contents')) return false;
 
@@ -747,7 +781,7 @@ class Protector {
 	function check_dos_attack($uid = 0, $can_ban = false) {
 		if ($this->_done_dos) return true;
 
-		$ip4sql = filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP);
+		$ip4sql = $this->remoteAddress();
 		$uri4sql = $this->serverValue('REQUEST_URI');
 		if (empty($ip4sql) || $ip4sql == '') return true;
 
@@ -865,17 +899,36 @@ class Protector {
 		return true;
 	}
 
+	/**
+	 * Determines which login name an attempt has to be counted for
+	 *
+	 * A submitted login form always counts, whatever the autologin cookie contains.
+	 *
+	 * @return string|null null when there is no attempt to count
+	 */
+	protected function bruteForceTarget(bool $isFormLogin, string $postedName, string $cookieName): ?string
+	{
+		if ($isFormLogin) {
+			return $postedName;
+		}
+
+		// some UA send 'deleted' as a value of the deleted cookie.
+		return $cookieName === 'deleted' ? null : $cookieName;
+	}
+
 	//
 	function check_brute_force() {
-		$ip4sql = filter_input(INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP);
+		$ip4sql = $this->remoteAddress();
 		$uri4sql = $this->serverValue('REQUEST_URI');
 		if (empty($ip4sql) || $ip4sql == '') return true;
 
-		$victim_uname = empty($_COOKIE['autologin_uname']) ? filter_input(INPUT_POST, 'uname', FILTER_UNSAFE_RAW) : filter_input(INPUT_COOKIE, 'autologin_uname', FILTER_UNSAFE_RAW);
-		$victim_uname = (string) $victim_uname;
-		// some UA send 'deleted' as a value of the deleted cookie.
-		if ($victim_uname == 'deleted') return;
-		$mal4sql = substr("BRUTE FORCE: $victim_uname", 0, 255);
+		$victim_uname = $this->bruteForceTarget(
+			!empty($_POST['uname']) && !empty($_POST['pass']),
+			(string) filter_input(INPUT_POST, 'uname', FILTER_UNSAFE_RAW),
+			(string) filter_input(INPUT_COOKIE, 'autologin_uname', FILTER_UNSAFE_RAW)
+		);
+		if ($victim_uname === null) return;
+		$mal4sql = $this->asciiValue("BRUTE FORCE: $victim_uname", 255);
 
 		$accessTable = XOOPS_DB_PREFIX . '_' . $this->mydirname . '_access';
 
