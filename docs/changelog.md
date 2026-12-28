@@ -10,7 +10,9 @@
 * feat:The mimetype registry is the single source of truth for upload types, with categories and content-detection aliases; new module API `\Icms\File\Mimetype\Service` (`getAllowed`, `isAllowed`, `getAcceptAttribute`, `getContexts`)
 * break:The `use_extension` permission and the `dirname` column of `system_mimetype` are removed; the system module update migrates them (backup in `system_mimetype_legacy`)
 * break:An upload that passes a list of mime types to `icms_file_MediaUploadHandler` is now also subject to the upload permissions
+* feat:Themes in `themes/` can declare a version in a `composer.json` file (`"type": "impresscms-theme"`); the installed version is recorded in the new IPF object `system_themes`, created by the IPF updater (DB version 52), and System Admin > Themes shows the status of each theme and runs its update (with an optional `theme_update.php`). See `docs/themes/versioning.md`
 * deprecate:`icms_Utils::mimetypes()`, `SystemMimetypeHandler::AllowedMimeTypes()`, `AllowedModules()` and `UserCanUpload()`, to be removed in 2.2
+
 ## ImpressCMS 2.0.5
 
 * Date : 4 December 2026

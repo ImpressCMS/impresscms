@@ -136,6 +136,7 @@ $modversion["object_items"] = [
 	"rating",
 	"modulecatalog",
 	"uploadcontext",
+	"themes",
 ];
 
 /*

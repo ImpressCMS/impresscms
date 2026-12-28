@@ -505,6 +505,7 @@ function xoops_module_update_system(
 	//   sites never ran the 2.0.4 step 49 that adds keepalive_enable.
 	// - upload permissions per module, context and group.
 	// - online module updates: the trusted owners preference.
+	// - installed versions of the themes (system_themes).
 	if (!$abortUpdate) {
 		$newDbVersion = 52;
 	}
@@ -567,6 +568,18 @@ function xoops_module_update_system(
 			// online module updates: the system_modulecatalog table of the modulecatalog object is
 			// created by moduleUpgrade() above; the modules admin fills it from GitHub.
 			// Trusted owners of GitHub modules:
+
+			// installed versions of the themes
+			// the table of the IPF object "themes" is created from its definition, no SQL needed
+			$icmsDatabaseUpdater->automaticUpgrade('system', 'themes');
+			$themesHandler = icms_getModuleHandler('themes', 'system');
+			if (!$themesHandler) {
+				$abortUpdate = true;
+			}
+			// record the version of every theme that is installed now, without running update scripts
+			if (!$abortUpdate) {
+				(new \Icms\View\Theme\Registry($themesHandler, ICMS_THEME_PATH))->synchronise();
+			}
 
 			/* Finish up this portion of the db update */
 			if (!$abortUpdate) {
