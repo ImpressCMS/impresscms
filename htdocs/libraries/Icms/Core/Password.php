@@ -186,7 +186,6 @@ final class Password {
 	 * @return   bool     returns true if password is expired, false if password is not expired.
 	 */
 	private function _passExpired($uname) {
-		$uname = @htmlspecialchars($uname, ENT_QUOTES, _CHARSET);
 		$table = new \Icms\Db\Legacy\Updater\Table('users');
 
 		if ($table->fieldExists('loginname')) {
@@ -221,7 +220,6 @@ final class Password {
 	 */
 	private function _getUserSalt($uname) {
 		$table = new \Icms\Db\Legacy\Updater\Table('users');
-		$uname = @htmlspecialchars($uname, ENT_QUOTES, _CHARSET);
 
 		if ($table->fieldExists('loginname')) {
 			$sql = \icms::$xoopsDB->query(sprintf("SELECT salt FROM %s WHERE loginname = %s",
@@ -251,7 +249,6 @@ final class Password {
 	 */
 	private function _getUserEncType($uname) {
 		$table = new \Icms\Db\Legacy\Updater\Table('users');
-		$uname = @htmlspecialchars($uname, ENT_QUOTES, _CHARSET);
 
 		if($table->fieldExists('loginname')) {
 			$sql = \icms::$xoopsDB->query(sprintf("SELECT enc_type FROM %s WHERE loginname = %s",
@@ -283,7 +280,6 @@ final class Password {
 		}
 
 		$table = new \Icms\Db\Legacy\Updater\Table('users');
-		$uname = @htmlspecialchars($uname, ENT_QUOTES, _CHARSET);
 
 		if($table->fieldExists('loginname')) {
 			$sql = \icms::$xoopsDB->query(sprintf("SELECT pass FROM %s WHERE loginname = %s",

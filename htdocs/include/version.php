@@ -8,7 +8,7 @@
  * @since Xoops
  * @author phppp
  */
-define("ICMS_VERSION_NAME", "ImpressCMS 2.1.0 Beta");
+define("ICMS_VERSION_NAME", "ImpressCMS 2.1.0 Beta 2");
 
 // For backward compatibility with XOOPS
 define("XOOPS_VERSION", ICMS_VERSION_NAME);
@@ -30,7 +30,7 @@ define("ICMS_VERSION_STATUS", 2);
  */
 // 1.5.0 RC = 107; new 2.0.0 Beta 3=110, new 2.0.0 RC = 111, new 2.0.1 final = 113, 2.0.2 beta=114, 2.0.2 RC = 115
 
-define("ICMS_VERSION_BUILD", 130);
+define("ICMS_VERSION_BUILD", 131);
 
 /**
  * Latest dbversion of the System Module
@@ -41,4 +41,4 @@ define("ICMS_VERSION_BUILD", 130);
  * So, developers, everytime you add an upgrade block in system/include/update.php to upgrade something in the DB,
  * please also change this constant
  */
-define("ICMS_SYSTEM_DBVERSION", 51);
+define("ICMS_SYSTEM_DBVERSION", 52);
