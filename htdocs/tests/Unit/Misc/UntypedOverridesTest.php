@@ -21,6 +21,24 @@ final class UntypedOverridesTest extends TestCase
             'check', 'getLatestVersionNumber', 'getInstalledVersionNumber', 'getLatestVersionName',
             'getInstalledVersionName', 'hasUpdate', 'hasLatest',
         ],
+        // new in 2.1: nothing in 2.0 can override these
+        'File/Mimetype/ContextSynchronizer.php' => [
+            'install', 'parseDeclaration', 'uninstall', 'update',
+        ],
+        'File/Mimetype/DatabaseRepository.php' => [
+            'getContexts', 'getModuleId', 'getPermittedIds', 'getRegistry',
+        ],
+        'File/Mimetype/RepositoryInterface.php' => [
+            'getContexts', 'getModuleId', 'getPermittedIds', 'getRegistry',
+        ],
+        'File/Mimetype/Service.php' => [
+            'acceptsType', 'canonicalType', 'clearCache', 'currentGroups', 'detectContentType',
+            'extensionOf', 'getAcceptAttribute', 'getAllowed', 'getContexts', 'getEntryForExtension',
+            'getEntryForFilename', 'getInstance', 'getModuleId', 'getRegistry', 'isAllowed',
+            'isContentDetectionAvailable', 'isEntryPermitted', 'isValidContextName', 'matchesCodeList',
+            'notice', 'permissionName', 'resolveContext', 'setContentDetectionAvailable', 'setInstance',
+            'splitTypes', 'translateTitle',
+        ],
         'Core/VersioncheckerInterface.php' => ['getInstalledVersionNumber', 'getLatestVersionNumber'],
         'Core/Versionchecker_RSS.php' => ['hasUpdate'],
     ];

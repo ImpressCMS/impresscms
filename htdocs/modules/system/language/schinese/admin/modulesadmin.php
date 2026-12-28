@@ -159,4 +159,12 @@ define('_MD_AM_GROUPPERM_DELETED', 'Group permissions deleted');
 define('_MD_AM_CONFIGOPTIONS_DELETE', 'Deleting module config options...');
 define('_MD_AM_CONFIGOPTION_DELETE_FAIL', 'ERROR: Could not delete config data from the database. Config ID: %s');
 define('_MD_AM_CONFIGOPTION_DELETED', 'Config data deleted from the database. Config ID: %s');
+define('_MD_AM_UPLOADCONTEXT_CREATED', '已创建上传场景 %s。');
+define('_MD_AM_UPLOADCONTEXT_RESTORED', '上传场景 %s 已重新声明。');
+define('_MD_AM_UPLOADCONTEXT_ORPHANED', '模块不再声明上传场景 %s，现已标记为孤立。其权限已保留。');
+define('_MD_AM_UPLOADCONTEXT_INVALID', '已跳过上传场景 %s：名称无效。');
+define('_MD_AM_UPLOADCONTEXT_UNKNOWNTYPE', '上传场景 %1$s：类型 %2$s 不在 MIME 类型列表中，已跳过。');
+define('_MD_AM_UPLOADCONTEXT_FAILED', '无法创建上传场景 %s。');
+define('_MD_AM_UPLOADCONTEXT_ERROR', '无法同步上传场景：');
+define('_MD_AM_UPLOADCONTEXTS_DELETED', '已删除上传场景。');
 

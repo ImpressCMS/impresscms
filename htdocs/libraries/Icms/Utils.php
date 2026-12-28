@@ -28,6 +28,8 @@ class Utils {
 	/**
 	 * mimetypes
 	 *
+	 * @deprecated	2.1 Uploads resolve types through the mimetype registry; use
+	 * 				\Icms\File\Mimetype\Service::getEntryForExtension() instead. Will be removed in 2.2.
 	 * @return   array     array of mimetypes
 	 **/
 	static public function mimetypes() {

@@ -9,6 +9,7 @@ define("SERVER_API", "Server API");
 define("PHP_EXTENSION", "%s extension");
 define("CHAR_ENCODING", "Encodage des caract&egrave;res");
 define("XML_PARSING", "l'analyse XML");
+define("FILE_CONTENT_DETECTION", "la d&eacute;tection du contenu des fichiers (fileinfo, pour v&eacute;rifier les fichiers t&eacute;l&eacute;vers&eacute;s)");
 define("REQUIREMENTS", "Exigences");
 define("_PHP_VERSION", "version PHP");
 define("RECOMMENDED_SETTINGS", "Configuration recommand&eacute;e");

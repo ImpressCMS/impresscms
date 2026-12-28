@@ -691,6 +691,10 @@ define("_MD_AM_PURIFIER_FILTER_ALLOWCUSTOMDSC","允许自定义筛选器?<br /><
 
 define("_MD_AM_KEEPALIVE", "保持会话活动");
 define("_MD_AM_KEEPALIVEDSC", "选择“是”可在已登录用户打开站点页面期间保持其会话有效，以免他们在撰写长篇内容时被注销。选择“否”则会话将在会话过期时间后过期，即使页面仍处于打开状态。");
+define("_MD_AM_UPLOAD_CONTENTCHECK", "无内容检测时的上传");
+define("_MD_AM_UPLOAD_CONTENTCHECKDSC", "系统会检查上传文件的内容（PHP 扩展 fileinfo）。请选择服务器没有此扩展时的处理方式：<em>回退</em>仅检查文件扩展名和图片完整性，<em>拒绝</em>在 fileinfo 可用之前拒绝所有上传。");
+define("_MD_AM_UPLOAD_CONTENTCHECK_FALLBACK", "回退为仅检查扩展名");
+define("_MD_AM_UPLOAD_CONTENTCHECK_REJECT", "拒绝所有上传");
 
 define("_MD_AM_PURIFIER_HTML_SAFEIFRAME", "启用安全 Iframe");
 define("_MD_AM_PURIFIER_HTML_SAFEIFRAMEDSC", "是否允许在文档中使用 Iframe，并附加多项额外的安全功能以防止脚本执行。启用前必须先在“安全 Iframe 网址”中添加安全的域名！");
