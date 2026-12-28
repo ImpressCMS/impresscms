@@ -93,11 +93,12 @@ class Theme extends Base
 		";
 		$hidden = '';
 		$class ='even';
+		$hasDependencies = false;
 		foreach ($this->getElements() as $ele) {
 			if (!is_object($ele)) {
 				$ret .= $ele;
 			} elseif (!$ele->isHidden()) {
-				$ret .= "<tr valign='top' align='" . _GLOBAL_LEFT . "'><td class='head'>";
+				$ret .= "<tr valign='top' align='" . _GLOBAL_LEFT . "'" . $this->renderDependencyAttributes($ele, $hasDependencies) . "><td class='head'>";
 				if (($caption = $ele->getCaption()) !== '') {
 					$ret .=
 				      "<div class='form-element-caption'>"
@@ -115,6 +116,31 @@ class Theme extends Base
 		}
 		$ret .= "</table>\n$hidden\n</div>\n</form>\n";
 		$ret .= $this->renderValidationJS(true);
+		if ($hasDependencies) {
+			$ret .= "<script src='" . ICMS_URL . "/assets/js/form-dependencies.js'></script>\n";
+		}
 		return $ret;
+	}
+
+	/**
+	 * Build the data attributes that let form-dependencies.js show or hide a row.
+	 *
+	 * @param Element $ele             element rendered in the row
+	 * @param bool    $hasDependencies set to true when the element has dependencies
+	 * @return string
+	 */
+	protected function renderDependencyAttributes(Element $ele, bool &$hasDependencies): string
+	{
+		$attributes = '';
+		$name = $ele->getName(false);
+		if ($name !== '') {
+			$attributes .= " data-icms-field='" . htmlspecialchars($name, ENT_QUOTES) . "'";
+		}
+		$dependencies = $ele->getDependencies();
+		if ($dependencies !== []) {
+			$hasDependencies = true;
+			$attributes .= " data-icms-depends='" . htmlspecialchars(json_encode($dependencies), ENT_QUOTES) . "'";
+		}
+		return $attributes;
 	}
 }
