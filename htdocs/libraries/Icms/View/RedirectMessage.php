@@ -29,7 +29,7 @@ defined('ICMS_ROOT_PATH') or die("ImpressCMS root path not defined");
  * ran, so without the marker the message is shown as plain text instead. The message is passed
  * to the script as JSON, so quotes or markup in it cannot break out of the script.
  */
-class RedirectMessage {
+final class RedirectMessage {
 
 	/**
 	 * Comment that HTMLFilter::filterHTML() appends when the purifier ran

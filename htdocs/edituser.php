@@ -136,7 +136,7 @@ switch ($op) {
 			$count = 0;
 			if ($email) {
 				$sql = sprintf('SELECT COUNT(*) FROM %s WHERE email = %s',
-						icms::$xoopsDB->prefix('users'), icms::$xoopsDB->quoteString(addslashes($email)));
+						icms::$xoopsDB->prefix('users'), icms::$xoopsDB->quoteString($email));
 				$result = icms::$xoopsDB->query($sql);
 				list($count) = icms::$xoopsDB->fetchRow($result);
 				if ($count > 1) {
@@ -171,7 +171,7 @@ switch ($op) {
 			$count = 0;
 			if ($uname) {
 				$sql = sprintf('SELECT COUNT(*) FROM %s WHERE uname = %s',
-						icms::$xoopsDB->prefix('users'), icms::$xoopsDB->quoteString(addslashes($uname)));
+						icms::$xoopsDB->prefix('users'), icms::$xoopsDB->quoteString($uname));
 				$result = icms::$xoopsDB->query($sql);
 				list($count) = icms::$xoopsDB->fetchRow($result);
 				if ($count > 1) {
@@ -187,8 +187,8 @@ switch ($op) {
 				: '';
 
 			$member_handler = icms::handler('icms_member');
-			$username = $member_handler->getUser($uid)->getVar('login_name');
-			if (!$member_handler->loginUser(addslashes($username), $oldpass)) {
+			$username = $member_handler->getUser($uid)->getVar('login_name', 'n');
+			if (!$member_handler->loginUser($username, $oldpass)) {
 				$errors[] = _US_SORRYINCORRECTPASS;
 			}
 
