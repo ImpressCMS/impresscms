@@ -186,19 +186,19 @@ if ($op == "form") {
 		$match = (!empty($user_uname_match)) ? (int) $user_uname_match : XOOPS_MATCH_START;
 		switch ($match) {
 			case XOOPS_MATCH_START:
-				$criteria->add(new icms_db_criteria_Item('uname', icms_core_DataFilter::addSlashes(trim($user_uname)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('uname', trim($user_uname) . '%', 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_END:
-				$criteria->add(new icms_db_criteria_Item('uname', '%' . icms_core_DataFilter::addSlashes(trim($user_uname)), 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('uname', '%' . trim($user_uname), 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_EQUAL:
-				$criteria->add(new icms_db_criteria_Item('uname', icms_core_DataFilter::addSlashes(trim($user_uname))));
+				$criteria->add(new icms_db_criteria_Item('uname', trim($user_uname)));
 				break;
 
 			case XOOPS_MATCH_CONTAIN:
-				$criteria->add(new icms_db_criteria_Item('uname', '%' . icms_core_DataFilter::addSlashes(trim($user_uname)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('uname', '%' . trim($user_uname) . '%', 'LIKE'));
 				break;
 
 			default:
@@ -209,19 +209,19 @@ if ($op == "form") {
 		$match = (!empty($user_name_match)) ? (int) $user_name_match : XOOPS_MATCH_START;
 		switch ($match) {
 			case XOOPS_MATCH_START:
-				$criteria->add(new icms_db_criteria_Item('name', icms_core_DataFilter::addSlashes(trim($user_name)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('name', trim($user_name) . '%', 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_END:
-				$criteria->add(new icms_db_criteria_Item('name', '%' . icms_core_DataFilter::addSlashes(trim($user_name)), 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('name', '%' . trim($user_name), 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_EQUAL:
-				$criteria->add(new icms_db_criteria_Item('name', icms_core_DataFilter::addSlashes(trim($user_name))));
+				$criteria->add(new icms_db_criteria_Item('name', trim($user_name)));
 				break;
 
 			case XOOPS_MATCH_CONTAIN:
-				$criteria->add(new icms_db_criteria_Item('name', '%' . icms_core_DataFilter::addSlashes(trim($user_name)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('name', '%' . trim($user_name) . '%', 'LIKE'));
 				break;
 
 			default:
@@ -232,19 +232,19 @@ if ($op == "form") {
 		$match = (!empty($user_login_name_match)) ? (int) $user_login_name_match : XOOPS_MATCH_START;
 		switch ($match) {
 			case XOOPS_MATCH_START:
-				$criteria->add(new icms_db_criteria_Item('login_name', icms_core_DataFilter::addSlashes(trim($user_login_name)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('login_name', trim($user_login_name) . '%', 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_END:
-				$criteria->add(new icms_db_criteria_Item('login_name', '%' . icms_core_DataFilter::addSlashes(trim($user_login_name)), 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('login_name', '%' . trim($user_login_name), 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_EQUAL:
-				$criteria->add(new icms_db_criteria_Item('login_name', icms_core_DataFilter::addSlashes(trim($user_login_name))));
+				$criteria->add(new icms_db_criteria_Item('login_name', trim($user_login_name)));
 				break;
 
 			case XOOPS_MATCH_CONTAIN:
-				$criteria->add(new icms_db_criteria_Item('login_name', '%' . icms_core_DataFilter::addSlashes(trim($user_login_name)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('login_name', '%' . trim($user_login_name) . '%', 'LIKE'));
 				break;
 
 			default:
@@ -255,19 +255,19 @@ if ($op == "form") {
 		$match = (!empty($user_email_match)) ? (int) $user_email_match : XOOPS_MATCH_START;
 		switch ($match) {
 			case XOOPS_MATCH_START:
-				$criteria->add(new icms_db_criteria_Item('email', icms_core_DataFilter::addSlashes(trim($user_email)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('email', trim($user_email) . '%', 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_END:
-				$criteria->add(new icms_db_criteria_Item('email', '%' . icms_core_DataFilter::addSlashes(trim($user_email)), 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('email', '%' . trim($user_email), 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_EQUAL:
-				$criteria->add(new icms_db_criteria_Item('email', icms_core_DataFilter::addSlashes(trim($user_email))));
+				$criteria->add(new icms_db_criteria_Item('email', trim($user_email)));
 				break;
 
 			case XOOPS_MATCH_CONTAIN:
-				$criteria->add(new icms_db_criteria_Item('email', '%' . icms_core_DataFilter::addSlashes(trim($user_email)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('email', '%' . trim($user_email) . '%', 'LIKE'));
 				break;
 
 			default:
@@ -282,19 +282,19 @@ if ($op == "form") {
 		$match = (!empty($user_icq_match)) ? (int) $user_icq_match : XOOPS_MATCH_START;
 		switch ($match) {
 			case XOOPS_MATCH_START:
-				$criteria->add(new icms_db_criteria_Item('user_icq', icms_core_DataFilter::addSlashes(trim($user_icq)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_icq', trim($user_icq) . '%', 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_END:
-				$criteria->add(new icms_db_criteria_Item('user_icq', '%' . icms_core_DataFilter::addSlashes(trim($user_icq)), 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_icq', '%' . trim($user_icq), 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_EQUAL:
-				$criteria->add(new icms_db_criteria_Item('user_icq', '%' . icms_core_DataFilter::addSlashes(trim($user_icq))));
+				$criteria->add(new icms_db_criteria_Item('user_icq', '%' . trim($user_icq)));
 				break;
 
 			case XOOPS_MATCH_CONTAIN:
-				$criteria->add(new icms_db_criteria_Item('user_icq', '%' . icms_core_DataFilter::addSlashes(trim($user_icq)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_icq', '%' . trim($user_icq) . '%', 'LIKE'));
 				break;
 
 			default:
@@ -305,19 +305,19 @@ if ($op == "form") {
 		$match = (!empty($user_aim_match)) ? (int) $user_aim_match : XOOPS_MATCH_START;
 		switch ($match) {
 			case XOOPS_MATCH_START:
-				$criteria->add(new icms_db_criteria_Item('user_aim', icms_core_DataFilter::addSlashes(trim($user_aim)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_aim', trim($user_aim) . '%', 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_END:
-				$criteria->add(new icms_db_criteria_Item('user_aim', '%' . icms_core_DataFilter::addSlashes(trim($user_aim)), 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_aim', '%' . trim($user_aim), 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_EQUAL:
-				$criteria->add(new icms_db_criteria_Item('user_aim', icms_core_DataFilter::addSlashes(trim($user_aim))));
+				$criteria->add(new icms_db_criteria_Item('user_aim', trim($user_aim)));
 				break;
 
 			case XOOPS_MATCH_CONTAIN:
-				$criteria->add(new icms_db_criteria_Item('user_aim', '%' . icms_core_DataFilter::addSlashes(trim($user_aim)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_aim', '%' . trim($user_aim) . '%', 'LIKE'));
 				break;
 
 			default:
@@ -328,19 +328,19 @@ if ($op == "form") {
 		$match = (!empty($user_yim_match)) ? (int) $user_yim_match : XOOPS_MATCH_START;
 		switch ($match) {
 			case XOOPS_MATCH_START:
-				$criteria->add(new icms_db_criteria_Item('user_yim', icms_core_DataFilter::addSlashes(trim($user_yim)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_yim', trim($user_yim) . '%', 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_END:
-				$criteria->add(new icms_db_criteria_Item('user_yim', '%' . icms_core_DataFilter::addSlashes(trim($user_yim)), 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_yim', '%' . trim($user_yim), 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_EQUAL:
-				$criteria->add(new icms_db_criteria_Item('user_yim', icms_core_DataFilter::addSlashes(trim($user_yim))));
+				$criteria->add(new icms_db_criteria_Item('user_yim', trim($user_yim)));
 				break;
 
 			case XOOPS_MATCH_CONTAIN:
-				$criteria->add(new icms_db_criteria_Item('user_yim', '%' . icms_core_DataFilter::addSlashes(trim($user_yim)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_yim', '%' . trim($user_yim) . '%', 'LIKE'));
 				break;
 
 			default:
@@ -351,19 +351,19 @@ if ($op == "form") {
 		$match = (!empty($user_msnm_match)) ? (int) $user_msnm_match : XOOPS_MATCH_START;
 		switch ($match) {
 			case XOOPS_MATCH_START:
-				$criteria->add(new icms_db_criteria_Item('user_msnm', icms_core_DataFilter::addSlashes(trim($user_msnm)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_msnm', trim($user_msnm) . '%', 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_END:
-				$criteria->add(new icms_db_criteria_Item('user_msnm', '%' . icms_core_DataFilter::addSlashes(trim($user_msnm)), 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_msnm', '%' . trim($user_msnm), 'LIKE'));
 				break;
 
 			case XOOPS_MATCH_EQUAL:
-				$criteria->add(new icms_db_criteria_Item('user_msnm', '%' . icms_core_DataFilter::addSlashes(trim($user_msnm))));
+				$criteria->add(new icms_db_criteria_Item('user_msnm', '%' . trim($user_msnm)));
 				break;
 
 			case XOOPS_MATCH_CONTAIN:
-				$criteria->add(new icms_db_criteria_Item('user_msnm', '%' . icms_core_DataFilter::addSlashes(trim($user_msnm)) . '%', 'LIKE'));
+				$criteria->add(new icms_db_criteria_Item('user_msnm', '%' . trim($user_msnm) . '%', 'LIKE'));
 				break;
 
 			default:
@@ -371,13 +371,13 @@ if ($op == "form") {
 		}
 	}
 	if (!empty($user_from)) {
-		$criteria->add(new icms_db_criteria_Item('user_from', '%' . icms_core_DataFilter::addSlashes(trim($user_from)) . '%', 'LIKE'));
+		$criteria->add(new icms_db_criteria_Item('user_from', '%' . trim($user_from) . '%', 'LIKE'));
 	}
 	if (!empty($user_intrest)) {
-		$criteria->add(new icms_db_criteria_Item('user_intrest', '%' . icms_core_DataFilter::addSlashes(trim($user_intrest)) . '%', 'LIKE'));
+		$criteria->add(new icms_db_criteria_Item('user_intrest', '%' . trim($user_intrest) . '%', 'LIKE'));
 	}
 	if (!empty($user_occ)) {
-		$criteria->add(new icms_db_criteria_Item('user_occ', '%' . icms_core_DataFilter::addSlashes(trim($user_occ)) . '%', 'LIKE'));
+		$criteria->add(new icms_db_criteria_Item('user_occ', '%' . trim($user_occ) . '%', 'LIKE'));
 	}
 
 	if (!empty($user_lastlog_more) && is_numeric($user_lastlog_more)) {

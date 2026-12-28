@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace File;
+namespace Icms\Tests\Unit\File;
 
 use Icms\Tests\Support\LegacyAliasAssertions;
 use PHPUnit\Framework\Attributes\DataProvider;

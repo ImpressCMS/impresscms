@@ -17,9 +17,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 
 defined('ICMS_ROOT_PATH') or die('ImpressCMS root path not defined');
 
-require_once ICMS_LIBRARIES_PATH . '/phpmailer/src/Exception.php';
-require_once ICMS_LIBRARIES_PATH . '/phpmailer/src/PHPMailer.php';
-require_once ICMS_LIBRARIES_PATH . '/phpmailer/src/SMTP.php';
+// PHPMailer is a Composer package (phpmailer/phpmailer) and is autoloaded
 
 /**
  * Mailer class (formerly icms_messaging_EmailHandler).
@@ -137,8 +135,8 @@ class EmailHandler extends PHPMailer
             $this->Host = implode(';', $icmsConfigMailer['smtphost']);
         }
         $this->CharSet = strtolower(_CHARSET);
-        $this->SetLanguage('en', ICMS_LIBRARIES_PATH . "/phpmailer/language/");
-        $this->PluginDir = ICMS_LIBRARIES_PATH . "/phpmailer/";
+        // The translations ship with the phpmailer/phpmailer package
+        $this->SetLanguage('en');
     }
 
     /**
