@@ -46,7 +46,7 @@ defined("ICMS_ROOT_PATH") || die("ICMS root path not defined");
  */
 $modversion = [
 	"name" => _MI_SYSTEM_NAME,
-	"version" => "2.1.0 beta",
+	"version" => "2.1.0 beta 2",
 	"description" => _MI_SYSTEM_DESC,
 	"author" => "fiammybe",
 	"credits" => "The ImpressCMS Project",
@@ -66,7 +66,7 @@ $modversion = [
 	/**  Development information */
 	"status_version" => "2.1.0",
 	"status" => "Beta",
-	"date" => "21 February 2026",
+	"date" => "18 December 2026",
 	"author_word" => "Introduce Composer for autoloading",
 	"warning" => _CO_ICMS_WARNING_BETA,
 

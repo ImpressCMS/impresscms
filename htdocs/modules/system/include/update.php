@@ -396,7 +396,7 @@ function xoops_module_update_system(
 	/* Begin upgrade to version 2.0.5 - secure remember-me tokens */
 	if (!$abortUpdate) $newDbVersion = 50;
 	try {
-		if ($dbVersion < $newDbVersion) {
+		if (!$abortUpdate && $dbVersion < $newDbVersion) {
 			if (!$createAutologinTable()) {
 				$abortUpdate = TRUE;
 			}
@@ -488,6 +488,56 @@ function xoops_module_update_system(
 		echo $e->getMessage();
 	}
 
+	/* Begin upgrade to version 2.1.0 beta 2 - keepalive preference for 2.1 beta 1 sites */
+	// 2.1 beta 1 used dbversion 49 for its own changes, so those sites never ran
+	// the 2.0.4 step 49 that adds keepalive_enable.
+	if (!$abortUpdate) {
+		$newDbVersion = 52;
+	}
+	try {
+		if (!$abortUpdate && $dbVersion < $newDbVersion) {
+			$criteria = new icms_db_criteria_Compo();
+			$criteria->add(new icms_db_criteria_Item("conf_modid", 0));
+			$criteria->add(new icms_db_criteria_Item("conf_name", "keepalive_enable"));
+			if (count(icms::$config->getConfigs($criteria)) === 0) {
+				// right after the session expiration preference, disabled on upgraded sites
+				$criteria = new icms_db_criteria_Compo();
+				$criteria->add(new icms_db_criteria_Item("conf_modid", 0));
+				$criteria->add(new icms_db_criteria_Item("conf_name", "session_expire"));
+				$sessionExpireConfig = icms::$config->getConfigs($criteria);
+				$keepaliveOrder = count($sessionExpireConfig) > 0
+					? (int) $sessionExpireConfig[0]->getVar("conf_order")
+					: 0;
+
+				$icmsDatabaseUpdater->insertConfig(
+					ICMS_CONF,
+					"keepalive_enable",
+					"_MD_AM_KEEPALIVE",
+					"0",
+					"_MD_AM_KEEPALIVEDSC",
+					"yesno",
+					"int",
+					$keepaliveOrder,
+				);
+			}
+
+			/* Finish up this portion of the db update */
+			if (!$abortUpdate) {
+				$icmsDatabaseUpdater->updateModuleDBVersion(
+					$newDbVersion,
+					"system",
+				);
+				echo sprintf(
+					_DATABASEUPDATER_UPDATE_OK,
+					icms_conv_nr2local($newDbVersion),
+				) . "<br />";
+			}
+		}
+	} catch (Throwable $e) {
+		$abortUpdate = true;
+		echo $e->getMessage();
+	}
+
 	/* Repair the HTML filter's allowed elements and attributes */
 	// In 2.0.2 and 2.0.3 icms_core_Object::getVar() read every array value as an
 	// empty array. The installer of those releases starts the system module at
@@ -538,21 +588,56 @@ function xoops_module_update_system(
 
 	/* Remove the parts of bundled libraries that now come from Composer */
 	// Uploading a new release leaves files of the old bundled copy behind. Runs on
-	// every update; only removes what still exists. Shims that keep old includes
-	// working stay in place (for example libraries/phpmailer/src/*.php).
+	// every update; only removes what still exists. The ImpressCMS files that stay
+	// (settings, shims that keep old includes working, a site's own fonts) are kept.
 	if (!$abortUpdate) {
+		$tcpdfDir = ICMS_LIBRARIES_PATH . "/tcpdf";
 		$replacedByComposer = [
 			ICMS_LIBRARIES_PATH . "/phpmailer/language", // phpmailer/phpmailer
+			// tecnickcom/tcpdf
+			"$tcpdfDir/include",
+			"$tcpdfDir/tools",
+			"$tcpdfDir/CHANGELOG.TXT",
+			"$tcpdfDir/LICENSE.TXT",
+			"$tcpdfDir/README.md",
+			"$tcpdfDir/composer.json",
+			"$tcpdfDir/tcpdf_autoconfig.php",
+			"$tcpdfDir/tcpdf_import.php",
+			"$tcpdfDir/tcpdf_parser.php",
+			"$tcpdfDir/fonts/ae_fonts_2.0",
+			"$tcpdfDir/fonts/dejavu-fonts-ttf-2.33",
+			"$tcpdfDir/fonts/dejavu-fonts-ttf-2.34",
+			"$tcpdfDir/fonts/freefont-20100919",
+			"$tcpdfDir/fonts/freefont-20120503",
 		];
+		// The fonts that came with the bundled copy are the fonts of the package
+		if (\Composer\InstalledVersions::isInstalled("tecnickcom/tcpdf")) {
+			$packageFonts = \Composer\InstalledVersions::getInstallPath("tecnickcom/tcpdf") . "/fonts";
+			foreach (glob("$packageFonts/*", GLOB_NOSORT) ?: [] as $packageFont) {
+				if (is_file($packageFont) && !in_array(basename($packageFont), ["index.html", "README.md"], true)) {
+					$replacedByComposer[] = "$tcpdfDir/fonts/" . basename($packageFont);
+				}
+			}
+		}
+		$removedCount = 0;
 		foreach ($replacedByComposer as $obsoletePath) {
 			if (is_dir($obsoletePath)) {
 				icms_core_Filesystem::deleteRecursive($obsoletePath, true);
-				echo is_dir($obsoletePath)
-					? '<span style="color:orange;">Could not remove ' . htmlspecialchars($obsoletePath, ENT_QUOTES) . ", please delete it manually.</span><br />"
-					: "Removed " . htmlspecialchars($obsoletePath, ENT_QUOTES) . "<br />";
+			} elseif (is_file($obsoletePath)) {
+				@unlink($obsoletePath);
+			} else {
+				continue;
+			}
+			if (file_exists($obsoletePath)) {
+				echo '<span style="color:orange;">Could not remove ' . htmlspecialchars($obsoletePath, ENT_QUOTES) . ", please delete it manually.</span><br />";
+			} else {
+				$removedCount++;
 			}
 		}
-		unset($replacedByComposer, $obsoletePath);
+		if ($removedCount > 0) {
+			echo sprintf("Removed %d files and folders of bundled libraries that are now installed with Composer.", $removedCount) . "<br />";
+		}
+		unset($tcpdfDir, $replacedByComposer, $packageFonts, $packageFont, $obsoletePath, $removedCount);
 	}
 
 	/* Move the vendor directory of an uploaded release into the trust path */
