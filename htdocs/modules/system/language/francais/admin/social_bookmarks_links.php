@@ -1,5 +1,5 @@
 <?php
-//Gestion des icônes bookmark
+//Gestion des icÃ´nes bookmark
 define('_MD_BOOKMARK_AT','S&eacute;lectionner cette page');
 
   $bookmark .= "<a rel=\"nofollow\" style=\"text-decoration:none;\" href=\"http://www.mister-wong.fr/\" onClick=\"window.open('http://www.mister-wong.fr/index.php?action=addurl&amp;bm_url='+encodeURIComponent(location.href)+'&amp;bm_notice=&amp;bm_description='+encodeURIComponent(document.title)+'&amp;bm_tags=');return false;\" title=\""._MD_BOOKMARK_AT.": Mr. Wong\" onMouseOver=\"bitte('wong','','".ICMS_URL."/modules/system/images/icons/wong_be.gif',1)\" onMouseOut=\"genau()\" > <img style=\"padding-bottom:1px;\" src=\"".ICMS_URL."/modules/system/images/icons/wong.gif\" alt=\""._MD_BOOKMARK_AT.": Mr. Wong\" name=\"wong\" border=\"0\" id=\"wong\" /> </a>";

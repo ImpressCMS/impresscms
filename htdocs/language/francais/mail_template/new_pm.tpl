@@ -1,20 +1,20 @@
 Bonjour {X_UNAME},
 
-"{X_FROMUNAME}" vous a envoyé un message privé:
+"{X_FROMUNAME}" vous a envoyÃ© un message privÃ©:
 
 SUJET: {X_SUBJECT}
 
 {X_MESSAGE}
 
 
-Cliquez sur le lien suivant pour lire, répondre ou supprimer ce message:
+Cliquez sur le lien suivant pour lire, rÃ©pondre ou supprimer ce message:
 {X_ITEM_URL}
 
 
 
-Vous recevez cette notification car vous avez choisi la méthode de notification par Email
+Vous recevez cette notification car vous avez choisi la mÃ©thode de notification par Email
 
-Merci de ne pas répondre à ce message.
+Merci de ne pas rÃ©pondre Ã  ce message.
 
 
 {X_SITENAME} ({X_SITEURL}) 

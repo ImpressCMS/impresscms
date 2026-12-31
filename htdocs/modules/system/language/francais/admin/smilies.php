@@ -1,7 +1,7 @@
 <?php
 // fichier:  .../modules/system/admin/smilies/smilies.php
 //              .../modules/system/admin/smilies/smileform.php
-//Gestion des émoticônes - smilley
+//Gestion des Ã©moticÃ´nes - smilley
 define('_AM_DBUPDATED','Base de donn&eacute;es mise &agrave; jour avec succ&egrave;s !');
 define('_AM_SMILESCONTROL','Contr&ocirc;le des &eacute;motic&ocirc;nes');
 define('_AM_CODE','Code');

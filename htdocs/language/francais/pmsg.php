@@ -44,5 +44,5 @@ define("_PM_PLZREG","Merci de vous enregistrer en premier pour envoyer des messa
 
 define("_PM_ONLINE", "En ligne");
 
-define("_PM_MESSAGEPOSTED_EMAILSUBJ","[%s] Notification de message privé");
+define("_PM_MESSAGEPOSTED_EMAILSUBJ","[%s] Notification de message privÃ©");
 ?>

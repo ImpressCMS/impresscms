@@ -1,18 +1,18 @@
 Bonjour {X_UNAME},
 
-Un commentaire a été ajouté à {X_ITEM_TYPE} "{X_ITEM_TITLE}" vous pouvez le contrôler dans {X_MODULE} du site.
+Un commentaire a Ã©tÃ© ajoutÃ© Ã  {X_ITEM_TYPE} "{X_ITEM_TITLE}" vous pouvez le contrÃ´ler dans {X_MODULE} du site.
 
 Vous pouvez voir le commentaire ici:
 {X_COMMENT_URL}
 
 
 
-Vous recevez ce message parce que vous avez choisi d'être notifié quand des commentaires sont ajoutés à {X_ITEM_TYPE}.
+Vous recevez ce message parce que vous avez choisi d'Ãªtre notifiÃ© quand des commentaires sont ajoutÃ©s Ã  {X_ITEM_TYPE}.
 
-Si c'est une erreur ou si vous ne voulez plus recevoir de tels avis, mettez s'il vous plaît à jour vos souscriptions en visitant le lien ci-dessous:
+Si c'est une erreur ou si vous ne voulez plus recevoir de tels avis, mettez s'il vous plaÃ®t Ã  jour vos souscriptions en visitant le lien ci-dessous:
 {X_UNSUBSCRIBE_URL}
 
-Merci de ne pas répondre à ce message.
+Merci de ne pas rÃ©pondre Ã  ce message.
 
 Au plaisir,
 {X_SITENAME} ({X_SITEURL}) 

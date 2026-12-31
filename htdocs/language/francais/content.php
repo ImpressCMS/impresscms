@@ -3,7 +3,7 @@
 //             .../modules/system/admin/version/xoops_version.php
 //             .../modules/system/blocks/content_blocks.php
 //traduction CPascalWeb
-// ATTENTION ! ce Code  %s  fait partie du script PHP il ne doit pas être modifier ou effacer .
+// ATTENTION ! ce Code  %s  fait partie du script PHP il ne doit pas Ãªtre modifier ou effacer .
 define('_CT_SELECTNG','La Page n\'existe pas');
 // page de contenu
 define('_CT_EDIT_CONTENT','Modifier le contenu');

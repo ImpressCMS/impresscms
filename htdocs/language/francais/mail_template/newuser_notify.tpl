@@ -1,6 +1,6 @@
 Salut, 
 
-Un nouvel utilisateur s'est enregistré sur {SITENAME}
+Un nouvel utilisateur s'est enregistrÃ© sur {SITENAME}
 
 Son pseudo: {UNAME}
 Vrai nom: {NAME}

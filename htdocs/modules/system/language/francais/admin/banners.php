@@ -1,6 +1,6 @@
 <?php
 // Page:  .../modules/system/admin/banners/banners.php
-//Gestionnaire des banniéres
+//Gestionnaire des banniÃ©res
 define("_AM_DBUPDATED","Base de donn&eacute;es mise &agrave; jour avec succ&egrave;s!");
 define("_AM_CURACTBNR","Banni&egrave;res actuellement actives");
 define("_AM_BANNERID","ID Banni&egrave;re");

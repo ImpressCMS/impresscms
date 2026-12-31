@@ -1,7 +1,7 @@
 Bienvenue sur {SITENAME},
 
 
-Merci de suivre le lien ci-dessous pour remplir votre adhésion au site {SITENAME}.
+Merci de suivre le lien ci-dessous pour remplir votre adhÃ©sion au site {SITENAME}.
 
 {REGISTERLINK}
 
