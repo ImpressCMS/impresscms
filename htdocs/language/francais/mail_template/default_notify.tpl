@@ -1,6 +1,6 @@
 Bonjour {X_UNAME},
 
-L'événement {X_NOTIFY_EVENT} est arrivé à {X_ITEM_TYPE} "{X_ITEM_TILE}" vous pouvez le contrôler dans {X_MODULE} du site.
+L'Ã©vÃ©nement {X_NOTIFY_EVENT} est arrivÃ© Ã  {X_ITEM_TYPE} "{X_ITEM_TILE}" vous pouvez le contrÃ´ler dans {X_MODULE} du site.
 
 Vous pouvez voir le commentaire {X_ITEM_TYPE} ici:
 {X_ITEM_URL}
@@ -9,10 +9,10 @@ Vous pouvez voir le commentaire {X_ITEM_TYPE} ici:
 
 Vous avez souscrit pour recevoir des notifications de cette sorte.
 
-Si c'est une erreur ou si vous ne voulez plus recevoir de tels avis, mettez s'il vous plaît à jour vos souscription en visitant le lien ci-dessous:
+Si c'est une erreur ou si vous ne voulez plus recevoir de tels avis, mettez s'il vous plaÃ®t Ã  jour vos souscription en visitant le lien ci-dessous:
 {X_UNSUBSCRIBE_URL}
 
-Merci de ne pas répondre à ce message.
+Merci de ne pas rÃ©pondre Ã  ce message.
 
 Au plaisir,
 {X_SITENAME} ({X_SITEURL}) 

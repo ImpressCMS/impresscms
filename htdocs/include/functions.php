@@ -632,6 +632,7 @@ function icms_userIsAdmin($module = false)
  * Load a module language file
  *
  * If $module = core, file will be loaded from ICMS_ROOT_PATH/language/
+ * Constants the translation does not define fall back to English, see icms_includeLanguageFile()
  *
  * @param string $module dirname of the module
  * @param string $file name of the file without ".php"
@@ -646,9 +647,62 @@ function icms_loadLanguageFile($module, $file, $admin=false)
 	$extraPath = $admin ? 'admin/' : '';
 	/** @noinspection NullCoalescingOperatorCanBeUsedInspection */
 	$lang = isset($icmsConfig['language']) ? $icmsConfig['language'] : 'english';
-	$filename = $languagePath . $lang . '/' . $extraPath . $file . '.php';
-	if(!file_exists($filename)) {$filename = $languagePath.'english/'.$extraPath.$file.'.php';}
-	if(file_exists($filename)) {include_once $filename ;}
+	icms_includeLanguageFile(
+		$languagePath . $lang . '/' . $extraPath . $file . '.php',
+		$languagePath . 'english/' . $extraPath . $file . '.php'
+	);
+}
+
+/**
+ * Include a translated language file and complete it with its English version
+ *
+ * The English file is loaded after the translation. define() keeps the first value, so English
+ * only supplies the constants the translation lacks; on PHP 8 a missing constant is a fatal error.
+ *
+ * English is not loaded after an existing translation when it declares a function or a class
+ * (language/english/xoopsmailerlocal.php does), because declaring those twice is a fatal error.
+ *
+ * @param string $filename full path of the translated file, it may be missing
+ * @param string $fallback full path of the English version, it may be missing
+ */
+function icms_includeLanguageFile($filename, $fallback)
+{
+	static $completed = array();
+
+	// separate scope, so a language file can not change the variables used here
+	$include = static function () {
+		include_once func_get_arg(0);
+	};
+
+	$translated = file_exists($filename);
+	if ($translated) {
+		$include($filename);
+	}
+	if ($filename === $fallback || isset($completed[$fallback]) || !file_exists($fallback)) {
+		return;
+	}
+	$completed[$fallback] = true;
+	if (!$translated) {
+		$include($fallback);
+		return;
+	}
+	$declaration = '/^\s*(?:(?:abstract|final)\s+)?(?:function|class|interface|trait)\s+&?\s*\w/mi';
+	if (preg_match($declaration, file_get_contents($fallback))) {
+		return;
+	}
+
+	// "already defined" is expected here (a notice in PHP 7, a warning in PHP 8), other errors are passed on
+	$previous = set_error_handler(static function ($errno, $message, $errfile = '', $errline = 0) use (&$previous) {
+		if (($errno === E_WARNING || $errno === E_NOTICE) && preg_match('/^Constant \S+ already defined/', $message)) {
+			return true;
+		}
+		return $previous ? call_user_func($previous, $errno, $message, $errfile, $errline) : false;
+	});
+	try {
+		$include($fallback);
+	} finally {
+		restore_error_handler();
+	}
 }
 
 /**

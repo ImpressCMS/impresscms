@@ -1,6 +1,6 @@
 <?php
 // fichier:  .../modules/system/templates/admin/system_adm_version.html
-//version du module systéme du site
+//version du module systÃ©me du site
 define("_AM_DBUPDATED","Base de donn&eacute;es mise &agrave; jour avec succ&egrave;s !");
 define("_AM_VERSION_TITLE", 'contr&ocirc;le de la version de ImpressCMS');
 define("_AM_VERSION_NO_UPDATE", 'Vous utilisez bien la derni&egrave;re version de ImpressCMS !');

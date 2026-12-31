@@ -38,7 +38,7 @@ define("_CAL_WED", "Mer");
 define("_CAL_THU", "Jeu");
 define("_CAL_FRI", "Ven");
 define("_CAL_SAT", "Sam");
-// Premier jour de la semaine. "0" est égale a l'affichage du dimanche d'abord, "1" est égale a l'affichage du lundi d'abord, "2" pour le mardi etc...
+// Premier jour de la semaine. "0" est Ã©gale a l'affichage du dimanche d'abord, "1" est Ã©gale a l'affichage du lundi d'abord, "2" pour le mardi etc...
 define("_CAL_FIRSTDAY", "1");
 define("_CAL_JAN", "Jan");
 define("_CAL_FEB", "F&eacute;v");
@@ -59,12 +59,12 @@ define("_CAL_PM", "pm");
 define("_CAL_PM_CAPS", "PM");
 define("_CAL_TIME", "Heure");
 define("_CAL_WK", "sem"); // raccourcir de week-end
-//  Il précise les week-end jours, dans un tableau
-// des virgules numéros. Les chiffres sont de 0 à 6: 0, dimanche, 1
+//  Il prÃ©cise les week-end jours, dans un tableau
+// des virgules numÃ©ros. Les chiffres sont de 0 Ã  6: 0, dimanche, 1
 // lundi moyens, etc.
 define("_CAL_WEEKEND", "0,6");
 define("_CAL_DSPFIRST", "Afficher %s en premier");
-//Ce sont des constantes pour le calendrier Jalali inclus dans la bibliothèque
+//Ce sont des constantes pour le calendrier Jalali inclus dans la bibliothÃ¨que
 define('_CAL_Far','Farvardin');
 define('_CAL_Ord','Ordibehest');
 define('_CAL_Kho','Khordad');
@@ -77,10 +77,10 @@ define('_CAL_Aza','Azar');
 define('_CAL_Dey','Day');
 define('_CAL_Bah','Bahman');
 define('_CAL_Esf','Esfand');
-define("_CAL_NUMS_ARRAY", "'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'"); // des valeurs numériques peuvent être différentes dans différentes langues
+define("_CAL_NUMS_ARRAY", "'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'"); // des valeurs numÃ©riques peuvent Ãªtre diffÃ©rentes dans diffÃ©rentes langues
 define("_CAL_TT_DATE_FORMAT", "%a, %b %e");
 ############# added since 1.2 #############
 define("_CAL_SUFFIX", "th");
 define('_CAL_AM_LONG','avant midi');
-define('_CAL_PM_LONG','après midi');
+define('_CAL_PM_LONG','aprÃ¨s midi');
 ?>

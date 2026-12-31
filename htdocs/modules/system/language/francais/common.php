@@ -161,8 +161,8 @@ define('_CO_ICMS_NO_RECORDS_UPDATED', 'Mis &agrave; jour effectuer avec succ&egr
 define('_CO_ICMS_CLONE', 'Cloner l\'objet');
 define('_CO_ICMS_CATEGORY_VIEW', 'Voir la Cat&eacute;gorie');
 define('_CO_ICMS_CURRENT_FILE', 'Dossier actuel: ');
-define('_CO_ICMS_URL_FILE_DSC', 'Vous pouvez utiliser une URL alternative. Si vous s&eacute;lectionnez un fichier via le bouton \'\'Parcourir\'\', Les URLs seront ignor&eacute;es. Vous pouvez utiliser le tag {ICMS_URL} pour imprimer ".ICMS_URL);
-define(\'_CO_ICMS_URL_FILE\', "URL: ');
+define('_CO_ICMS_URL_FILE_DSC', 'Vous pouvez utiliser une URL alternative. Si vous s&eacute;lectionnez un fichier via le bouton \'\'Parcourir\'\', Les URLs seront ignor&eacute;es. Vous pouvez utiliser le tag {ICMS_URL} pour imprimer '.ICMS_URL);
+define('_CO_ICMS_URL_FILE', 'URL: ');
 define('_CO_ICMS_UPLOAD', 'S&eacute;lectionnez un fichier &agrave; t&eacute;l&eacute;charger: ');
 define('_CO_ICMS_CHANGE_FILE', '<hr/><strong>Changer de dossier</strong><br/>');
 define('_CO_ICMS_CAPTION', 'L&eacute;gende: ');

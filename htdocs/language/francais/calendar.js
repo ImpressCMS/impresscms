@@ -111,7 +111,7 @@ Calendar._JSMN = new Array
  
 // tooltips
 Calendar._TT = {};
-Calendar._TT["INFO"] = "À propos du calendrier";
+Calendar._TT["INFO"] = "Ã€ propos du calendrier";
 
 Calendar._TT["ABOUT"] =
 "S&eacute;lecteur DHTML de Date/Temps\n" +
@@ -127,7 +127,7 @@ Calendar._TT["ABOUT_TIME"] = "\n\n" +
 "Selection du temps:\n" +
 "- Cliquez sur une des parties du temps pour augmenter\n" +
 "- ou shift-click pour diminuer\n" +
-"- ou cliquez et traînez our une s&eacute;lection plus rapide.";
+"- ou cliquez et traÃ®nez our une s&eacute;lection plus rapide.";
 
 Calendar._TT["PREV_YEAR"] = "Ann&eacute;e pr&eacute;c. (tenez pour le menu)";
 Calendar._TT["PREV_MONTH"] = "Mois pr&eacute;c. (tenez pour le menu)";
@@ -135,7 +135,7 @@ Calendar._TT["GO_TODAY"] = "Aujourd'hui";
 Calendar._TT["NEXT_MONTH"] = "Mois proch. (tenez pour le menu)";
 Calendar._TT["NEXT_YEAR"] = "Ann&eacute;e proch. (tenez pour le menu)";
 Calendar._TT["SEL_DATE"] = "Selection de date";
-Calendar._TT["DRAG_TO_MOVE"] = "Traînez pour bouger";
+Calendar._TT["DRAG_TO_MOVE"] = "TraÃ®nez pour bouger";
 Calendar._TT["PART_TODAY"] = " (aujourd'hui)";
 
 // the following is to inform that "%s" is to be the first day of week
@@ -149,7 +149,7 @@ Calendar._TT["WEEKEND"] = "0,6";
 
 Calendar._TT["CLOSE"] = "Fermer";
 Calendar._TT["TODAY"] = "Aujourd'hui";
-Calendar._TT["TIME_PART"] = "(Shift-)cliquez ou traîner pour changer la valuer";
+Calendar._TT["TIME_PART"] = "(Shift-)cliquez ou traÃ®ner pour changer la valuer";
 
 // date formats
 Calendar._TT["DEF_DATE_FORMAT"] = "%d-%m-%Y";

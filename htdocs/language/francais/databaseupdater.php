@@ -31,10 +31,10 @@ define("_DATABASEUPDATER_MSG_UPDATE_TABLE_ERR", "Une erreur s'est produite en me
 define("_DATABASEUPDATER_MSG_DELETE_TABLE", "Les tables %s ont &eacute;t&eacute; supprim&eacute;s avec succ&egrave;s");
 define("_DATABASEUPDATER_MSG_DELETE_TABLE_ERR", "Une erreur s'est produite en supprimant les donn&eacute;es indiqu&eacute;s dans la table %s");
 #############  since 1.2 #############
-define("_DATABASEUPDATER_MSG_DB_VERSION_ERR", "Impossible de mettre à jour la module dbversion");
-define("_DATABASEUPDATER_LATESTVER", "Dernière version de la db : <span class='currentVer'>%s</span>");
-define("_DATABASEUPDATER_MSG_CONFIG_ERR", "Impossible d'insérer configuration %s");
-define("_DATABASEUPDATER_MSG_CONFIG_SCC", "Configuration %s ajouté");
+define("_DATABASEUPDATER_MSG_DB_VERSION_ERR", "Impossible de mettre Ã  jour la module dbversion");
+define("_DATABASEUPDATER_LATESTVER", "DerniÃ¨re version de la db : <span class='currentVer'>%s</span>");
+define("_DATABASEUPDATER_MSG_CONFIG_ERR", "Impossible d'insÃ©rer configuration %s");
+define("_DATABASEUPDATER_MSG_CONFIG_SCC", "Configuration %s ajoutÃ©");
 
 // Added in 2.0.4
 define("_DATABASEUPDATER_MSG_RENAME_TABLE", 'Table %1$s renomm&eacute;e en %2$s avec succ&egrave;s');

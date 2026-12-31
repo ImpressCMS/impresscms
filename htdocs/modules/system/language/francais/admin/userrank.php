@@ -1,7 +1,7 @@
 <?php
 // fichier:  .../modules/system/admin/userrank/userrank.php
 //Gestion des classements des utilisateurs
-define("_AM_DBUPDATED","Base de donn&eacute;es mise à jour avec succ&egrave;s !");
+define("_AM_DBUPDATED","Base de donn&eacute;es mise Ã  jour avec succ&egrave;s !");
 define("_AM_RANKSSETTINGS","Param&egrave;tres de classement des utilisateurs");
 define("_AM_TITLE","Titre");
 define("_AM_MINPOST","Envois minimum");
