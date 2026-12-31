@@ -253,9 +253,8 @@ $icmsTpl->assign('image', $img);
 $plugins_arr = icms_core_Filesystem::getDirList(ICMS_LIBRARIES_PATH . '/image-editor/plugins');
 foreach ($plugins_arr as $plugin_folder) {
 	if (file_exists(ICMS_LIBRARIES_PATH . '/image-editor/plugins/' . $plugin_folder . '/icms_plugin_version.php')) {
-		if (file_exists(ICMS_LIBRARIES_PATH . '/image-editor/plugins/' . $plugin_folder . '/language/' . $icmsConfig['language'] . '/main.php')) {
-			include_once ICMS_LIBRARIES_PATH . '/image-editor/plugins/' . $plugin_folder . '/language/' . $icmsConfig['language'] . '/main.php';
-		}
+		$plugin_language_path = ICMS_LIBRARIES_PATH . '/image-editor/plugins/' . $plugin_folder . '/language/';
+		icms_includeLanguageFile($plugin_language_path . $icmsConfig['language'] . '/main.php', $plugin_language_path . 'english/main.php');
 		include_once ICMS_LIBRARIES_PATH . '/image-editor/plugins/' . $plugin_folder . '/icms_plugin_version.php';
 		$icmsTpl->append('plugins', $plugversion);
 		unset($plugversion);

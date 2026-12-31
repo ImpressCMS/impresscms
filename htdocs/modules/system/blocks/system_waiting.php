@@ -47,7 +47,7 @@ function b_system_waiting_show($options) {
 		if (empty($plugin_info) || empty($plugin_info['plugin_path'])) continue ;
 
 		if (! empty($plugin_info['langfile_path'])) {
-			include_once $plugin_info['langfile_path'] ;
+			icms_includeLanguageFile($plugin_info['langfile_path'], $plugin_info['langfile_english']);
 		}
 		include_once $plugin_info['plugin_path'] ;
 
@@ -161,6 +161,7 @@ function system_get_plugin_info($dirname , $language = 'english') {
 		$ret = array(
 			'plugin_path' => $module_plugin_file ,
 			'langfile_path' => $langfile_path ,
+			'langfile_english' => $lang_files[1] ,
 			'func' => 'b_waiting_' . $dirname ,
 			'type' => 'module' ,
 		) ;
@@ -180,6 +181,7 @@ function system_get_plugin_info($dirname , $language = 'english') {
 		$ret = array(
 			'plugin_path' => $d3module_plugin_file ,
 			'langfile_path' => $langfile_path ,
+			'langfile_english' => $lang_files[1] ,
 			'func' => 'b_waiting_' . $mytrustdirname ,
 			'type' => 'module (D3)' ,
 		) ;
@@ -188,6 +190,7 @@ function system_get_plugin_info($dirname , $language = 'english') {
 		$ret = array(
 			'plugin_path' => $builtin_plugin_file ,
 			'langfile_path' => '' ,
+			'langfile_english' => '' ,
 			'func' => 'b_waiting_' . $dirname ,
 			'type' => 'built-in' ,
 		) ;

@@ -16,11 +16,7 @@ if (DIRECTORY_SEPARATOR != "/" ) $current_path = str_replace(strpos($current_pat
 $root_path = dirname($current_path);
 
 $icmsConfig['language'] = preg_replace("/[^a-z0-9_\-]/i", "", $icmsConfig['language']);
-if (file_exists($root_path . "/language/" . $icmsConfig['language'] . ".php")) {
-	require_once $root_path . "/language/" . $icmsConfig['language'] . ".php";
-} else {
-	require_once $root_path . "/language/english.php";
-}
+icms_includeLanguageFile($root_path . "/language/" . $icmsConfig['language'] . ".php", $root_path . "/language/english.php");
 
 $config = array(
 	"class"	=>	'IcmsSourceEditorEditArea',
