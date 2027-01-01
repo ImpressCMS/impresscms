@@ -533,6 +533,13 @@ class Handler {
 			return false;
 		}
 
+		// The update script of the system module stores the version after each of its steps, which run
+		// after this. Storing the last version here would skip those steps when the update is interrupted.
+		// A new installation (version 0) has no steps to run.
+		if ($dirname === 'system' && (int) $dbVersion > 0) {
+			return true;
+		}
+
 		return $this->updateModuleDBVersion($newDbVersion, $dirname);
 	}
 
