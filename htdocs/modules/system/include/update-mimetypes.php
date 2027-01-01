@@ -32,6 +32,7 @@ if (isset(icms::$xoopsDB) && is_object(icms::$xoopsDB)) {
  * {@link icms_mimetype_upgrade_migrate()}. It will be removed in the next major version.
  *
  * @return string[] messages
+ * @throws \RuntimeException when the old settings cannot be saved: the update must stop before it drops them
  */
 function icms_mimetype_upgrade_backup() {
 	$db = icms::$xoopsDB;
@@ -39,30 +40,53 @@ function icms_mimetype_upgrade_backup() {
 	$mimetypeTable = new icms_db_legacy_updater_Table('system_mimetype');
 	$backupTable = new icms_db_legacy_updater_Table('system_mimetype_legacy');
 	// only a 2.0 registry (with the dirname column) has something to keep
-	if (!$mimetypeTable->exists() || !$mimetypeTable->fieldExists('dirname') || $backupTable->exists()) {
+	if (!$mimetypeTable->exists() || !$mimetypeTable->fieldExists('dirname')) {
 		return $messages;
 	}
-	$backupTable->setStructure("mimetypeid int(11) NOT NULL default '0',
-		extension varchar(60) NOT NULL default '',
-		dirname varchar(255) NOT NULL default '',
-		use_extension_groups varchar(255) NOT NULL default '',
-		PRIMARY KEY (mimetypeid)");
-	$backupTable->createTable();
+	// an interrupted update can leave the table without all its rows: the missing ones are added below
+	if (!$backupTable->exists()) {
+		$backupTable->setStructure("mimetypeid int(11) NOT NULL default '0',
+			extension varchar(60) NOT NULL default '',
+			dirname varchar(255) NOT NULL default '',
+			use_extension_groups varchar(255) NOT NULL default '',
+			PRIMARY KEY (mimetypeid)");
+		if (!$backupTable->createTable()) {
+			throw new \RuntimeException('The table system_mimetype_legacy could not be created.');
+		}
+	}
+
+	$saved = array();
+	$result = $db->query('SELECT mimetypeid FROM ' . $db->prefix('system_mimetype_legacy'));
+	while ($result && ($row = $db->fetchArray($result))) {
+		$saved[(int) $row['mimetypeid']] = TRUE;
+	}
 
 	$grants = array();
 	$result = $db->query('SELECT gperm_itemid, gperm_groupid FROM ' . $db->prefix('group_permission')
 		. " WHERE gperm_name = 'use_extension'");
-	while ($result && ($row = $db->fetchArray($result))) {
+	if (!$result) {
+		throw new \RuntimeException('The old mimetype permissions could not be read.');
+	}
+	while (($row = $db->fetchArray($result))) {
 		$grants[(int) $row['gperm_itemid']][] = (int) $row['gperm_groupid'];
 	}
 
 	$result = $db->query('SELECT mimetypeid, extension, dirname FROM ' . $db->prefix('system_mimetype'));
-	while ($result && ($row = $db->fetchArray($result))) {
+	if (!$result) {
+		throw new \RuntimeException('The old mimetype module lists could not be read.');
+	}
+	while (($row = $db->fetchArray($result))) {
 		$id = (int) $row['mimetypeid'];
-		$db->queryF('INSERT INTO ' . $db->prefix('system_mimetype_legacy') . ' (mimetypeid, extension, dirname, use_extension_groups) VALUES ('
+		if (isset($saved[$id])) {
+			continue;
+		}
+		$inserted = $db->queryF('INSERT INTO ' . $db->prefix('system_mimetype_legacy') . ' (mimetypeid, extension, dirname, use_extension_groups) VALUES ('
 			. $id . ', ' . $db->quoteString((string) $row['extension']) . ', '
 			. $db->quoteString((string) $row['dirname']) . ', '
 			. $db->quoteString(isset($grants[$id]) ? implode(',', array_unique($grants[$id])) : '') . ')');
+		if (!$inserted) {
+			throw new \RuntimeException('The old mimetype module lists could not be saved in system_mimetype_legacy.');
+		}
 	}
 	$messages[] = 'Saved the old mimetype module lists and permissions in system_mimetype_legacy.';
 	return $messages;
@@ -166,9 +190,20 @@ function icms_mimetype_upgrade_migrate($module) {
 	$configuredModules = array_unique($configuredModules);
 
 	$contextHandler = icms_getModuleHandler('uploadcontext', 'system');
-	$createContext = function ($mid, $name, $title) use ($contextHandler) {
+	// A context that exists is skipped, so it is stored after its permissions: an interrupted update never
+	// leaves a context without them. Permissions that such an update left without a context are replaced.
+	$createContext = function ($mid, $name, $title, array $grants) use ($contextHandler, $gperm_handler) {
 		if ($contextHandler->getByName($mid, $name)) {
-			return FALSE;
+			return;
+		}
+		$permission = Service::permissionName($name);
+		$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item('gperm_modid', $mid));
+		$criteria->add(new icms_db_criteria_Item('gperm_name', $permission));
+		$stored = $gperm_handler->deleteAll($criteria);
+		foreach ($grants as $id => $groups) {
+			foreach ($groups as $group) {
+				$stored = $stored && $gperm_handler->addRight($permission, $id, $group, $mid);
+			}
 		}
 		$context = $contextHandler->create();
 		$context->setVar('mid', $mid);
@@ -176,7 +211,9 @@ function icms_mimetype_upgrade_migrate($module) {
 		$context->setVar('title', $title);
 		$context->setVar('source', 'module');
 		$context->setVar('orphaned', 0);
-		return $contextHandler->insert($context, TRUE);
+		if (!$stored || !$contextHandler->insert($context, TRUE)) {
+			throw new \RuntimeException('The upload context ' . $name . ' of module ' . $mid . ' could not be created with its permissions.');
+		}
 	};
 
 	// 4. system contexts: the types each core upload accepted until now, for the groups that held use_extension
@@ -187,16 +224,13 @@ function icms_mimetype_upgrade_migrate($module) {
 		if ($name === Service::DEFAULT_CONTEXT) {
 			continue;
 		}
-		if ($createContext($systemMid, $name, isset($definition['title']) ? $definition['title'] : '')) {
-			foreach ((array) $definition['mimetypes'] as $extension) {
-				if (!isset($ids[$extension])) {
-					continue;
-				}
-				foreach ($legacyGroups as $group) {
-					$gperm_handler->addRight(Service::permissionName($name), $ids[$extension], $group, $systemMid);
-				}
+		$grants = array();
+		foreach ((array) $definition['mimetypes'] as $extension) {
+			if (isset($ids[$extension])) {
+				$grants[$ids[$extension]] = $legacyGroups;
 			}
 		}
+		$createContext($systemMid, $name, isset($definition['title']) ? $definition['title'] : '', $grants);
 	}
 
 	// 5. a default context for every installed module, with the old grants. A module named in an old
@@ -208,18 +242,15 @@ function icms_mimetype_upgrade_migrate($module) {
 		$title = ($mid == $systemMid && isset($declared[Service::DEFAULT_CONTEXT]['title']))
 			? $declared[Service::DEFAULT_CONTEXT]['title']
 			: '_CO_ICMS_UPLOADCONTEXT_DEFAULT';
-		if (!$createContext((int) $mid, Service::DEFAULT_CONTEXT, $title)) {
-			continue;
-		}
 		$restricted = in_array($dirname, $configuredModules, TRUE);
+		$grants = array();
 		foreach ($legacyGrants as $id => $groups) {
 			if ($restricted && !in_array($dirname, isset($legacyModules[$id]) ? $legacyModules[$id] : array(), TRUE)) {
 				continue;
 			}
-			foreach ($groups as $group) {
-				$gperm_handler->addRight(Service::permissionName(Service::DEFAULT_CONTEXT), $id, $group, (int) $mid);
-			}
+			$grants[$id] = $groups;
 		}
+		$createContext((int) $mid, Service::DEFAULT_CONTEXT, $title, $grants);
 	}
 	$messages[] = 'Upload contexts created and the old mimetype permissions copied to them.';
 
