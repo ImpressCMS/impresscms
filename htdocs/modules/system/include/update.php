@@ -353,20 +353,32 @@ function xoops_module_update_system(
 		echo $e->getMessage();
 	}
 
+	// The keepalive preference (2.0.4), unless it exists. Shared by step 49 and step 52, for 2.1 betas
+	// that used dbversion 49 for their own changes.
+	$addKeepalivePreference = static function () use ($icmsDatabaseUpdater) {
+		$criteria = new icms_db_criteria_Compo();
+		$criteria->add(new icms_db_criteria_Item('conf_modid', 0));
+		$criteria->add(new icms_db_criteria_Item('conf_name', 'keepalive_enable'));
+		if (count(icms::$config->getConfigs($criteria)) > 0) {
+			return;
+		}
+		// right after the session expiration preference, disabled on upgraded sites
+		$criteria = new icms_db_criteria_Compo();
+		$criteria->add(new icms_db_criteria_Item('conf_modid', 0));
+		$criteria->add(new icms_db_criteria_Item('conf_name', 'session_expire'));
+		$sessionExpireConfig = icms::$config->getConfigs($criteria);
+		$keepaliveOrder = count($sessionExpireConfig) > 0
+			? (int) $sessionExpireConfig[0]->getVar('conf_order')
+			: 0;
+
+		$icmsDatabaseUpdater->insertConfig(ICMS_CONF, 'keepalive_enable', '_MD_AM_KEEPALIVE', '0', '_MD_AM_KEEPALIVEDSC', 'yesno', 'int', $keepaliveOrder);
+	};
+
 	/* Begin upgrade to version 2.0.4 */
 	if (!$abortUpdate) $newDbVersion = 49;
 	try {
 		if (!$abortUpdate && $dbVersion < $newDbVersion) {
-			// add the keepalive preference right after the session expiration preference, disabled on upgraded sites
-			$criteria = new icms_db_criteria_Compo();
-			$criteria->add(new icms_db_criteria_Item('conf_modid', 0));
-			$criteria->add(new icms_db_criteria_Item('conf_name', 'session_expire'));
-			$sessionExpireConfig = icms::$config->getConfigs($criteria);
-			$keepaliveOrder = count($sessionExpireConfig) > 0
-				? (int) $sessionExpireConfig[0]->getVar('conf_order')
-				: 0;
-
-			$icmsDatabaseUpdater->insertConfig(ICMS_CONF, 'keepalive_enable', '_MD_AM_KEEPALIVE', '0','_MD_AM_KEEPALIVEDSC', 'yesno', 'int', $keepaliveOrder);
+			$addKeepalivePreference();
 
 			/* Finish up this portion of the db update */
 			if (!$abortUpdate) {
@@ -418,7 +430,14 @@ function xoops_module_update_system(
 			}
 		}
 	}
-	catch (Exception $e) {
+	catch (\Throwable $e) {
+		// do not continue with later steps: they would advance the database version past this failed step
+		$abortUpdate = true;
+		\Icms\Core\EventLog::logThrowable($e, "upgrade.step.failed", "upgrade", \Icms\Core\EventLog::ERROR, [
+			"module" => "system",
+			"step" => "system_db_update",
+			"to_version" => (int) $newDbVersion,
+		], true);
 		echo $e->getMessage();
 	}
 
@@ -510,30 +529,7 @@ function xoops_module_update_system(
 	}
 	try {
 		if (!$abortUpdate && $dbVersion < $newDbVersion) {
-			$criteria = new icms_db_criteria_Compo();
-			$criteria->add(new icms_db_criteria_Item("conf_modid", 0));
-			$criteria->add(new icms_db_criteria_Item("conf_name", "keepalive_enable"));
-			if (count(icms::$config->getConfigs($criteria)) === 0) {
-				// right after the session expiration preference, disabled on upgraded sites
-				$criteria = new icms_db_criteria_Compo();
-				$criteria->add(new icms_db_criteria_Item("conf_modid", 0));
-				$criteria->add(new icms_db_criteria_Item("conf_name", "session_expire"));
-				$sessionExpireConfig = icms::$config->getConfigs($criteria);
-				$keepaliveOrder = count($sessionExpireConfig) > 0
-					? (int) $sessionExpireConfig[0]->getVar("conf_order")
-					: 0;
-
-				$icmsDatabaseUpdater->insertConfig(
-					ICMS_CONF,
-					"keepalive_enable",
-					"_MD_AM_KEEPALIVE",
-					"0",
-					"_MD_AM_KEEPALIVEDSC",
-					"yesno",
-					"int",
-					$keepaliveOrder,
-				);
-			}
+			$addKeepalivePreference();
 
 			// upload permissions per module, context and group
 			include_once __DIR__ . "/update-mimetypes.php";
@@ -551,12 +547,14 @@ function xoops_module_update_system(
 				$order = count($moduleCacheConfig) > 0 ? (int) $moduleCacheConfig[0]->getVar("conf_order") + 1 : 0;
 				$icmsDatabaseUpdater->insertConfig(ICMS_CONF, "upload_contentcheck_missing", "_MD_AM_UPLOAD_CONTENTCHECK", "fallback",
 					"_MD_AM_UPLOAD_CONTENTCHECKDSC", "select", "text", $order);
-
-				$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item("conf_modid", 0));
-				$criteria->add(new icms_db_criteria_Item("conf_name", "upload_contentcheck_missing"));
-				$config = icms::$config->getConfigs($criteria);
-				if (count($config) > 0) {
-					$confId = (int) $config[0]->getVar("conf_id");
+			}
+			// its options, separately: an interrupted update can leave the preference without them
+			$criteria = new icms_db_criteria_Compo(new icms_db_criteria_Item("conf_modid", 0));
+			$criteria->add(new icms_db_criteria_Item("conf_name", "upload_contentcheck_missing"));
+			$config = icms::$config->getConfigs($criteria);
+			if (count($config) > 0) {
+				$confId = (int) $config[0]->getVar("conf_id");
+				if (count(icms::$config->getConfigOptions(new icms_db_criteria_Item("conf_id", $confId))) === 0) {
 					icms::$xoopsDB->queryF("INSERT INTO " . icms::$xoopsDB->prefix("configoption")
 						. " (confop_id, confop_name, confop_value, conf_id) VALUES"
 						. " (NULL, '_MD_AM_UPLOAD_CONTENTCHECK_FALLBACK', 'fallback', " . $confId . "),"
