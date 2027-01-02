@@ -146,8 +146,8 @@ if ($withVendor) {
 
 $version = 'impresscms';
 $versionFile = (string) file_get_contents("{$webRoot}/include/version.php");
-if (preg_match("/define\\('ICMS_VERSION_NAME',\\s*'([^']+)'\\)/", $versionFile, $matches)) {
-    $version = strtolower(trim((string) preg_replace('/[^A-Za-z0-9.]+/', '-', $matches[1]), '-'));
+if (preg_match('/define\(\s*([\'"])ICMS_VERSION_NAME\1\s*,\s*([\'"])(.+?)\2\s*\)/', $versionFile, $matches)) {
+    $version = strtolower(trim((string) preg_replace('/[^A-Za-z0-9.]+/', '-', $matches[3]), '-'));
 }
 
 $output ??= $fromCommit === null ?
